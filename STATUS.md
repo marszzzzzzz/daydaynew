@@ -1,6 +1,6 @@
 # STATUS — 日日新格仔鋪 (DayDayNew.HK)
 
-> Last updated: 2026-10-28 · HEAD see `git log` on `main` · all work committed & pushed · production deployed
+> Last updated: 2026-11-24 · HEAD see `git log` on `main` · all work committed & pushed · production deployed (see `HANDOFF.md` for the current to-do list and what the owner is using)
 
 ## 0. Quick reference
 
@@ -8,8 +8,8 @@
 |---|---|
 | Project root (git repo) | `~/Downloads/Kimi_Agent_格仔鋪網站MVP/app` |
 | GitHub | `https://github.com/marszzzzzzz/daydaynew` — **PUBLIC** repo, branch `main` |
-| Production | `https://gridbox-shop.vercel.app` (Vercel team `trizemars-projects`, project now named `daydaynew-shop`, region `sin1`) |
-| Database | Supabase project **DDN**, ref `gndrrgqihsbweocoedvp`, region `ap-southeast-1`, schema **`gridbox`** (11 tables) |
+| Production | `https://daydaynew.trize.shop` (Vercel team `trizemars-projects`, Hobby plan, project `gridbox-shop`, deployment URLs `daydaynew-shop-*.vercel.app`, region `sin1`) |
+| Database | Supabase project **DDN**, ref `gndrrgqihsbweocoedvp`, region `ap-southeast-1`, schema **`gridbox`** (15 app tables; an unused legacy `showcase_settings` table is still in production, empty) |
 | Owner login | `adminddn` (password only in local `app/.env` → `OWNER_PASSWORD`; never committed) |
 | Local dev URL | `http://localhost:4100` (`npm run dev` or `npm run build && npm start`) |
 | Stack | React 19 + Vite 7 + Tailwind 3 + shadcn/ui · Hono + tRPC 11 (superjson) · Drizzle ORM · **node-postgres (`pg`)** · Recharts · PGlite for local tests |
@@ -20,12 +20,12 @@
 npm run dev            # Vite + Hono dev server :4100
 npm run build && npm start   # prod build, :4100 (uses .env → Supabase)
 npm run check          # tsc -b
-npm test               # vitest (contracts/*.test.ts + src/lib/*.test.ts, 45 tests)
+npm test               # vitest (server/, contracts/, src/lib/, src/pages/ *.test.ts — 13 files, 136 tests)
 npm run setup          # interactive .env creation (DB password, SESSION_SECRET, owner)
 npm run owner:create -- <user> <pass> [name]   # create/reset owner (min 8 chars)
 npm run vercel:env     # push DATABASE_URL + new SESSION_SECRET + DEMO_MODE=false to Vercel (sensitive)
 npm run db:backup      # read-only dump → backups/gridbox-YYYYMMDD-HHMMSS/ (gitignored)
-vercel deploy --prod --yes   # deploy (retry if "Not authorized", see §3)
+vercel deploy --prod --yes   # deploy, ~7 min; commit author email must be the GitHub noreply one; if it fails instantly with "Not authorized" retry once (see 3.2)
 ```
 
 ---
@@ -58,6 +58,12 @@ vercel deploy --prod --yes   # deploy (retry if "Not authorized", see §3)
 18. **In-page dialogs** (`AppDialog.tsx`) replacing all 18 `window.confirm/prompt` (Claude in-app browser auto-cancels native dialogs).
 19. **Admin 12 銷售分析**: whole-shop trend (scope 全店/格仔/直銷, filter by tenant or grid), grid vs direct split per period.
 20. **Backup tooling**: `npm run db:backup` (restore.sql + per-table JSON + manifest SHA-256); restore verified in PGlite.
+26. **Home carousel deep link** (2026-11-07): Admin 14 「去首頁睇 ↗」 opens `/#products` and now scrolls to the carousel once its data has loaded (`ProductShowcase.tsx` + `src/lib/scrollToHash.ts`). Other hashes (`#pricing`, …) still do not scroll on a cold load — same cause, not fixed.
+27. **Product SEO photo upload fix** (2026-11-10): `ActionButton` (`src/pages/admin/ui.tsx`) had no `type`, so inside a `<form>` the 「上載相片」 button submitted the form (saved, closed the editor, unmounted the file input → upload lost). Now `type` defaults to `"button"` when `onClick` is given and `"submit"` when not; explicit `type` wins. Test: `src/pages/admin/ui.test.ts`.
+28. **Admin 12 貨品排行** (`src/pages/admin/tabs/analytics/ProductRankings.tsx`, `server/salesRanking.ts`, `shop.admin.productRanking`): under the trend chart, two panels sharing the scope/tenant/grid filter plus its own period (最新一個月 / 3 / 12 個月 / 全部, calendar months anchored on the latest sale month, `src/lib/rankingRange.ts`): (1) top products by **quantity** (10, expandable to 30; ties → amount → name), (2) best sellers **per category** (category = `products.category` set in Admin 14; products without one go to 「未分類」, always last; 3 shown per category, expandable to 10).
+29. **Admin 05 租金確認** (`contracts/leaseRent.ts`, `src/pages/admin/tabs/leases/{RentSummaryCell,LeaseRentPanel}.tsx`, `shop.admin.leaseRentOverview`, `confirmLeaseMonth`): every lease shows 「已確認 X / Y 個月」, overdue months/amount and amount received; 「每月租金」 expands a month-by-month list over the lease period (已確認 / 未收 / 未開單 / 免租). A month fully inside the rent-free days with no bill is 免租 (nothing to collect); an existing bill always wins. 「確認已收」 creates the bill if missing (amount = lease rent) then marks it paid with today's HK date (an already-paid month is left alone); 「改回未收」 reverts. Overdue = month <= current HK month and not confirmed. Bills outside the lease period are counted in a warning, not in the month list.
+30. **Admin 05 租戶月結單** (`contracts/statement.ts`, `src/pages/admin/tabs/leases/{MonthlyStatement,StatementTable,StatementHistory}.tsx`, new table `tenant_statements`): pick tenant + month (default last month) → per grid: 銷售 (that grid's sales in the month, assigned to the tenant), **Payroll = sales x 100%** (`PAYROLL_RATE_PERCENT`), 租金 (from item 29; free month = $0), **Payback = sales** (rent is listed, **not** deducted). 「確認月結單」 recomputes on the server and saves a frozen snapshot (one per tenant+month; later sales/rent changes do not alter it; the UI warns 「確認之後數字有變」 when live numbers differ — a rent bill being paid afterwards does not count as a change). 「撤銷月結單」 deletes it so it can be recomputed. Future months and months with no grids are rejected. History table lists each tenant's monthly payback with a total. Hidden sales (item 31) **are** counted here.
+31. **Hide a sale from tenants** (Admin 03 「修改」 → 「隱藏」, column `sales.hidden`, default false): hidden rows are excluded from everything a tenant sees (`myItems` incl. totals/month/grid options, `myTrend`, `mySummary`) but still counted in all owner/staff reports (shop trend, ranking, weekly report, tenant sales report, statements). Only the owner may change `hidden` (`updateSale` → FORBIDDEN for staff); editing other fields never resets it; the list shows an 「已隱藏」 badge. Only grid sales show the checkbox (direct sales have no tenant page).
 
 ### 1.2 Files created
 | Path | Purpose |
@@ -83,12 +89,17 @@ vercel deploy --prod --yes   # deploy (retry if "Not authorized", see §3)
 | `src/pages/admin/tabs/PayrollTab.tsx` | Admin 10 |
 | `src/pages/admin/tabs/TenantSalesTab.tsx` | Admin 11 |
 | `src/pages/admin/tabs/AnalyticsTab.tsx` | Admin 12 |
+| `src/pages/admin/tabs/analytics/{ProductRankings,RankRow}.tsx`, `server/salesRanking.ts`, `src/lib/rankingRange.ts` (+ tests) | Admin 12 product rankings (item 28) |
+| `contracts/leaseRent.ts` (+ test), `src/pages/admin/tabs/leases/{RentSummaryCell,LeaseRentPanel}.tsx` | monthly rent schedule + confirm (item 29) |
+| `contracts/statement.ts` (+ test), `src/pages/admin/tabs/leases/{MonthlyStatement,StatementTable,StatementHistory}.tsx` | tenant monthly statement (item 30) |
+| `src/lib/scrollToHash.ts` (+ test), `src/pages/admin/ui.test.ts` | hash scroll (item 26), `ActionButton` type (item 27) |
 | `public/logo.png`, `public/favicon.png` | brand assets |
 | `scripts/setup-env.mjs` | interactive `.env` |
 | `scripts/vercel-env.mjs` | push env to Vercel without printing values |
 | `scripts/build-vercel.mjs` | Build Output API v3 |
 | `scripts/backup-db.mjs` | DB backup |
 | `scripts/loop-test.mjs` | 4-phase E2E (56 checks) |
+| `scripts/ranking-test.mjs` (20), `scripts/lease-rent-test.mjs` (26), `scripts/statement-test.mjs` (24), `scripts/sales-hidden-test.mjs` (19) — new API E2E tests for items 28–31, each needs a **fresh** server (empty DB, boss/BossPass!2026) | API E2E tests |
 | `scripts/facebook-test.mjs` (31, starts its own fake Graph API + fake Claude on :3299; server env in the file header), `scripts/products-test.mjs` (35), `scripts/tenant-onboarding-test.mjs` (18), `lease-edit-test.mjs` (10), `banner-test.mjs` (17), `scripts/payroll-test.mjs` (38, reads `~/2026ai/員工考勤_明細-*.csv`), `tenant-sales-test.mjs` (16), `assign-sales-test.mjs` (6), `tenant-multigrid-test.mjs` (6), `tenant-trend-test.mjs` (13), `tenant-analytics-approval-test.mjs` (12), `shop-trend-test.mjs` (13) | API E2E tests |
 | `vercel.json`, `.vercelignore`, `.env.example`, `.gitignore`, `README.md`, `STATUS.md` | config/docs |
 
@@ -124,12 +135,13 @@ vercel deploy --prod --yes   # deploy (retry if "Not authorized", see §3)
 - `tenants(id, userId→users SET NULL, name, phone, email, note, analyticsEnabled bool default false, analyticsApprovedAt timestamptz, analyticsApprovedBy→users, …)`
 - `grids(id, code uniq '001'..'070', size 'M'|'L', monthlyRent, status 'vacant'|'occupied'|'reserved')`
 - `leases(id, gridId→grids, tenantId→tenants, startDate, endDate 'YYYY-MM-DD', rentFreeDays, monthlyRent, deposit, status 'active'|'ended', note)`
-- `sales(id, gridId→grids NULL=店舖直銷, tenantId→tenants NULL=unassigned, saleDate 'YYYY-MM-DD', saleTime 'HH:MM'|null, productName, quantity int, unitPrice, totalAmount, note, createdBy→users)`
+- `sales(id, gridId→grids NULL=店舖直銷, tenantId→tenants NULL=unassigned, saleDate 'YYYY-MM-DD', saleTime 'HH:MM'|null, productName, quantity int, unitPrice, totalAmount, note, hidden bool default false (hidden from tenant pages only), createdBy→users)`
 - `rent_records(id, leaseId, gridId, tenantId, month 'YYYY-MM', type 'rent'|'deposit', amount, status 'unpaid'|'paid', paidAt, note)`
 - `employees(id, name, staffCode (考勤機工號, partial UNIQUE), phone, hourlyRate, mpfEnrolled (deprecated, unused), active bool, note)`
 - `attendance(id, employeeId, month, shiftCount, seconds (raw clock), hours (floored whole hours, editable), hourlyRate snapshot, payOverride (null = hours × rate), editedAt, note, period, createdBy)`, UNIQUE(employeeId, month) — one imported row per staff per month
 - `shifts(id, employeeId, workDate, startTime, endTime 'HH:MM', breakMinutes, hourlyRate snapshot, note, createdBy)`
 - `payroll_payments(id, employeeId, month, hours, basePay, adjustment, grossPay, mpfEmployee/mpfEmployer (deprecated, always 0), netPay (= gross), paidAt, note)`, UNIQUE(employeeId, month)
+- `tenant_statements(id, tenantId→tenants (FK, no cascade: a tenant with statements cannot be deleted), tenantName snapshot, month 'YYYY-MM', payrollRate numeric(5,2) (% used when confirmed), lines JSON text (StatementLine[]), totalSales/totalPayroll/totalRent/totalPayback, confirmedBy→users, confirmedAt)`, UNIQUE(tenantId, month)
 - `fb_posts(id, postId uniq, createdTime, message, permalink, imageUrl, type, insight JSON text, analyzedBy rule|ai, aiPending, status new|done|ignored, action, reviewedBy, reviewedAt, fetchedAt)`; `fb_sync(id=1, lastSyncAt, lastOk, lastMessage, lastNew)`
 - `products(id, sourceName uniq = POS name, displayName, description, keywords, category, listPrice numeric|null (overrides POS price on Home), latestAt timestamptz|null (最新商品), featured (Drizzle `bestSeller`, 熱銷), featuredRank (Drizzle `bestSellerRank`), hidden, image data-URL|null, imageVersion, updatedBy, updatedAt)`; `showcase_settings` is no longer used (table left in production, empty); index `sales_product_idx`
 - FK prevents deleting tenants/grids with history → middleware maps 23503 to 「呢項資料仍有相關記錄…」.
@@ -147,12 +159,12 @@ vercel deploy --prod --yes   # deploy (retry if "Not authorized", see §3)
 **authed (tenant)**: `auth.me`, `shop.myItems {month?, gridCode?}` → `{tenant, analyticsEnabled, grids, gridOptions, gridCode, months, totalAmount, totalQty, items[]}`, `shop.myTrend {granularity, from, to, gridCode?}` (FORBIDDEN unless `analyticsEnabled`), `shop.mySales`, `shop.mySummary`, `shop.myTenantProfile` (legacy, used by tests)
 **staff+admin**: `shop.admin.listGrids`, `listSales {from?,to?,gridId?,tenantId?,mine?}`, `weeklyReport`, `createSale`, `updateSale` (staff: own rows only), `deleteSale`, `importSales {rows[]}`, `importPosSales {saleDate, csvText, dryRun}`
 **facebook** (all admin): `facebook.status` (`{configured, aiEnabled, cronEnabled, lastSyncAt, lastOk, lastMessage, counts}`), `facebook.sync`, `facebook.list({status, limit})`, `facebook.reanalyze({id})`, `facebook.setStatus({id, status})`, `facebook.applyBanner({id, title, body, startDate, endDate})`, `facebook.applyProduct({id, sourceName, displayName, description, listPrice, useImage, featured})`. Plain route `GET /api/cron/facebook-sync`.
-**products**: `products.showcase` (public → null when off, else `{featured, bestSellers}` cards `{name, description, category, price, imageUrl}` — no quantities), `products.list` (admin; `{search, filter: all|todo|featured|hidden, limit}` → rows with qty/lastSold/price/score + counts), `products.save` (admin; `productInputSchema`, featured+hidden rejected), `products.setImage` (admin; webp/jpeg/png data URL ≤400KB or null; SVG rejected), `products.reorderFeatured`, `products.settings`, `products.saveSettings` (bestDays 7–365, bestCount 4–24). Plain routes: `GET /api/products/:id/image`, `GET /llms.txt` (Vercel route `^/llms\.txt$ → /api` in `scripts/build-vercel.mjs`).
+**products**: `products.showcase` (public → always `{latest, bestSellers}`, cards `{name, description, category, price, imageUrl}` — no quantities; each row can be empty, the Home section disappears when both are), `products.list` (admin; `{search, filter: all|todo|latest|bestSeller|hidden, limit}` → rows with qty/lastSold/price/score + counts), `products.save` (admin; `productInputSchema` — `latest`/`bestSeller`, hidden is exclusive with both), `products.setImage` (admin; webp/jpeg/png data URL ≤400KB or null; SVG rejected), `products.reorderBestSellers`. The old `settings`/`saveSettings` procedures are gone. Plain routes: `GET /api/products/:id/image`, `GET /llms.txt` (Vercel route `^/llms\.txt$ → /api` in `scripts/build-vercel.mjs`).
 **banner**: `banner.current` (public → `{title, body, linkUrl, linkLabel, version}` or null when off/out of date range), `banner.get` (admin), `banner.save` (admin; `bannerInputSchema`) → `{ok, version, live}`.
 
-**tenant (authed)**: `shop.myItems` (+`contact {phone, email}`), `shop.updateMyContact {phone, email}` (contactSchema; NOT_FOUND if unlinked), `account.changePassword {currentPassword, newPassword}` (demo forbidden, shares login rate-limit), `account.completeOnboarding` (sets onboardedAt once).
+**tenant (authed)**: all tenant reads (`myItems` incl. month/grid options, `myTrend`, `mySummary`) exclude `sales.hidden = true`. `shop.myItems` (+`contact {phone, email}`), `shop.updateMyContact {phone, email}` (contactSchema; NOT_FOUND if unlinked), `account.changePassword {currentPassword, newPassword}` (demo forbidden, shares login rate-limit), `account.completeOnboarding` (sets onboardedAt once).
 
-**admin**: `shop.admin.stats`, grids CRUD, `listTenants` (incl. analytics fields), `listUsers`, `createTenant`, `updateTenant {userId}`, `setTenantAnalytics {id, enabled}`, `deleteTenant`, `listLeases`, `createLease` → `{id, assigned}`, `updateLease {id, startDate?, endDate?, rentFreeDays?, monthlyRent?, deposit?, note?}` → `{ok, assigned}` (NOT_FOUND; end must be after start, checked against stored date when only one changes; grid/tenant not editable), `endLease`, `assignSalesToLeases`, `shopTrend {granularity, from, to, scope 'all'|'grids'|'direct', tenantId?, gridCode?}`, `salesDateRange`, `tenantSalesReport {from,to}`, rent CRUD, `exportCsv`, `importGrids`, demo endpoints; `account.createAccount`, `account.resetPassword`, `account.setUserRole`; `payroll.*` (rules, employees CRUD (+`staffCode`), shifts CRUD, `importAttendance {csvText, month?, newRates{key→rate}, dryRun}` → `{month, period, rows[status new|create|replace|locked], imported, created, skipped}`, `listAttendance {month}` (+`rawSeconds`), `updateAttendance {id, hours, hourlyRate, pay?: number|null, note?}` → `{pay}` (pay equal to auto → stored as null), `deleteAttendance {id}`, `monthSummary {month}`, `markPaid {employeeId, month, paidAt, adjustment, note}`, `unmarkPaid`).
+**admin**: `shop.admin.stats`, grids CRUD, `listTenants` (incl. analytics fields), `listUsers`, `createTenant`, `updateTenant {userId}`, `setTenantAnalytics {id, enabled}`, `deleteTenant`, `listLeases`, `createLease` → `{id, assigned}`, `updateLease {id, startDate?, endDate?, rentFreeDays?, monthlyRent?, deposit?, note?}` → `{ok, assigned}` (NOT_FOUND; end must be after start, checked against stored date when only one changes; grid/tenant not editable), `endLease`, `assignSalesToLeases`, `shopTrend {granularity, from, to, scope 'all'|'grids'|'direct', tenantId?, gridCode?}`, `salesDateRange`, `productRanking {from, to, scope?, tenantId?, gridCode?}` → `{from, to, totalQty, totalAmount, productCount, topByQty[≤30], categories[{category, uncategorized, qty, amount, productCount, top[≤10]}]}`, `leaseRentOverview` → `{currentMonth, items[{leaseId, months[], summary}]}`, `confirmLeaseMonth {leaseId, month, paidAt?}` (BAD_REQUEST outside the lease period), `statementPreview {tenantId, month}` → `{live, confirmed|null, changedSince, …}`, `confirmStatement {tenantId, month}` (CONFLICT if one exists, BAD_REQUEST for future/empty months), `deleteStatement {id}`, `listStatements {tenantId?}`, `updateSale {…, hidden?}` (hidden: admin only), `tenantSalesReport {from,to}`, rent CRUD, `exportCsv`, `importGrids`, demo endpoints; `account.createAccount`, `account.resetPassword`, `account.setUserRole`; `payroll.*` (rules, employees CRUD (+`staffCode`), shifts CRUD, `importAttendance {csvText, month?, newRates{key→rate}, dryRun}` → `{month, period, rows[status new|create|replace|locked], imported, created, skipped}`, `listAttendance {month}` (+`rawSeconds`), `updateAttendance {id, hours, hourlyRate, pay?: number|null, note?}` → `{pay}` (pay equal to auto → stored as null), `deleteAttendance {id}`, `monthSummary {month}`, `markPaid {employeeId, month, paidAt, adjustment, note}`, `unmarkPaid`).
 - Trend payload: `{granularity, from, to, topProducts[{name, amount}], totalAmount, totalQty, buckets[{key, from, to, label, amount, qty, directAmount, gridAmount, top: number[5], items[{name, qty, amount}]}]}`. Range caps: day ≤186 d, week ≤3 y, month ≤10 y. Week = Monday start; labels clipped to range.
 - `tenantSalesReport` comparison period: whole months → previous same-count months; Jan-1 start → same dates last year; else preceding equal-length span.
 
@@ -174,7 +186,10 @@ vercel deploy --prod --yes   # deploy (retry if "Not authorized", see §3)
   node scripts/shop-trend-test.mjs && node scripts/tenant-analytics-approval-test.mjs && node scripts/tenant-trend-test.mjs   # order matters
   ```
 - `scripts/loop-test.mjs <1|2|3|4>` needs a fresh PGlite dir per run and specific env per phase (phase 3 `DEMO_MODE=true`, phases 3/4 need `COOKIE_FILE`). **Always blank `DATABASE_URL`** so tests never touch Supabase.
-- Last results: unit 73/73, facebook E2E 31/31, products E2E 35/35, banner E2E 17/17, lease-edit 10/10, onboarding E2E 18/18, payroll E2E 38/38, tenant-sales 16/16, assign 6/6, multigrid 6/6, trend 13/13, approval 12/12, shop-trend 13/13.
+- New scripts (each on a **fresh** server): `node scripts/ranking-test.mjs`, `lease-rent-test.mjs`, `statement-test.mjs`, `sales-hidden-test.mjs`.
+- **Fixture caveat**: `tenant-sales`, `tenant-multigrid`, `tenant-trend`, `tenant-analytics-approval`, `shop-trend` and `payroll` read specific POS/attendance CSVs from `~/2026ai/`; on the current Mac only some files exist (e.g. the Feb–Jun POS files are missing), so they cannot run there — that is an environment gap, not a failure.
+- Results (2026-11-10 to 11-13): unit 136/136; new E2E ranking 20/20, lease-rent 26/26, statement 24/24, sales-hidden 19/19; onboarding 18/18 (re-run after the `sales.hidden` change).
+- Last run **before** the 2026-11 changes (not re-run since): facebook 31/31, products 35/35 (2026-11-06), banner 17/17, lease-edit 10/10, payroll 38/38, tenant-sales 16/16, assign 6/6, multigrid 6/6, trend 13/13, approval 12/12, shop-trend 13/13.
 
 ---
 
@@ -184,19 +199,23 @@ vercel deploy --prod --yes   # deploy (retry if "Not authorized", see §3)
 - [ ] **Connect Facebook** (Admin 15 shows the steps): Meta App (dev mode) → Graph API Explorer with `pages_show_list` + `pages_read_engagement` → extend token → `me/accounts` page token + id → Vercel env `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `CRON_SECRET` (any long random string), optional `ANTHROPIC_API_KEY` → redeploy.
 - [ ] **Product carousel**: Admin 14 → 編輯 a product → tick 「放入首頁熱銷產品」 (and set SEO name / description / photo); 最新商品 fill from Admin 15 「轉做商品」 once Facebook is connected (or tick 「放入首頁最新商品」 in Admin 14). Home shows nothing until at least one product is ticked.
 - [ ] **Approve tenant analytics**: Admin 06 → Chris / test → 「批准開通」 (both currently `analyticsEnabled=false`).
-- [ ] **Import September POS** `~/2026ai/商品銷售_明細-日期 2026-09-01 10-00-00至2026-09-30 10-00-00.csv` (live DB has Feb–Aug only; 409 sales, $115,919).
-- [ ] **Import September attendance** in Admin 10 (`~/2026ai/員工考勤_明細-日期 2026-09-01 10-00-00至2026-10-01 10-00-00.csv`): enter each new staff member's hourly rate in the preview. Live DB has only test employee "Mars" (+1 shift) — stop/delete if not a real staff member.
+- [x] ~~Import September POS~~ — done: production has 564 sales from 2026-06-29 to 2026-10-31 (333 product names). Import November when available.
+- [ ] **Import September attendance** in Admin 10 (`~/2026ai/員工考勤_明細-日期 2026-09-01 10-00-00至2026-10-01 10-00-00.csv`): enter each new staff member's hourly rate in the preview. (2026-11: production now has 7 employees and 11 attendance rows.)
 - [ ] MPF removed at owner's request — HK law generally requires MPF for employees employed ≥ 60 days (incl. part-time); confirm staff status with accountant.
 - [ ] Re-import Feb–Jun POS month-by-month if monthly accuracy needed (currently all dated 2026-06-29).
 - [ ] Create remaining tenants/leases; existing grid sales auto-assign on lease creation.
-- [ ] Copy `backups/` to safe storage (contains password hashes; local only). Latest: `backups/gridbox-20261005-061040`.
+- [ ] Copy `backups/` to safe storage (contains password hashes; local only). Latest: `backups/gridbox-20261113-081118` (taken before the `sales.hidden` deploy).
 - [ ] Decide whether GitHub repo `daydaynew` should be **private**.
 - [ ] Verify `MIN_WAGE_HKD` (42.1) against Labour Department.
 
 ### 3.2 Known issues / edge cases
 | Issue | Origin / repro | Workaround / fix idea |
 |---|---|---|
-| `vercel deploy --prod` intermittently returns `"message": "Not authorized"` | CLI 62.1.0, random | retry loop (always succeeds on 2nd try) |
+| `vercel deploy --prod` sometimes fails at once with `"message": "Not authorized"` **before uploading** (no deployment is created) | CLI 62.1.0, intermittent; hit twice in 2026-11 | just retry once — it worked both times. It failed both with and without the commits being pushed, so push order is not the cause. |
+| A deployment shows `Blocked` in Vercel (reason in the red box on the deployment page, e.g. "commit email … could not be matched to a GitHub account") | Hobby plan verifies the commit author email against the GitHub account | use the GitHub noreply email: this repo has `git config --local user.email 106049509+marszzzzzzz@users.noreply.github.com`; do not retry blindly; no Pro upgrade needed |
+| `generateMonthRent` (Admin 04) opens a bill for every active lease for the chosen month regardless of lease dates; rent-free days are not pro-rated | old behaviour | Admin 05 「每月租金」 flags bills outside the lease period; fix = respect lease dates in `generateMonthRent` |
+| Monthly-statement payback = sales (rent not deducted) and payroll = 100% of sales are the owner's rules as understood on 2026-11-13 | `contracts/statement.ts` | change `PAYROLL_RATE_PERCENT` / the payback formula there; confirmed statements keep the rate they were saved with |
+| Hash links other than `#products` (e.g. `/#pricing`) do not scroll on a cold load | page content renders after load | scroll once after Home has rendered |
 | Login lockout is per Vercel instance | in-memory `Map` in `accountRouter.ts` | move to DB / Upstash for real enforcement |
 | Request body ≤ ~4.5 MB on Vercel | Function limit | split large POS CSVs |
 | POS files have no per-day dates | POS export format | export per month/day; charts concentrate on chosen date |
