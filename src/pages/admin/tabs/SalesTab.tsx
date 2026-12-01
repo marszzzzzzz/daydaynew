@@ -162,7 +162,7 @@ export default function SalesTab() {
           </thead>
           <tbody>
             {(sales.data ?? []).map((r) => (
-              <SaleRow key={r.id} row={r} onDelete={async () => { if (await askConfirm("確定刪除呢筆記錄？", { danger: true, confirmLabel: "刪除" })) del.mutate({ id: r.id }); }} onSaved={invalidate} />
+              <SaleRow key={r.id} row={r} grids={grids.data ?? []} onDelete={async () => { if (await askConfirm("確定刪除呢筆記錄？", { danger: true, confirmLabel: "刪除" })) del.mutate({ id: r.id }); }} onSaved={invalidate} />
             ))}
             {(sales.data ?? []).length === 0 && <EmptyRow colSpan={8} text={sales.isLoading ? "載入中…" : "冇符合條件嘅記錄"} />}
           </tbody>
@@ -174,6 +174,7 @@ export default function SalesTab() {
 
 type SaleRowData = {
   id: number;
+  gridId: number | null;
   saleDate: string;
   saleTime: string | null;
   gridCode: string | null;
@@ -186,8 +187,9 @@ type SaleRowData = {
   hidden: boolean;
 };
 
-function SaleRow({ row, onDelete, onSaved }: { row: SaleRowData; onDelete: () => void; onSaved: () => void }) {
+function SaleRow({ row, grids, onDelete, onSaved }: { row: SaleRowData; grids: { id: number; code: string }[]; onDelete: () => void; onSaved: () => void }) {
   const [editing, setEditing] = useState(false);
+  const [grid, setGrid] = useState<number | null>(row.gridId);
   const [product, setProduct] = useState(row.productName);
   const [qty, setQty] = useState(String(row.quantity));
   const [price, setPrice] = useState(String(Number(row.unitPrice)));
@@ -195,8 +197,11 @@ function SaleRow({ row, onDelete, onSaved }: { row: SaleRowData; onDelete: () =>
   const [hidden, setHidden] = useState(row.hidden);
 
   const update = trpc.shop.admin.updateSale.useMutation({
-    onSuccess: () => {
-      toast.success("已更新");
+    onSuccess: (r, vars) => {
+      if (vars.gridId === undefined) toast.success("已更新");
+      else if (vars.gridId === null) toast.success("已改做店舖直銷");
+      else if (r.tenantName) toast.success(`已改格仔，計入租戶「${r.tenantName}」，租客頁面會顯示`);
+      else toast.warning("已改格仔，但呢個格仔喺銷售日期冇租約，暫時未計入任何租戶");
       setEditing(false);
       onSaved();
     },
@@ -207,12 +212,28 @@ function SaleRow({ row, onDelete, onSaved }: { row: SaleRowData; onDelete: () =>
     return (
       <tr className="bg-ochre/10">
         <td className="py-2 pr-4 font-mono text-[12.5px]">{row.saleDate}{row.saleTime ? ` ${row.saleTime}` : ""}</td>
-        <td className="py-2 pr-4 font-mono text-[12.5px] font-semibold">{row.gridCode ?? "直銷"}</td>
-        <td className="py-2 pr-4 text-[12.5px]">{row.tenantName ?? "店舖直銷"}</td>
+        <td className="py-2 pr-4">
+          <select
+            aria-label="格仔"
+            className="underline-input !w-auto !py-1 bg-transparent font-mono text-[12.5px] font-semibold"
+            value={grid ?? ""}
+            onChange={(e) => setGrid(e.target.value ? Number(e.target.value) : null)}
+          >
+            <option value="">直銷</option>
+            {grids.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.code}
+              </option>
+            ))}
+          </select>
+        </td>
+        <td className="py-2 pr-4 text-[12.5px]">
+          {grid === row.gridId ? row.tenantName ?? "店舖直銷" : <span className="text-ink/55">{grid === null ? "店舖直銷" : "保存後按租約自動計"}</span>}
+        </td>
         <td className="py-2 pr-4">
           <input className="underline-input !py-1 text-[13px]" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="貨品" />
           <input className="underline-input mt-1 !py-1 font-mono text-[11.5px] text-ink/70" value={note} onChange={(e) => setNote(e.target.value)} placeholder="備註（可留空）" />
-          {row.gridCode && (
+          {grid !== null && (
             <label className="mt-2 flex items-center gap-2 text-[12px] text-ink/75">
               <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
               隱藏（租客頁面唔顯示呢筆；店主報表照計）
@@ -235,7 +256,15 @@ function SaleRow({ row, onDelete, onSaved }: { row: SaleRowData; onDelete: () =>
                 const q = parseInt(qty, 10);
                 const p = Number(price);
                 if (!product.trim() || !Number.isFinite(q) || q < 1 || !Number.isFinite(p) || p < 0) return toast.error("請檢查輸入");
-                update.mutate({ id: row.id, productName: product.trim(), quantity: q, unitPrice: p, note: note || undefined, ...(hidden !== row.hidden && { hidden }) });
+                update.mutate({
+                  id: row.id,
+                  productName: product.trim(),
+                  quantity: q,
+                  unitPrice: p,
+                  note: note || undefined,
+                  ...(grid !== row.gridId && { gridId: grid }),
+                  ...(grid !== null && hidden !== row.hidden && { hidden }),
+                });
               }}
               className="px-2 py-1 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline"
             >
@@ -244,6 +273,7 @@ function SaleRow({ row, onDelete, onSaved }: { row: SaleRowData; onDelete: () =>
             <button
               onClick={() => {
                 setHidden(row.hidden);
+                setGrid(row.gridId);
                 setEditing(false);
               }}
               className="px-2 py-1 font-mono text-[11.5px] text-ink/50 underline-offset-2 hover:underline"

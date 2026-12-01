@@ -143,6 +143,17 @@ export async function findActiveLeaseByGrid(gridId: number) {
   return rows[0] ?? null;
 }
 
+/** 某格仔喺某日由邊個租戶租（生效中優先，已完結嘅租約都計；同 assignSalesToLeases 一致）；冇就 null */
+export async function findLeaseTenantOnDate(gridId: number, date: string): Promise<number | null> {
+  const rows = await getDb()
+    .select({ tenantId: leases.tenantId })
+    .from(leases)
+    .where(and(eq(leases.gridId, gridId), lte(leases.startDate, date), gte(leases.endDate, date)))
+    .orderBy(sql`(${leases.status} = 'active') desc`, desc(leases.id))
+    .limit(1);
+  return rows[0]?.tenantId ?? null;
+}
+
 export async function findActiveLeasesByTenant(tenantId: number) {
   return getDb()
     .select({
@@ -286,6 +297,8 @@ export async function updateSale(
     totalAmount: string;
     note: string;
     hidden: boolean;
+    gridId: number | null;
+    tenantId: number | null;
   }>,
 ) {
   await getDb().update(sales).set(data).where(eq(sales.id, id));

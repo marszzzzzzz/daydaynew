@@ -39,6 +39,31 @@ async function assertSaleEditable(saleId: number, user: { id: number; role: stri
   if (user.role !== "admin" && sale.createdBy !== user.id) {
     throw new TRPCError({ code: "FORBIDDEN", message: "店員只可以修改自己輸入嘅記錄" });
   }
+  return sale;
+}
+
+/**
+ * 改銷售記錄嘅格仔或者日期之後，按「銷售日期落喺邊份租約期」重新計租戶。
+ * 冇改格仔同日期就唔郁（保留原本租戶）。改做店舖直銷會順手取消隱藏（直銷唔會出現喺租客頁面）。
+ */
+async function reassignSaleTenant(
+  sale: { gridId: number | null; tenantId: number | null; saleDate: string },
+  newGridId: number | null | undefined,
+  newSaleDate: string | undefined,
+): Promise<{ patch: Partial<{ gridId: number | null; tenantId: number | null; hidden: boolean }>; tenantName: string | null }> {
+  const gridChanged = newGridId !== undefined && newGridId !== sale.gridId;
+  const dateChanged = newSaleDate !== undefined && newSaleDate !== sale.saleDate;
+  const currentName = async () => (sale.tenantId ? (await q.findTenantById(sale.tenantId))?.name ?? null : null);
+  if (!gridChanged && !dateChanged) return { patch: {}, tenantName: await currentName() };
+
+  const gridId = newGridId !== undefined ? newGridId : sale.gridId;
+  if (gridId === null) return { patch: { gridId: null, tenantId: null, hidden: false }, tenantName: null };
+  if (gridChanged && !(await q.findGridById(gridId))) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "搵唔到呢個格仔" });
+  }
+  const tenantId = await q.findLeaseTenantOnDate(gridId, newSaleDate ?? sale.saleDate);
+  const tenantName = tenantId ? (await q.findTenantById(tenantId))?.name ?? null : null;
+  return { patch: { gridId, tenantId }, tenantName };
 }
 const money = z
   .number()
@@ -673,11 +698,13 @@ export const shopRouter = createRouter({
           note: z.string().optional(),
           /** 隱藏：租客頁面唔顯示呢條記錄（只限店主） */
           hidden: z.boolean().optional(),
+          /** 改格仔（null = 店舖直銷）；租戶會按銷售日期落喺邊份租約自動重新計 */
+          gridId: z.number().int().positive().nullable().optional(),
         }),
       )
       .mutation(async ({ ctx, input }) => {
         const { id, ...data } = input;
-        await assertSaleEditable(id, ctx.user);
+        const sale = await assertSaleEditable(id, ctx.user);
         if (data.hidden !== undefined && ctx.user.role !== "admin") {
           throw new TRPCError({ code: "FORBIDDEN", message: "只有店主可以隱藏／取消隱藏銷售記錄" });
         }
@@ -685,8 +712,10 @@ export const shopRouter = createRouter({
         if (data.quantity !== undefined && data.unitPrice !== undefined) {
           patch.totalAmount = (data.quantity * Number(data.unitPrice)).toFixed(2);
         }
+        const tenant = await reassignSaleTenant(sale, data.gridId, data.saleDate);
+        Object.assign(patch, tenant.patch);
         await q.updateSale(id, patch);
-        return { ok: true };
+        return { ok: true, tenantName: tenant.tenantName };
       }),
     deleteSale: staffQuery
       .input(z.object({ id: z.number() }))
