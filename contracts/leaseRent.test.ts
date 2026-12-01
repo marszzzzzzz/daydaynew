@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRentSchedule, hkDateOf, hkMonthOf, monthsOfLease, type RentRecordLite } from "./leaseRent";
+import { buildRentSchedule, hkDateOf, hkMonthOf, leaseMonthKind, monthsOfLease, type RentRecordLite } from "./leaseRent";
 
 const lease = (over: Partial<{ startDate: string; endDate: string; rentFreeDays: number; monthlyRent: string }> = {}) => ({
   startDate: "2026-03-03",
@@ -140,5 +140,28 @@ describe("hkDateOf", () => {
   it("returns the Hong Kong calendar date, which is a day ahead of UTC after 16:00", () => {
     expect(hkDateOf(new Date("2026-10-31T15:59:59Z"))).toBe("2026-10-31");
     expect(hkDateOf(new Date("2026-10-31T16:00:00Z"))).toBe("2026-11-01");
+  });
+});
+
+describe("leaseMonthKind — 開立租金單用", () => {
+  const lease = { startDate: "2026-03-03", endDate: "2026-08-31", rentFreeDays: 84, monthlyRent: 500 };
+
+  it("租約開始之前同結束之後嘅月份係 outside", () => {
+    expect(leaseMonthKind(lease, "2026-02")).toBe("outside");
+    expect(leaseMonthKind(lease, "2026-09")).toBe("outside");
+  });
+
+  it("整月喺免租期內係 free（3、4 月）", () => {
+    expect(leaseMonthKind(lease, "2026-03")).toBe("free");
+    expect(leaseMonthKind(lease, "2026-04")).toBe("free");
+  });
+
+  it("免租期完之後、租約期內係 charge（5 月起，包括結束嗰個月）", () => {
+    expect(leaseMonthKind(lease, "2026-05")).toBe("charge");
+    expect(leaseMonthKind(lease, "2026-08")).toBe("charge");
+  });
+
+  it("冇免租：開始嗰個月就要收", () => {
+    expect(leaseMonthKind({ ...lease, rentFreeDays: 0 }, "2026-03")).toBe("charge");
   });
 });

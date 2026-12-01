@@ -16,7 +16,7 @@ import {
 } from "../db/seed-lib";
 import * as q from "./queries/shop";
 import { rankProducts } from "./salesRanking";
-import { buildRentSchedule, hkDateOf, hkMonthOf, monthsOfLease, type RentRecordLite } from "@contracts/leaseRent";
+import { buildRentSchedule, hkDateOf, hkMonthOf, leaseMonthKind, monthsOfLease, type RentRecordLite } from "@contracts/leaseRent";
 import { PAYROLL_RATE_PERCENT, buildStatement, parseStatementLines, sameStatement } from "@contracts/statement";
 import { env } from "./lib/env";
 
@@ -708,7 +708,19 @@ export const shopRouter = createRouter({
         const active = all.filter((l) => l.status === "active");
         let created = 0;
         let skipped = 0;
+        let outside = 0;
+        let free = 0;
         for (const lease of active) {
+          // 只開租約期內、要收租嘅月份；整月免租嘅月份唔使開單
+          const kind = leaseMonthKind(lease, input.month);
+          if (kind === "outside") {
+            outside += 1;
+            continue;
+          }
+          if (kind === "free") {
+            free += 1;
+            continue;
+          }
           const existing = await q.findRentRecord(lease.id, input.month, "rent");
           if (existing) {
             skipped += 1;
@@ -724,7 +736,7 @@ export const shopRouter = createRouter({
           });
           created += 1;
         }
-        return { created, skipped };
+        return { created, skipped, outside, free };
       }),
     createRentRecord: adminQuery
       .input(

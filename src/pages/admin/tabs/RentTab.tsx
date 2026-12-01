@@ -27,7 +27,8 @@ export default function RentTab() {
 
   const generate = trpc.shop.admin.generateMonthRent.useMutation({
     onSuccess: (r) => {
-      toast.success(`已開立 ${r.created} 張租金單${r.skipped ? `（${r.skipped} 張已存在，略過）` : ""}`);
+      const notes = [r.skipped && `${r.skipped} 張已存在`, r.outside && `${r.outside} 份唔喺租約期`, r.free && `${r.free} 份整月免租`].filter(Boolean);
+      toast.success(`已開立 ${r.created} 張租金單${notes.length ? `（略過：${notes.join("、")}）` : ""}`);
       invalidate();
     },
     onError: (e) => toast.error(e.message),

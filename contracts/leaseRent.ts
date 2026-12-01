@@ -90,6 +90,15 @@ function lastDayOf(month: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** 某月對某份租約嚟講：outside = 唔喺租約期；free = 整月免租（唔使開單）；charge = 要收租 */
+export type LeaseMonthKind = "outside" | "free" | "charge";
+
+export function leaseMonthKind(lease: Pick<LeaseLite, "startDate" | "endDate" | "rentFreeDays">, month: string): LeaseMonthKind {
+  if (month < lease.startDate.slice(0, 7) || month > lease.endDate.slice(0, 7)) return "outside";
+  const free = freeUntil(lease.startDate, lease.rentFreeDays);
+  return free && lastDayOf(month) <= free ? "free" : "charge";
+}
+
 /** 同一個月有多張單就攞已收嗰張（其次最早開嗰張） */
 function pickRecord(records: RentRecordLite[]): RentRecordLite | undefined {
   return [...records].sort((a, b) => Number(b.status === "paid") - Number(a.status === "paid") || a.id - b.id)[0];
@@ -98,7 +107,6 @@ function pickRecord(records: RentRecordLite[]): RentRecordLite | undefined {
 export function buildRentSchedule(lease: LeaseLite, records: RentRecordLite[], currentMonth: string): RentSchedule {
   const months = monthsOfLease(lease.startDate, lease.endDate);
   const inPeriod = new Set(months);
-  const free = freeUntil(lease.startDate, lease.rentFreeDays);
   const rentCents = cents(Number(lease.monthlyRent));
 
   const byMonth = new Map<string, RentRecordLite[]>();
@@ -111,7 +119,7 @@ export function buildRentSchedule(lease: LeaseLite, records: RentRecordLite[], c
       const c = cents(Number(record.amount));
       return { month, state: record.status, amount: fromCents(c), cents: c, recordId: record.id, paidAt: record.paidAt, due };
     }
-    if (free && lastDayOf(month) <= free) return { month, state: "free", amount: 0, cents: 0, recordId: null, paidAt: null, due };
+    if (leaseMonthKind(lease, month) === "free") return { month, state: "free", amount: 0, cents: 0, recordId: null, paidAt: null, due };
     return { month, state: "missing", amount: fromCents(rentCents), cents: rentCents, recordId: null, paidAt: null, due };
   });
 
