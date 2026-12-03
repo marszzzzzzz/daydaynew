@@ -1,6 +1,6 @@
 # 交接文件：日日新格仔鋪
 
-> 更新日期：2026-12-02 · 最新程式 commit：`33778a9`（`main`，已推上 GitHub 同部署；之後只改文件）
+> 更新日期：2026-12-03 · 最新程式 commit：`5567143`（`main`，已推上 GitHub 同部署；之後只改文件）
 > 完整技術資料睇 [STATUS.md](STATUS.md)（今次已一併更新）。呢份只講而家去到邊、下一步做乜。
 
 ## 一句總結
@@ -21,7 +21,7 @@
 | 租戶 / 租約 / 租金單 | 7 個租戶 / 11 份租約（9 份生效）/ 1 張租金單 |
 | 已確認月結單 | 4 張（店主喺後台確認嘅，未核實係正式定試用；未問清楚唔好刪或者撤銷） |
 | 員工 / 考勤 | 7 個員工 / 11 條考勤 |
-| 資料庫 | Supabase，15 張 app 表（另有一張廢棄嘅空表 `showcase_settings`） |
+| 資料庫 | Supabase，16 張 app 表（12-03 加咗 `lease_renewals`，已確認建立）（另有一張廢棄嘅空表 `showcase_settings`） |
 
 ## 2026-11 新增功能一覽
 
@@ -35,6 +35,7 @@
 | 隱藏銷售 | 後台 03「修改」→「隱藏」 | 租客頁面（明細、合計、月份選單、走勢圖）唔顯示；店主報表同月結單仍然計。只有店主可以改 |
 | 改銷售嘅格仔（12-01） | 後台 03「修改」→ 格仔選單 | POS 分類唔係「NN格」（例如「old」）嘅貨會入咗直銷；改做某格之後按銷售日期嘅租約自動計入租戶，租客頁面即刻顯示。改備註文字冇用。已確認嘅月結單唔會變 |
 | 開立租金單修正（12-01） | 後台 04 | 只開租約期內、唔係整月免租嘅月份；提示會講略過咗幾多份同原因 |
+| 租客續約申請（12-03） | 後台 06 開放、租客頁面申請、後台 05 批 | 店主逐個租戶「開放」；租客撳「申請續約」（可留言、可取消）；店主喺 05「續約申請」定新租期／月租／按金再「批准」（開新租約，舊租約完結翌日開始）或「拒絕」（可寫原因）。同一格仔而家可以有前後腳兩份租約，但唔可以重疊；銷售按日期計入啱嗰份。總覽有待處理數 |
 
 ## 要店主確認嘅計法（我按理解實作，未必啱）
 
@@ -57,6 +58,7 @@
 
 **店主要做**
 1. 核對月結單數字同上面第 1–3 點計法，話我知有冇要改。
+1a. 想俾租客申請續約：後台 06「續約申請」逐個撳「開放」（預設全部未開放）。
 2. 後台 14：熱銷揀 4 件或以上，輪播先會移動；其餘貨品逐件填「類別」，後台 12 嘅「各類別最好賣」先有意思（333 款貨品淨係 3 件有類別）。
 3. 想自動帶最新商品：跟後台 15 步驟連接 Facebook（`FB_PAGE_ID`、`FB_PAGE_TOKEN`、`CRON_SECRET` 放入 Vercel，想用 AI 就加 `ANTHROPIC_API_KEY`，加完重新部署），再撳「立即同步」用真帖文驗收（從未做過）。
 4. 決定 GitHub repo 係咪轉做私人：**而家係公開（PUBLIC）**，呢份文件亦喺入面。
@@ -71,11 +73,11 @@
 - Commit 用 conventional commits，**唔好加 Co-Authored-By 或者任何署名**。
 - 先寫測試。瀏覽器測試只可以用 `localhost:3200`，動手之前要確認 `location.origin`。
 - 正式資料庫只可以讀；改 schema 要透過 `db/ddl.ts`，部署後第一次有人開網站就自動執行，同時用 `db/migrations/0001_gridbox.sql` 保持同步（文件尾嘅 Supabase `REVOKE` 兩行要保留）。新增表要記得加入 `ALL_TABLES`（`db/schema.ts`）同 `scripts/backup-db.mjs` 嘅表清單。
-- 部署之前跑 `npm run db:backup`。`backups/` 有密碼雜湊，只可以留喺本機。最新備份：`backups/gridbox-20261201-161324`。
+- 部署之前跑 `npm run db:backup`。`backups/` 有密碼雜湊，只可以留喺本機。最新備份：`backups/gridbox-20261203-062636`。
 - **唔好經手店主嘅 Facebook 權杖或者密碼**，叫店主自己放入 Vercel。加 Vercel 環境變數之前要先問。
 - **Git 電郵：** 呢個 repo 已經設定 `git config --local user.email` 為 GitHub noreply 電郵（`106049509+marszzzzzzz@users.noreply.github.com`），**唔好改返 `trizemars@gmail.com`**。Vercel 免費計劃會核實 commit 作者電郵配對到 GitHub 帳戶，配對唔到部署會被攔住（狀態 `Blocked`）。唔需要升級 Pro。全域設定仍然係舊電郵，其他 repo 要自己留意。
 - 部署：`vercel deploy --prod --yes`，大約 7 分鐘，部署前工作區要乾淨（`git status` 冇改動）。
-  - 第一次即時報 `Not authorized`（連部署記錄都冇建立）：**原樣重試一次就得**，11–12 月出現過三次，重試都成功；未 push 同已 push 都試過失敗，所以同 push 次序冇關。
+  - 第一次即時報 `Not authorized`（連部署記錄都冇建立）：**原樣重試一次就得**，11–12 月出現過四次，重試都成功；未 push 同已 push 都試過失敗，所以同 push 次序冇關。
   - 部署狀態係 `Blocked`：去 Vercel 部署詳情頁睇紅框寫嘅原因，唔好盲目重試。
 - 部署後驗證（只讀）：首頁同 `/llms.txt` 係 200、自動同步網址冇密碼係 401、正式網站程式檔 hash 同本機 `dist/public/index.html` 一致。
 - 程式碼喺 `app/`。`daydaynew/` 同 `app.bak-sqlite-v2/` 唔係現行網站，唔好改。
@@ -94,4 +96,4 @@ env DATABASE_URL= PORT=3200 PGLITE_DIR=memory:// SESSION_SECRET=test-secret-0123
 node scripts/ranking-test.mjs
 ```
 
-`DATABASE_URL=` 一定要留空，測試先唔會掂到 Supabase。**每個 API 測試腳本都要用全新嘅伺服器（重啟）行**，否則上一個腳本留低嘅資料會令結果亂。新增嘅腳本：`ranking-test.mjs`（20 項）、`lease-rent-test.mjs`（26）、`statement-test.mjs`（24）、`sales-hidden-test.mjs`（19）、`rent-generate-test.mjs`（10）、`sale-regrid-test.mjs`（15）、`tenant-onboarding-test.mjs`（18）。單元測試 `npm test`（140 項）同 `npm run check`。Facebook 測試要額外環境變數，睇 `scripts/facebook-test.mjs` 文件頭。
+`DATABASE_URL=` 一定要留空，測試先唔會掂到 Supabase。**每個 API 測試腳本都要用全新嘅伺服器（重啟）行**，否則上一個腳本留低嘅資料會令結果亂。新增嘅腳本：`ranking-test.mjs`（20 項）、`lease-rent-test.mjs`（26）、`statement-test.mjs`（24）、`sales-hidden-test.mjs`（19）、`rent-generate-test.mjs`（10）、`sale-regrid-test.mjs`（15）、`renewal-test.mjs`（37）、`tenant-onboarding-test.mjs`（18）。單元測試 `npm test`（156 項）同 `npm run check`。Facebook 測試要額外環境變數，睇 `scripts/facebook-test.mjs` 文件頭。
