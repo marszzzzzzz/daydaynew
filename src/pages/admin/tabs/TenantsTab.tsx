@@ -48,6 +48,14 @@ export default function TenantsTab() {
     onError: (e) => toast.error(e.message),
   });
 
+  const setRenewal = trpc.shop.admin.setTenantRenewal.useMutation({
+    onSuccess: (r) => {
+      toast.success(r.enabled ? "已開放續約申請，租戶專區即時見到「申請續約」" : "已收返續約申請");
+      invalidate();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
   const del = trpc.shop.admin.deleteTenant.useMutation({
     onSuccess: () => {
       toast.success("已刪除");
@@ -131,7 +139,7 @@ export default function TenantsTab() {
 
       {/* 列表 */}
       <div className="mt-10 overflow-x-auto">
-        <table className="ledger-table w-full min-w-[820px] text-[13.5px]">
+        <table className="ledger-table w-full min-w-[900px] text-[13.5px]">
           <thead>
             <tr className="text-left">
               <th className="py-3 pr-4">名稱</th>
@@ -139,6 +147,7 @@ export default function TenantsTab() {
               <th className="py-3 pr-4">電郵</th>
               <th className="py-3 pr-4">連結戶口</th>
               <th className="py-3 pr-4">銷售分析</th>
+              <th className="py-3 pr-4">續約申請</th>
               <th className="py-3 pr-4">備註</th>
               <th className="py-3 text-right">操作</th>
             </tr>
@@ -195,6 +204,32 @@ export default function TenantsTab() {
                     </button>
                   )}
                 </td>
+                <td className="py-3 pr-4">
+                  {t.renewalEnabled ? (
+                    <div>
+                      <span className="badge-frame border border-ink/60 text-ink">已開放</span>
+                      <button
+                        disabled={setRenewal.isPending}
+                        onClick={async () => {
+                          if (await askConfirm(`收返 ${t.name} 嘅續約申請？佢喺租戶專區會睇唔到「申請續約」；已經申請咗嘅照樣喺 05 租約管理處理。`, { danger: true, confirmLabel: "收返" })) setRenewal.mutate({ id: t.id, enabled: false });
+                        }}
+                        className="mt-1 block font-mono text-[11px] text-ink/50 underline-offset-2 hover:underline"
+                      >
+                        收返
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      disabled={setRenewal.isPending}
+                      onClick={async () => {
+                        if (await askConfirm(`開放 ${t.name} 申請續約？\n佢會喺租戶專區見到自己嘅租約同「申請續約」按鈕；申請會出現喺 05 租約管理，由你決定續約期同租金再批。`, { confirmLabel: "開放" })) setRenewal.mutate({ id: t.id, enabled: true });
+                      }}
+                      className="border border-ochre-deep/70 px-2.5 py-1 font-mono text-[11.5px] text-ochre-deep transition-colors hover:bg-ochre-deep hover:text-cream disabled:opacity-40"
+                    >
+                      開放
+                    </button>
+                  )}
+                </td>
                 <td className="py-3 pr-4 text-ink/55">{t.note ?? ""}</td>
                 <td className="py-3 text-right">
                   <button
@@ -206,7 +241,7 @@ export default function TenantsTab() {
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && <EmptyRow colSpan={7} text={tenants.isLoading ? "載入中…" : "未有租戶"} />}
+            {rows.length === 0 && <EmptyRow colSpan={8} text={tenants.isLoading ? "載入中…" : "未有租戶"} />}
           </tbody>
         </table>
       </div>

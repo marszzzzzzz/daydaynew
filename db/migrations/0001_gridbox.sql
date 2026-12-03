@@ -266,6 +266,27 @@ ALTER TABLE gridbox.sales ADD COLUMN IF NOT EXISTS hidden boolean NOT NULL DEFAU
 
 CREATE INDEX IF NOT EXISTS sales_product_idx ON gridbox.sales ("productName");
 
+ALTER TABLE gridbox.tenants ADD COLUMN IF NOT EXISTS "renewalEnabled" boolean NOT NULL DEFAULT false;
+
+CREATE TABLE IF NOT EXISTS gridbox.lease_renewals (
+    id serial PRIMARY KEY,
+    "leaseId" integer NOT NULL REFERENCES gridbox.leases(id) ON DELETE CASCADE,
+    "tenantId" integer NOT NULL REFERENCES gridbox.tenants(id) ON DELETE CASCADE,
+    status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'cancelled')),
+    message text NOT NULL DEFAULT '',
+    reply text NOT NULL DEFAULT '',
+    "newLeaseId" integer REFERENCES gridbox.leases(id) ON DELETE SET NULL,
+    "requestedAt" timestamptz NOT NULL DEFAULT now(),
+    "decidedAt" timestamptz,
+    "decidedBy" integer REFERENCES gridbox.users(id) ON DELETE SET NULL
+  );
+
+CREATE INDEX IF NOT EXISTS lease_renewals_lease_idx ON gridbox.lease_renewals ("leaseId");
+
+CREATE INDEX IF NOT EXISTS lease_renewals_tenant_idx ON gridbox.lease_renewals ("tenantId");
+
+CREATE UNIQUE INDEX IF NOT EXISTS lease_renewal_pending_uq ON gridbox.lease_renewals ("leaseId") WHERE status = 'pending';
+
 ALTER TABLE gridbox.users ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE gridbox.tenants ENABLE ROW LEVEL SECURITY;
@@ -295,6 +316,8 @@ ALTER TABLE gridbox.fb_posts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gridbox.fb_sync ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE gridbox.tenant_statements ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE gridbox.lease_renewals ENABLE ROW LEVEL SECURITY;
 
 -- 只限 Supabase：確保公開 API 角色（anon / authenticated）完全掂唔到 gridbox
 REVOKE ALL ON SCHEMA gridbox FROM anon, authenticated;

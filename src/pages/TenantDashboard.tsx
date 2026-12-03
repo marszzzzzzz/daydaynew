@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import DashHeader from "@/components/DashHeader";
 import { fmtMoney } from "@/lib/format";
 import SalesTrend from "@/components/SalesTrend";
+import RenewalSection from "@/components/tenant/RenewalSection";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import SpotlightTour from "@/components/onboarding/SpotlightTour";
 import UnlinkedGuide from "@/components/onboarding/UnlinkedGuide";
@@ -181,6 +182,8 @@ export default function TenantDashboard() {
             </table>
           </div>
         </div>
+
+        <RenewalSection />
 
         <p className="mt-6 font-mono text-[11px] leading-[1.8] tracking-[0.08em] text-ink/45">
           唯讀：只顯示你格仔嘅銷售 · 所有記錄由店舖匯入 · 如有出入請聯絡店舖

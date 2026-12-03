@@ -53,6 +53,8 @@ export const tenants = gridbox.table("tenants", {
   analyticsEnabled: boolean("analyticsEnabled").notNull().default(false),
   analyticsApprovedAt: timestamp("analyticsApprovedAt", { withTimezone: true, mode: "date" }),
   analyticsApprovedBy: integer("analyticsApprovedBy"),
+  /** 續約申請：要店主逐個開放，租戶專區先會有「申請續約」 */
+  renewalEnabled: boolean("renewalEnabled").notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -374,6 +376,31 @@ export const tenantStatements = gridbox.table(
 
 export type TenantStatement = typeof tenantStatements.$inferSelect;
 
+/**
+ * 續約申請：租客申請（status pending），店主批准時開新租約（newLeaseId）或者拒絕；租客可以取消。
+ * 每份租約同一時間最多一個 pending（lease_renewal_pending_uq）。
+ */
+export const leaseRenewals = gridbox.table(
+  "lease_renewals",
+  {
+    id: serial("id").primaryKey(),
+    leaseId: integer("leaseId").notNull(),
+    tenantId: integer("tenantId").notNull(),
+    status: text("status").$type<"pending" | "approved" | "rejected" | "cancelled">().notNull().default("pending"),
+    /** 租客留言 */
+    message: text("message").notNull().default(""),
+    /** 店主回覆（租客睇到） */
+    reply: text("reply").notNull().default(""),
+    newLeaseId: integer("newLeaseId"),
+    requestedAt: timestamp("requestedAt", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    decidedAt: timestamp("decidedAt", { withTimezone: true, mode: "date" }),
+    decidedBy: integer("decidedBy"),
+  },
+  (table) => [index("lease_renewals_lease_idx").on(table.leaseId), index("lease_renewals_tenant_idx").on(table.tenantId)],
+);
+
+export type LeaseRenewal = typeof leaseRenewals.$inferSelect;
+
 export const ALL_TABLES = [
   "users",
   "tenants",
@@ -390,4 +417,5 @@ export const ALL_TABLES = [
   "fb_posts",
   "fb_sync",
   "tenant_statements",
+  "lease_renewals",
 ] as const;

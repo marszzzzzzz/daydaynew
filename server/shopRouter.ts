@@ -19,6 +19,8 @@ import { rankProducts } from "./salesRanking";
 import { buildRentSchedule, hkDateOf, hkMonthOf, leaseMonthKind, monthsOfLease, type RentRecordLite } from "@contracts/leaseRent";
 import { PAYROLL_RATE_PERCENT, buildStatement, parseStatementLines, sameStatement } from "@contracts/statement";
 import { env } from "./lib/env";
+import { assertNoOverlap, renewalAdminProcedures, renewalTenantProcedures } from "./renewalRouter";
+import * as rq from "./queries/renewals";
 
 function assertDemoMode() {
   if (!env.demoMode) {
@@ -271,7 +273,8 @@ export const shopRouter = createRouter({
         contact: { phone: tenant.phone ?? "", email: tenant.email ?? "" },
         /** 店主有冇批准銷售分析（走勢圖） */
         analyticsEnabled: tenant.analyticsEnabled,
-        grids: leases.map((l) => l.gridCode).filter((c): c is string => !!c),
+        // 續約後同一格仔可以有前後兩份租約，格仔只列一次
+        grids: [...new Set(leases.map((l) => l.gridCode).filter((c): c is string => !!c))],
         gridOptions: gridCodes,
         gridCode: grid?.code ?? null,
         months,
@@ -312,6 +315,8 @@ export const shopRouter = createRouter({
       return q.tenantTrend(tenant.id, input.granularity, input.from, input.to, grid?.id);
     }),
 
+  ...renewalTenantProcedures,
+
   mySummary: authedQuery.query(async ({ ctx }) => {
     const tenant = await q.findTenantByUserId(ctx.user.id);
     if (!tenant) return null;
@@ -323,6 +328,7 @@ export const shopRouter = createRouter({
 
   admin: createRouter({
     stats: adminQuery.query(() => q.adminStats()),
+    ...renewalAdminProcedures,
 
     // ─── 示範資料生成器 ─────────────────────────────────
     /** 狀態：格仔數、示範租戶數、demo 戶口是否存在 */
@@ -506,10 +512,8 @@ export const shopRouter = createRouter({
         if (input.endDate <= input.startDate) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "結束日期必須遲過開始日期" });
         }
-        const existing = await q.findActiveLeaseByGrid(input.gridId);
-        if (existing) {
-          throw new TRPCError({ code: "CONFLICT", message: "此格仔已有生效中嘅租約" });
-        }
+        // 同一格仔可以有前後腳嘅租約（續約），但日期唔可以重疊
+        await assertNoOverlap(input.gridId, input.startDate, input.endDate);
         const id = await q.createLease(input);
         await q.setGridStatus(input.gridId, "occupied");
         // 之前已經匯入、日期落喺租約期間嘅銷售，自動計入呢個租戶
@@ -539,6 +543,7 @@ export const shopRouter = createRouter({
         if (endDate <= startDate) {
           throw new TRPCError({ code: "BAD_REQUEST", message: `結束日期必須遲過開始日期（而家係 ${startDate} → ${endDate}）` });
         }
+        if (current.status === "active" && (data.startDate || data.endDate)) await assertNoOverlap(current.gridId, startDate, endDate, id);
         await q.updateLease(id, data);
         if (data.startDate || data.endDate) await q.unassignSalesOutsideLease(id);
         const assigned = await q.assignSalesToLeases();
@@ -550,7 +555,8 @@ export const shopRouter = createRouter({
         await q.updateLease(input.id, { status: "ended" });
         const leaseRows = await q.listLeases();
         const lease = leaseRows.find((l) => l.id === input.id);
-        if (lease) await q.setGridStatus(lease.gridId, "vacant");
+        // 續約咗嘅格仔仲有另一份生效租約，唔好變返招租
+        if (lease && !(await rq.hasOtherActiveLease(lease.gridId, lease.id))) await q.setGridStatus(lease.gridId, "vacant");
         return { ok: true };
       }),
 
@@ -667,7 +673,7 @@ export const shopRouter = createRouter({
             createdBy: ctx.user.id,
           });
         }
-        const lease = await q.findActiveLeaseByGrid(input.gridId);
+        const lease = await q.findActiveLeaseByGrid(input.gridId, input.saleDate);
         if (!lease) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "此格仔冇生效中嘅租約，未能記錄銷售" });
         }
@@ -1057,7 +1063,7 @@ export const shopRouter = createRouter({
             errors.push({ row: rowNo, message: `搵唔到格仔：${rawCode}（編號 001–070，留空 = 店舖直銷）` });
             continue;
           }
-          const lease = await q.findActiveLeaseByGrid(grid.id);
+          const lease = await q.findActiveLeaseByGrid(grid.id, r.saleDate);
           if (!lease) {
             errors.push({ row: rowNo, message: `格仔 ${grid.code} 冇生效中嘅租約` });
             continue;
@@ -1126,7 +1132,7 @@ export const shopRouter = createRouter({
               errors.push({ row: it.row, message: `商品分類「${it.category}」對應嘅格仔 ${it.gridCode} 唔存在` });
               continue;
             }
-            if (!leaseByGrid.has(g.id)) leaseByGrid.set(g.id, await q.findActiveLeaseByGrid(g.id));
+            if (!leaseByGrid.has(g.id)) leaseByGrid.set(g.id, await q.findActiveLeaseByGrid(g.id, input.saleDate));
             const lease = leaseByGrid.get(g.id);
             gridId = g.id;
             gridCode = g.code;

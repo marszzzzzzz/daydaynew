@@ -1,5 +1,5 @@
 import { getDb } from "./connection";
-import { grids, leases, products, rentRecords, sales, tenantStatements, tenants, users } from "@db/schema";
+import { grids, leaseRenewals, leases, products, rentRecords, sales, tenantStatements, tenants, users } from "@db/schema";
 import { and, desc, eq, gte, isNotNull, isNull, like, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { ProductTotal } from "../salesRanking";
 
@@ -64,6 +64,7 @@ export async function listTenants() {
       note: tenants.note,
       analyticsEnabled: tenants.analyticsEnabled,
       analyticsApprovedAt: tenants.analyticsApprovedAt,
+      renewalEnabled: tenants.renewalEnabled,
       createdAt: tenants.createdAt,
       accountName: users.name,
       accountEmail: users.email,
@@ -134,11 +135,17 @@ export async function listLeases() {
     .orderBy(desc(leases.createdAt));
 }
 
-export async function findActiveLeaseByGrid(gridId: number) {
+/**
+ * 格仔生效中嘅租約。續約之後一個格仔可以有前後腳兩份：有 date 就優先攞包住呢日嘅嗰份，
+ * 冇就攞最早開始嗰份（舊行為：只有一份租約時結果一樣）。
+ */
+export async function findActiveLeaseByGrid(gridId: number, date?: string) {
+  const covering = date ? sql`(${leases.startDate} <= ${date} and ${leases.endDate} >= ${date}) desc` : sql`true`;
   const rows = await getDb()
     .select()
     .from(leases)
     .where(and(eq(leases.gridId, gridId), eq(leases.status, "active")))
+    .orderBy(covering, leases.startDate)
     .limit(1);
   return rows[0] ?? null;
 }
@@ -471,19 +478,33 @@ export async function adminStats() {
     .from(sales)
     .where(like(sales.saleDate, `${month}%`));
 
-  const [leaseAgg] = await db
-    .select({ active: sql<number>`count(*)` })
-    .from(leases)
-    .where(eq(leases.status, "active"));
-
   const in30 = new Date(Date.now() + 30 * 86400000);
   const in30Str = `${in30.getFullYear()}-${String(in30.getMonth() + 1).padStart(2, "0")}-${String(in30.getDate()).padStart(2, "0")}`;
   const today = new Date().toISOString().slice(0, 10);
 
+  // 續約批咗、未開始嘅新租約唔計（唔會同舊租約重複計）
+  const [leaseAgg] = await db
+    .select({ active: sql<number>`count(*)` })
+    .from(leases)
+    .where(and(eq(leases.status, "active"), lte(leases.startDate, today)));
+
+  // 已經續咗約嘅唔當「快到期」
   const [expiringAgg] = await db
     .select({ count: sql<number>`count(*)` })
     .from(leases)
-    .where(and(eq(leases.status, "active"), gte(leases.endDate, today), lte(leases.endDate, in30Str)));
+    .where(
+      and(
+        eq(leases.status, "active"),
+        gte(leases.endDate, today),
+        lte(leases.endDate, in30Str),
+        sql`not exists (select 1 from gridbox.lease_renewals r where r."leaseId" = ${leases.id} and r.status = 'approved')`,
+      ),
+    );
+
+  const [renewalAgg] = await db
+    .select({ pending: sql<number>`count(*)` })
+    .from(leaseRenewals)
+    .where(eq(leaseRenewals.status, "pending"));
 
   const [rentAgg] = await db
     .select({
@@ -508,7 +529,7 @@ export async function adminStats() {
       qty: Number(salesAgg?.qty ?? 0),
       count: Number(salesAgg?.count ?? 0),
     },
-    leases: { active: Number(leaseAgg?.active ?? 0), expiring30: Number(expiringAgg?.count ?? 0) },
+    leases: { active: Number(leaseAgg?.active ?? 0), expiring30: Number(expiringAgg?.count ?? 0), pendingRenewals: Number(renewalAgg?.pending ?? 0) },
     rent: { unpaidCount: Number(rentAgg?.count ?? 0), unpaidAmount: String(rentAgg?.amount ?? "0") },
     tenants: { total: Number(tenantAgg?.count ?? 0) },
   };
@@ -743,7 +764,8 @@ export async function tenantSalesReport(from: string, to: string) {
     getDb()
       .select({ gridId: leases.gridId, tenantId: leases.tenantId, monthlyRent: leases.monthlyRent })
       .from(leases)
-      .where(eq(leases.status, "active")),
+      // 「現時月租」：未開始嘅續約租約唔計，避免同舊租約重複
+      .where(and(eq(leases.status, "active"), lte(leases.startDate, new Date().toISOString().slice(0, 10)))),
   ]);
   const gridCode = new Map(allGrids.map((g) => [g.id, g.code]));
   const tenantName = new Map(allTenants.map((t) => [t.id, t.name]));

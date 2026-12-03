@@ -46,6 +46,7 @@ export default function OverviewTab({ goTab }: { goTab: (t: "sales" | "rent" | "
           stats={[
             { label: "生效中租約", value: `${s?.leases.active ?? 0} 份`, strong: true },
             { label: "30 日內到期", value: `${s?.leases.expiring30 ?? 0} 份`, warn: (s?.leases.expiring30 ?? 0) > 0 },
+            { label: "待處理續約申請（05 租約管理）", value: `${s?.leases.pendingRenewals ?? 0} 個`, warn: (s?.leases.pendingRenewals ?? 0) > 0 },
             { label: "登記租戶", value: `${s?.tenants.total ?? 0} 位` },
           ]}
         />
