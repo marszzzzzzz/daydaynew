@@ -808,9 +808,9 @@ async function main() {
   earthMat.onBeforeCompile = (sh) => {
     sh.uniforms.uSunView = sunView;
     sh.fragmentShader = 'uniform vec3 uSunView;\n' + sh.fragmentShader
-      // The sun's glint on the sea: keep it, but halve it and fade it at grazing angles, where the
+      // The sun's glint on the sea: keep it, but tone it down and fade it at grazing angles, where the
       // GGX lobe spreads into a blinding smear along the limb.
-      .replace('#include <aomap_fragment>', `reflectedLight.directSpecular *= 0.5 * smoothstep(0.02, 0.3, dot(normal, geometryViewDir));
+      .replace('#include <aomap_fragment>', `reflectedLight.directSpecular *= 0.35 * smoothstep(0.02, 0.3, dot(normal, geometryViewDir));
         #include <aomap_fragment>`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float sunDot = dot(normalize(vNormal), uSunView);
@@ -873,7 +873,7 @@ async function main() {
   world.add(atmo);
 
   // ---------------------------------------------------------- lights
-  const sunLight = new THREE.DirectionalLight(0xfff1e2, 2.4);
+  const sunLight = new THREE.DirectionalLight(0xfff1e2, 3.0);
   sunLight.position.copy(E).addScaledVector(S, 50); sunLight.target = world;
   const rimDir = new THREE.Vector3(-0.62, 0.36, -0.7).normalize();
   const rimLight = new THREE.DirectionalLight(0x3d6dff, 0.18);
