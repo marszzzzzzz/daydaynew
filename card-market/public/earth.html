@@ -62,6 +62,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ld-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent), #fff); transform: scaleX(0); transform-origin: 0 50%; }
 .ld-status { font: 500 11px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); height: 1.4em; overflow: hidden; }
 .ld-mark { width: 44px; height: 44px; }
+.ld-skip { display: inline-flex; align-items: center; gap: 8px; margin: -10px -6px; padding: 10px 6px; color: var(--mute); transition: color .3s; }
+.ld-skip:hover, .ld-skip:focus-visible { color: var(--ink); }
+.ld-skip svg { width: 13px; height: 13px; }
 .ld-mark circle { fill: none; stroke: var(--line); stroke-width: 1; }
 .ld-mark .orbit { stroke: var(--accent); stroke-dasharray: 8 140; transform-origin: 22px 22px; animation: spin 1.6s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -183,6 +186,9 @@ em .w { padding-right: .1em; margin-right: -.1em; }
   .ch2, .ch3 { top: auto; translate: none; bottom: calc(var(--pad) + 9vh + var(--bar)); left: var(--pad); right: var(--pad); text-align: left; }
   .ch2 .kicker { justify-content: flex-start; }
   .ch2 .lede { margin-left: 0; }
+  /* The card's frame and the planet pass behind this copy on a phone: a soft shade keeps it readable. */
+  .ch2::before, .ch3::before { content: ''; position: absolute; z-index: -1; left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); top: -56px; bottom: calc(-1 * (var(--pad) + 9vh + var(--bar)) - 2px); pointer-events: none;
+    background: linear-gradient(to top, rgba(2, 3, 8, .74), rgba(2, 3, 8, .55) 55%, transparent); }
   .stats { width: 100%; grid-template-columns: repeat(3, 1fr); margin-top: 24px; }
   .stats div { padding-right: 10px; margin-right: 10px; }
   .ch4 { top: calc(10vh + 34px); }
@@ -198,9 +204,9 @@ em .w { padding-right: .1em; margin-right: -.1em; }
 
 /* ---------- no WebGL: a still page ---------- */
 .no-gl #scroll { height: auto; }
-.no-gl .stage { position: relative; min-height: 100vh; display: grid; align-content: center; gap: 12vh; padding: 18vh var(--pad); background: radial-gradient(60% 50% at 70% 30%, rgba(60, 90, 200, .35), transparent 70%), var(--bg); }
+.no-gl .stage { position: relative; height: auto; min-height: 100vh; overflow: visible; display: grid; align-content: center; gap: 12vh; padding: 18vh var(--pad); background: radial-gradient(60% 50% at 70% 30%, rgba(60, 90, 200, .35), transparent 70%), var(--bg); }
 .no-gl .chapter { position: static; visibility: visible; translate: none; text-align: left; }
-.no-gl .ch2, .no-gl .ch3, .no-gl .hud, .no-gl .rail, .no-gl .chap, .no-gl #gl, .no-gl .ch1-aside { display: none; }
+.no-gl .ch2, .no-gl .ch3, .no-gl .hud, .no-gl .rail, .no-gl .chap, .no-gl #gl, .no-gl .ch1-aside, .no-gl #replay { display: none; }
 .no-gl .ch4 { justify-items: start; padding: 0; }
 .no-gl .ch4 .kicker, .no-gl .cta-row { justify-content: flex-start; }
 .no-gl .ch4 .lede { text-align: left; }
@@ -209,7 +215,7 @@ em .w { padding-right: .1em; margin-right: -.1em; }
 <body class="is-loading">
 
 <div id="loader" role="status" aria-live="polite">
-  <div class="row"><span>日日新卡市 · Card Market</span><span>EARTH // EDITION 01</span></div>
+  <div class="row"><span>日日新卡市 · Card Market</span><a class="ld-skip" href="/enter" data-enter><span data-zh="略過">Skip intro</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
   <div class="mid">
     <svg class="ld-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21"/><circle class="orbit" cx="22" cy="22" r="21"/><circle cx="22" cy="22" r="7" style="stroke:var(--ink)"/></svg>
     <div class="ld-count"><span id="ld-num">000</span><sup>%</sup></div>
@@ -220,7 +226,7 @@ em .w { padding-right: .1em; margin-right: -.1em; }
 </div>
 
 <header class="nav">
-  <a class="brand" href="/" data-enter aria-label="日日新卡市 Card Market">
+  <a class="brand" href="/enter" data-enter aria-label="日日新卡市 Card Market">
     <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="currentColor" stroke-opacity=".35"/><ellipse cx="15" cy="15" rx="14" ry="5" fill="none" stroke="#8cc8ff" transform="rotate(-24 15 15)"/><circle cx="15" cy="15" r="6.2" fill="currentColor"/></svg>
     <span><b>日日新</b><small>Card Market</small></span>
   </a>
@@ -229,7 +235,7 @@ em .w { padding-right: .1em; margin-right: -.1em; }
     <span class="meter"><i id="chap-meter"></i></span>
     <span id="chap-name">The Card</span>
   </div>
-  <a class="pill" href="/" data-enter id="skip"><span data-zh="略過">Skip intro</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+  <a class="pill" href="/enter" data-enter id="skip"><span data-zh="略過">Skip intro</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
 </header>
 
 <nav class="rail" aria-label="Chapters">
@@ -276,7 +282,7 @@ em .w { padding-right: .1em; margin-right: -.1em; }
       <h2 class="h2" id="t4" data-split data-zh="把世界<em>握在手中。</em>">Hold the <em>world.</em></h2>
       <p class="lede" data-zh="放上你的實體卡，收到附近藏家的出價，然後見面交收。">List your real cards, get offers from collectors near you, and close the deal in person.</p>
       <div class="cta-row">
-        <a class="cta magnetic" href="/" data-enter><span data-zh="進入卡市">Enter the market</span><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
+        <a class="cta magnetic" href="/enter" data-enter><span data-zh="進入卡市">Enter the market</span><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
         <button class="cta ghost magnetic" id="replay" type="button"><span data-zh="重播">Replay</span></button>
       </div>
       <div class="steps" aria-hidden="true"><span data-n="01" data-zh="上架">List</span><span data-n="02" data-zh="出價">Offer</span><span data-n="03" data-zh="見面">Meet</span></div>
@@ -536,7 +542,21 @@ self.onmessage = (ev) => {
 };
 </script>
 
-<script type="module">
+<script>
+// If the 3D module never starts (CDN blocked or offline, a very old browser), don't leave the visitor on the
+// loader: show the still page, whose links work without script. Once the module runs, its fail() takes over.
+function earthFallback() {
+  var root = document.documentElement;
+  if (window.__earth || root.classList.contains('no-gl')) return;
+  root.classList.add('no-gl');
+  document.body.classList.remove('is-loading');
+  document.getElementById('loader').style.display = 'none';
+  var zh = /(?:^|;\s*)cm_lang=zh/.test(document.cookie) || (!/(?:^|;\s*)cm_lang=en/.test(document.cookie) && /^zh/i.test(navigator.language || ''));
+  if (zh) [].forEach.call(document.querySelectorAll('[data-zh]'), function (el) { el.innerHTML = el.getAttribute('data-zh'); });
+}
+setTimeout(earthFallback, 25000);
+</script>
+<script type="module" onerror="earthFallback()">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -557,7 +577,7 @@ const smallScreen = Math.min(innerWidth, innerHeight) < 600;
 const LOW = qs.has('low') || !finePointer || smallScreen;
 const TEX_W = Number(qs.get('tex')) || (LOW ? 1024 : cores >= 8 ? 4096 : 2048);
 const SEED = Number(qs.get('seed')) || 11;
-const ENTER_URL = '/';
+const ENTER_URL = '/enter'; // sets the intro cookie, then opens the market (app/enter/route.ts)
 const PR = Math.min(devicePixelRatio || 1, 2);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -620,7 +640,6 @@ const libs = () => new Promise((resolve, reject) => {
 });
 
 function enter(href = ENTER_URL) {
-  document.cookie = `cm_intro=1; Max-Age=31536000; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
   const go = () => location.assign(href);
   if (!window.gsap) return go();
   gsap.to('#veil', { autoAlpha: 1, duration: 0.55, ease: 'power2.inOut', onComplete: go });
@@ -641,6 +660,8 @@ function fail(err) {
 
 let renderer;
 try {
+  // The fallback timer gave up on this module before it arrived: stay on the still page.
+  if (document.documentElement.classList.contains('no-gl')) throw new Error('3D module loaded too late');
   renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: LOW, stencil: true, powerPreference: 'high-performance' });
   if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 unavailable');
 } catch (err) {
@@ -967,8 +988,8 @@ async function main() {
   function cameraAt(p, out) {
     out.fov = 1;
     if (p <= 0.55) {
-      const a = seg(p, 0, 0.25), b = seg(p, 0.25, 0.55);
-      const z = p < 0.25 ? lerp(10.6, 9.3, sine(a)) : lerp(9.3, -3.8, io2(b));
+      const a = seg(p, 0, 0.25), b = seg(p, 0.25, 0.55), back = portraitBack();
+      const z = p < 0.25 ? lerp(10.6, 9.3, sine(a)) + back : lerp(9.3 + back, -3.8, io2(b));
       const y = lerp(lerp(0.2, 0.06, sine(a)), 0, sine(b));
       out.pos.set(0, y, z);
       const ox = p < 0.18 ? -1.45 : p < 0.3 ? lerp(-1.45, 1.15, sine(seg(p, 0.18, 0.3))) : lerp(1.15, 0, sine(seg(p, 0.3, 0.41)));
@@ -995,6 +1016,9 @@ async function main() {
 
   // Base field of view: wide enough on a portrait phone for the card to fit with room to spare.
   const baseFov = () => Math.max(38, 2 * Math.atan(0.215 / (VW / VH)) / D2R);
+  // On a short portrait screen it's the card's height that has to fit: the header sits above it and the hero copy
+  // below. Back the camera off until the card takes at most 46% of the height at the start.
+  const portraitBack = () => (compX() ? 0 : Math.max(0, CH / (0.46 * 2 * Math.tan((baseFov() * D2R) / 2)) - 10.6));
 
   // ---------------------------------------------------------- scroll + text
   const lenis = new Lenis({ lerp: reduced ? 1 : 0.085, smoothWheel: !reduced, wheelMultiplier: 0.9, autoRaf: false });
