@@ -672,7 +672,10 @@ async function main() {
   // Its +z softbox sits right behind the camera: once the card turns square to the viewer its face mirrors
   // that panel and the print whites out. Keep it as a dim fill; the side and top panels still sweep the foil.
   room.traverse((o) => { if (o.isMesh && o.position.z > 14) o.material.emissiveIntensity = 1.2; });
-  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  // The studio is for the card only. Not scene.environment: three then forces envMapIntensity to
+  // scene.environmentIntensity on every standard material without its own envMap, and the planet
+  // would be lit by a grey room (no night side, no city lights).
+  const studio = pmrem.fromScene(room, 0.04).texture;
   room.dispose(); pmrem.dispose();
 
   // Through the card's window we see another world: those materials draw only where the window wrote
@@ -729,11 +732,11 @@ async function main() {
     color: 0xffffff, map: cardMap,
     metalness: 0.9, metalnessMap: cardMetal, roughness: 0.15,
     iridescence: 1.0, iridescenceIOR: 1.8, iridescenceThicknessMinimum: 140, iridescenceThicknessMaximum: 760, iridescenceThicknessMap: holoMap,
-    clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 1.0,
+    clearcoat: 1.0, clearcoatRoughness: 0.06, envMap: studio, envMapIntensity: 1.0,
   });
   const edgeMat = new THREE.MeshPhysicalMaterial({
     color: 0xe4e9f5, metalness: 0.9, roughness: 0.15, iridescence: 1.0, iridescenceIOR: 1.8, iridescenceThicknessMinimum: 200, iridescenceThicknessMaximum: 640,
-    clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.0,
+    clearcoat: 1.0, clearcoatRoughness: 0.05, envMap: studio, envMapIntensity: 1.0,
   });
   const card = new THREE.Group();
   const cardMesh = new THREE.Mesh(cardGeo, [faceMat, edgeMat]);
@@ -752,7 +755,7 @@ async function main() {
   // Glass: only its reflections are added (black base, additive), so it never greys out the world behind.
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0x000000, metalness: 0, roughness: 0.04, ior: 1.5, specularIntensity: 1,
-    envMapIntensity: 0.85, iridescence: 0.35, iridescenceIOR: 1.4,
+    envMap: studio, envMapIntensity: 0.85, iridescence: 0.35, iridescenceIOR: 1.4,
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const glass = new THREE.Mesh(holeGeo, glassMat);
@@ -800,7 +803,7 @@ async function main() {
   const sunView = { value: new THREE.Vector3() };
   const earthMat = inside(new THREE.MeshStandardMaterial({
     map: earthColor, bumpMap: earthData, bumpScale: 3.2, roughnessMap: earthData, roughness: 1, metalness: 0,
-    emissiveMap: earthNight, emissive: new THREE.Color(0xffd2a0), emissiveIntensity: 2.4, envMapIntensity: 0,
+    emissiveMap: earthNight, emissive: new THREE.Color(0xffd2a0), emissiveIntensity: 2.4,
   }));
   earthMat.onBeforeCompile = (sh) => {
     sh.uniforms.uSunView = sunView;
@@ -823,7 +826,7 @@ async function main() {
   const earth = new THREE.Mesh(new THREE.SphereGeometry(R, LOW ? 320 : 512, LOW ? 160 : 256), earthMat);
   spin.add(earth);
   const clouds = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, LOW ? 192 : 288, LOW ? 96 : 144), inside(new THREE.MeshStandardMaterial({
-    color: 0xeef1f6, alphaMap: earthCloud, transparent: true, depthWrite: false, roughness: 0.95, metalness: 0, envMapIntensity: 0, opacity: 0.88,
+    color: 0xeef1f6, alphaMap: earthCloud, transparent: true, depthWrite: false, roughness: 0.95, metalness: 0, opacity: 0.88,
   })));
   tilt.add(clouds);
 
