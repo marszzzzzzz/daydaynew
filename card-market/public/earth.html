@@ -1133,6 +1133,10 @@ async function main() {
     glassMat.opacity = glassK; streakMat.opacity = 0.3 * glassK;
     glass.visible = streak.visible = glassK > 0.001;
     cursorLight.position.copy(camera.position).addScaledVector(parX, mx * 3).addScaledVector(parY, my * 2.2).add(T.a.set(0, 0, -5).applyQuaternion(camera.quaternion));
+    // The cursor light is a studio light for the card. Past the window it would sit 5 units in front of the
+    // camera, on the planet's surface, and burn a hot spot into it, so it fades out (intensity only: toggling
+    // visibility would recompile every shader).
+    cursorLight.intensity = 22 * (1 - seg(p, 0.3, 0.42));
 
     // Portal: once the camera is inside the window plane (the window then fills the view), the inside
     // world draws everywhere and the card and the studio outside are put away.
