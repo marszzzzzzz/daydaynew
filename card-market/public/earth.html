@@ -669,6 +669,9 @@ async function main() {
   const camera = new THREE.PerspectiveCamera(40, VW / VH, 0.05, 1200);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment();
+  // Its +z softbox sits right behind the camera: once the card turns square to the viewer its face mirrors
+  // that panel and the print whites out. Keep it as a dim fill; the side and top panels still sweep the foil.
+  room.traverse((o) => { if (o.isMesh && o.position.z > 14) o.material.emissiveIntensity = 1.2; });
   scene.environment = pmrem.fromScene(room, 0.04).texture;
   room.dispose(); pmrem.dispose();
 
