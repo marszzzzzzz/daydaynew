@@ -805,6 +805,10 @@ async function main() {
   earthMat.onBeforeCompile = (sh) => {
     sh.uniforms.uSunView = sunView;
     sh.fragmentShader = 'uniform vec3 uSunView;\n' + sh.fragmentShader
+      // The sun's glint on the sea: keep it, but halve it and fade it at grazing angles, where the
+      // GGX lobe spreads into a blinding smear along the limb.
+      .replace('#include <aomap_fragment>', `reflectedLight.directSpecular *= 0.5 * smoothstep(0.02, 0.3, dot(normal, geometryViewDir));
+        #include <aomap_fragment>`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float sunDot = dot(normalize(vNormal), uSunView);
         totalEmissiveRadiance *= smoothstep(0.06, -0.24, sunDot);`)
