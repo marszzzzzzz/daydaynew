@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EARTH — Edition 01 · 日日新卡市</title>
-<meta name="description" content="A collectible world, suspended in glass. Fly inside the EARTH card, then enter 日日新卡市, the card market for collectors.">
+<title>日日新卡市 · 實體卡玩家市場 | DayDayNew Card Market</title>
+<meta name="description" content="寶可夢、One Piece、遊戲王及籃球、足球、棒球卡的玩家市場：影卡上架、收出價，接受後以 WhatsApp 約見面交收，本站不經手付款。Real trading cards, traded player to player.">
 <meta name="theme-color" content="#03040a">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,15 +114,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font: 500 11px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
 .kicker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px 2px rgba(140, 200, 255, .7); }
 .kicker .rule { width: 36px; height: 1px; background: var(--line); }
-.display { margin: 0; font-weight: 800; font-stretch: 125%; font-size: clamp(76px, 12.4vw, 200px); line-height: .8; letter-spacing: -.04em; }
-.display .w > span { background: linear-gradient(176deg, #ffffff 8%, #dfe6ff 46%, #8fa6ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .h2 { margin: 0; font-weight: 700; font-stretch: 100%; font-size: clamp(42px, 6.1vw, 104px); line-height: .94; letter-spacing: -.04em; }
-.h2 em, .display em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; }
+.h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; }
+/* The serif has no Chinese: the browser would fake the slant. Set the second line upright and light instead. */
+:lang(zh) .h2 em { font-family: inherit; font-style: normal; font-weight: 300; letter-spacing: -.02em; }
 .h2 em { color: #dfe7ff; }
 .lede { margin: 22px 0 0; max-width: 34ch; font-size: clamp(15px, 1.12vw, 18px); line-height: 1.55; color: var(--mute); }
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .1em 0; margin: 0 -.04em -.1em 0; }
 .w > span { display: inline-block; will-change: transform; }
 em .w { padding-right: .1em; margin-right: -.1em; }
+.hero-t { font-size: clamp(44px, 7vw, 120px); }
+.hero-t > .w > span { background: linear-gradient(176deg, #ffffff 8%, #dfe6ff 46%, #8fa6ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .ch1 { left: var(--pad); bottom: calc(var(--pad) + 4vh + var(--bar)); }
 .ch1 .lede { max-width: 30ch; }
@@ -132,6 +134,9 @@ em .w { padding-right: .1em; margin-right: -.1em; }
 .ch2 .kicker { justify-content: flex-end; }
 .ch2 .lede { margin-left: auto; }
 .ch3 { left: var(--pad); top: 50%; translate: 0 -50%; }
+/* The card's bright frame and the planet pass behind these: a soft shade keeps the copy readable. */
+.ch2::before, .ch3::before { content: ''; position: absolute; z-index: -1; inset: -70px -90px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(2, 3, 8, .6), rgba(2, 3, 8, .32) 60%, transparent); }
 .stats { display: grid; grid-template-columns: repeat(3, auto); gap: 0; margin: 34px 0 0; padding: 0; width: max-content; border-top: 1px solid var(--line); }
 .stats div { padding: 16px 28px 0 0; margin-right: 28px; border-right: 1px solid var(--line); }
 .stats div:last-child { border: 0; margin: 0; }
@@ -206,7 +211,9 @@ em .w { padding-right: .1em; margin-right: -.1em; }
 .no-gl #scroll { height: auto; }
 .no-gl .stage { position: relative; height: auto; min-height: 100vh; overflow: visible; display: grid; align-content: center; gap: 12vh; padding: 18vh var(--pad); background: radial-gradient(60% 50% at 70% 30%, rgba(60, 90, 200, .35), transparent 70%), var(--bg); }
 .no-gl .chapter { position: static; visibility: visible; translate: none; text-align: left; }
-.no-gl .ch2, .no-gl .ch3, .no-gl .hud, .no-gl .rail, .no-gl .chap, .no-gl #gl, .no-gl .ch1-aside, .no-gl #replay { display: none; }
+.no-gl .hud, .no-gl .rail, .no-gl .chap, .no-gl #gl, .no-gl .ch1-aside, .no-gl #replay, .no-gl .ch2::before, .no-gl .ch3::before { display: none; }
+.no-gl .ch2 .kicker { justify-content: flex-start; }
+.no-gl .ch2 .lede { margin-left: 0; }
 .no-gl .ch4 { justify-items: start; padding: 0; }
 .no-gl .ch4 .kicker, .no-gl .cta-row { justify-content: flex-start; }
 .no-gl .ch4 .lede { text-align: left; }
@@ -241,10 +248,10 @@ em .w { padding-right: .1em; margin-right: -.1em; }
 <nav class="rail" aria-label="Chapters">
   <div class="line"><i id="rail-fill"></i></div>
   <ol>
-    <li style="top:0%"><button data-go="0">01 <span data-zh="卡片">The Card</span></button></li>
-    <li style="top:25%"><button data-go="0.34">02 <span data-zh="飛入">Fly-In</span></button></li>
-    <li style="top:55%"><button data-go="0.66">03 <span data-zh="軌道">Orbit</span></button></li>
-    <li style="top:80%"><button data-go="1">04 <span data-zh="地平線">Horizon</span></button></li>
+    <li style="top:0%"><button data-go="0">01 <span data-zh="卡市">Market</span></button></li>
+    <li style="top:25%"><button data-go="0.34">02 <span data-zh="上架">List</span></button></li>
+    <li style="top:55%"><button data-go="0.66">03 <span data-zh="出價">Offers</span></button></li>
+    <li style="top:80%"><button data-go="1">04 <span data-zh="交收">Meet</span></button></li>
   </ol>
 </nav>
 
@@ -254,44 +261,44 @@ em .w { padding-right: .1em; margin-right: -.1em; }
     <div class="shade"></div>
 
     <section class="chapter ch1" aria-labelledby="t1">
-      <p class="kicker"><span class="dot"></span><span data-zh="典藏卡 Nº 001 — 第一版">Collectible Nº 001 — Edition 01</span></p>
-      <h1 class="display" id="t1" data-split>EARTH</h1>
-      <p class="lede" data-zh="一個封存在玻璃裡的世界。在你的瀏覽器即時生成——每一條海岸線、每一片雲、每一盞城市燈火。">A collectible world, suspended in glass. Generated live in your browser — every coastline, cloud and city light.</p>
+      <p class="kicker"><span class="dot"></span><span data-zh="日日新卡市 · 實體卡玩家市場">DayDayNew Card Market</span></p>
+      <h1 class="h2 hero-t" id="t1" data-split data-zh="實體卡，<br><em>玩家直接買賣。</em>">Real cards,<br><em>player to player.</em></h1>
+      <p class="lede" data-zh="寶可夢、One Piece、遊戲王、籃球、足球、棒球卡⋯⋯ 影相上架，直接賣給其他藏家。免費開戶。">Pokémon, One Piece, Yu-Gi-Oh!, basketball, soccer and baseball cards. Snap yours, list it and sell straight to other collectors. Free to join.</p>
     </section>
-    <div class="ch1-aside" aria-hidden="true"><span>Holo <b>Rare</b></span><span>Edition <b>01</b> · 1 of <b>∞</b></span></div>
+    <div class="ch1-aside" aria-hidden="true"><span data-zh="示範卡 <b>EARTH</b>">Showcase card <b>EARTH</b></span><span data-zh="叫價以 <b>港幣</b> 計">Prices in <b>HKD</b></span></div>
 
     <section class="chapter ch2" aria-labelledby="t2">
-      <p class="kicker"><span data-zh="02 — 飛入">02 — The Fly-In</span><span class="rule"></span></p>
-      <h2 class="h2" id="t2" data-split data-zh="穿越<br><em>玻璃。</em>">Pass through<br><em>the glass.</em></h2>
-      <p class="lede" data-zh="每一張卡都是一扇窗。繼續向下捲動，畫框會在你身邊打開。">Every card is a window. Keep scrolling and the frame opens around you.</p>
+      <p class="kicker"><span data-zh="第一步 · 影卡上架">Step 1 · List it</span><span class="rule"></span></p>
+      <h2 class="h2" id="t2" data-split data-zh="影一張相，<br><em>即刻上架。</em>">Snap it.<br><em>List it.</em></h2>
+      <p class="lede" data-zh="用手機影低卡的正面和背面，卡名、編號自動讀出。核對、填上叫價，開啟「公開出售」就完成。">Shoot the front and back with your phone; the name and number are read for you. Check them, add your asking price and switch on “list publicly”.</p>
     </section>
 
     <section class="chapter ch3" aria-labelledby="t3">
-      <p class="kicker"><span data-zh="03 — 軌道飛行">03 — Orbital Flight</span><span class="rule"></span></p>
-      <h2 class="h2" id="t3" data-split data-zh="繞行一周，<br><em>看遍每片海岸。</em>">One orbit.<br><em>Every coast.</em></h2>
-      <p class="lede" data-zh="海洋映著陽光，城市在黃昏亮起。一整個世界，就在你手中。">Oceans that catch the sun, cities that wake at dusk. A whole world, held in one card.</p>
+      <p class="kicker"><span data-zh="第二步 · 收出價">Step 2 · Get offers</span><span class="rule"></span></p>
+      <h2 class="h2" id="t3" data-split data-zh="買家出價，<br><em>你話事。</em>">Buyers offer.<br><em>You decide.</em></h2>
+      <p class="lede" data-zh="藏家按每張卡出價，還可以附上留言。接受定拒絕，全由你決定。">Collectors offer a price per copy and can add a message. Accept or decline: it’s your call.</p>
       <dl class="stats">
-        <div><dt data-zh="平均半徑">Mean radius</dt><dd>6,371<small>km</small></dd></div>
-        <div><dt data-zh="轉軸傾角">Axial tilt</dt><dd>23.44<small>deg</small></dd></div>
-        <div><dt data-zh="海洋">Ocean</dt><dd>71<small>%</small></dd></div>
+        <div><dt data-zh="開戶">Sign-up</dt><dd data-zh="免費">Free</dd></div>
+        <div><dt>WhatsApp</dt><dd data-zh="不公開">Private</dd></div>
+        <div><dt data-zh="付款">Payment</dt><dd data-zh="見面">In person</dd></div>
       </dl>
     </section>
 
     <section class="chapter ch4" aria-labelledby="t4">
-      <p class="kicker"><span class="dot"></span><span data-zh="04 — 地平線">04 — Horizon</span></p>
-      <h2 class="h2" id="t4" data-split data-zh="把世界<em>握在手中。</em>">Hold the <em>world.</em></h2>
-      <p class="lede" data-zh="放上你的實體卡，收到附近藏家的出價，然後見面交收。">List your real cards, get offers from collectors near you, and close the deal in person.</p>
+      <p class="kicker"><span class="dot"></span><span data-zh="第三步 · 見面交收">Step 3 · Meet up</span></p>
+      <h2 class="h2" id="t4" data-split data-zh="一手交錢，<br><em>一手交卡。</em>">Cash in hand,<br><em>card in hand.</em></h2>
+      <p class="lede" data-zh="賣家接受出價後，雙方先會見到對方的 WhatsApp。約好時間地點，見面驗卡、付款。本站不經手任何款項。">Once the seller accepts, you both see each other’s WhatsApp, and not before. Meet up, check the card and pay in person. The site never handles your money.</p>
       <div class="cta-row">
         <a class="cta magnetic" href="/enter" data-enter><span data-zh="進入卡市">Enter the market</span><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
         <button class="cta ghost magnetic" id="replay" type="button"><span data-zh="重播">Replay</span></button>
       </div>
-      <div class="steps" aria-hidden="true"><span data-n="01" data-zh="上架">List</span><span data-n="02" data-zh="出價">Offer</span><span data-n="03" data-zh="見面">Meet</span></div>
+      <div class="steps" aria-hidden="true"><span data-n="01" data-zh="影卡上架">List</span><span data-n="02" data-zh="收出價">Offer</span><span data-n="03" data-zh="見面交收">Meet</span></div>
     </section>
 
-    <div class="marquee" aria-hidden="true"><div><span>EARTH // EDITION 01 ✦ 日日新卡市 ✦ LIST · OFFER · MEET ✦ HOLO RARE ✦ 1 OF ∞</span><span>EARTH // EDITION 01 ✦ 日日新卡市 ✦ LIST · OFFER · MEET ✦ HOLO RARE ✦ 1 OF ∞</span><span>EARTH // EDITION 01 ✦ 日日新卡市 ✦ LIST · OFFER · MEET ✦ HOLO RARE ✦ 1 OF ∞</span><span>EARTH // EDITION 01 ✦ 日日新卡市 ✦ LIST · OFFER · MEET ✦ HOLO RARE ✦ 1 OF ∞</span></div></div>
+    <div class="marquee" aria-hidden="true"><div><span data-zh="日日新卡市 ✦ 寶可夢 ✦ ONE PIECE ✦ 遊戲王 ✦ 籃球 ✦ 足球 ✦ 棒球 ✦ 影卡 · 出價 · 交收 ✦ 免費開戶 ✦">DAYDAYNEW CARD MARKET ✦ POKÉMON ✦ ONE PIECE ✦ YU-GI-OH! ✦ BASKETBALL ✦ SOCCER ✦ BASEBALL ✦ LIST · OFFER · MEET ✦ FREE TO JOIN ✦</span><span data-zh="日日新卡市 ✦ 寶可夢 ✦ ONE PIECE ✦ 遊戲王 ✦ 籃球 ✦ 足球 ✦ 棒球 ✦ 影卡 · 出價 · 交收 ✦ 免費開戶 ✦">DAYDAYNEW CARD MARKET ✦ POKÉMON ✦ ONE PIECE ✦ YU-GI-OH! ✦ BASKETBALL ✦ SOCCER ✦ BASEBALL ✦ LIST · OFFER · MEET ✦ FREE TO JOIN ✦</span><span data-zh="日日新卡市 ✦ 寶可夢 ✦ ONE PIECE ✦ 遊戲王 ✦ 籃球 ✦ 足球 ✦ 棒球 ✦ 影卡 · 出價 · 交收 ✦ 免費開戶 ✦">DAYDAYNEW CARD MARKET ✦ POKÉMON ✦ ONE PIECE ✦ YU-GI-OH! ✦ BASKETBALL ✦ SOCCER ✦ BASEBALL ✦ LIST · OFFER · MEET ✦ FREE TO JOIN ✦</span><span data-zh="日日新卡市 ✦ 寶可夢 ✦ ONE PIECE ✦ 遊戲王 ✦ 籃球 ✦ 足球 ✦ 棒球 ✦ 影卡 · 出價 · 交收 ✦ 免費開戶 ✦">DAYDAYNEW CARD MARKET ✦ POKÉMON ✦ ONE PIECE ✦ YU-GI-OH! ✦ BASKETBALL ✦ SOCCER ✦ BASEBALL ✦ LIST · OFFER · MEET ✦ FREE TO JOIN ✦</span></div></div>
 
     <div class="hud" aria-hidden="true">
-      <div class="hint" id="hint"><i></i><span data-zh="向下捲動 · 飛入卡中">Scroll to fly in</span></div>
+      <div class="hint" id="hint"><i></i><span data-zh="向下捲動 · 三步了解點樣買賣">Scroll · how it works</span></div>
       <div class="tele" id="tele"></div>
     </div>
   </div>
@@ -552,7 +559,9 @@ function earthFallback() {
   document.body.classList.remove('is-loading');
   document.getElementById('loader').style.display = 'none';
   var zh = /(?:^|;\s*)cm_lang=zh/.test(document.cookie) || (!/(?:^|;\s*)cm_lang=en/.test(document.cookie) && /^zh/i.test(navigator.language || ''));
-  if (zh) [].forEach.call(document.querySelectorAll('[data-zh]'), function (el) { el.innerHTML = el.getAttribute('data-zh'); });
+  if (!zh) return;
+  root.lang = 'zh-Hant-HK';
+  [].forEach.call(document.querySelectorAll('[data-zh]'), function (el) { el.innerHTML = el.getAttribute('data-zh'); });
 }
 setTimeout(earthFallback, 25000);
 </script>
@@ -592,7 +601,7 @@ scrollTo(0, 0);
 // ================================================================ language
 const cookie = document.cookie;
 const ZH = /(?:^|;\s*)cm_lang=zh/.test(cookie) || (!/(?:^|;\s*)cm_lang=en/.test(cookie) && /^zh/i.test(navigator.language || ''));
-const CHAPTERS = ZH ? ['卡片', '飛入', '軌道飛行', '地平線'] : ['The Card', 'The Fly-In', 'Orbital Flight', 'Horizon'];
+const CHAPTERS = ZH ? ['日日新卡市', '影卡上架', '收出價', '見面交收'] : ['The market', 'List it', 'Get offers', 'Meet up'];
 const STATUS = ZH ? ['播種大陸', '雕刻海洋', '捲起雲層', '點亮城市', '點亮大氣層'] : ['Seeding continents', 'Carving oceans', 'Spinning up clouds', 'Wiring city lights', 'Lighting the atmosphere'];
 if (ZH) {
   document.documentElement.lang = 'zh-Hant-HK';
