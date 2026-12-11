@@ -1,6 +1,8 @@
 node_modules
 dist
 data
+# impeccable skill 自帶嘅字型索引，唔係本機資料庫
+!.claude/skills/impeccable/scripts/data/
 .env
 *.bak*
 .DS_Store
