@@ -65,6 +65,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ld-skip { display: inline-flex; align-items: center; gap: 8px; margin: -10px -6px; padding: 10px 6px; color: var(--mute); transition: color .3s; }
 .ld-skip:hover, .ld-skip:focus-visible { color: var(--ink); }
 .ld-skip svg { width: 13px; height: 13px; }
+.ld-cats { text-wrap: balance; }
+.nw { white-space: nowrap; }
 .ld-mark circle { fill: none; stroke: var(--line); stroke-width: 1; }
 .ld-mark .orbit { stroke: var(--accent); stroke-dasharray: 8 140; transform-origin: 22px 22px; animation: spin 1.6s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -207,6 +209,13 @@ em .w { padding-right: .1em; margin-right: -.1em; }
   .ch4 .cta-row { order: 1; margin-top: 26px; }
   .tele { display: none; }
   .marquee { display: none; }
+  .ld-free { display: none; }
+  .hint span { text-wrap: balance; }
+  /* The way in sits at the bottom, within thumb reach, and bows out once the last chapter's own button shows.
+     It fades with filter, not opacity: the reveal animates the pill's opacity inline, and a CSS transition there would fight it. */
+  .nav .pill { position: fixed; z-index: 41; right: var(--pad); bottom: calc(var(--pad) * .75 + var(--bar)); height: 44px; transition: background .35s, color .35s, border-color .35s, filter .35s, visibility 0s; }
+  .at-end .nav .pill { filter: opacity(0); visibility: hidden !important; pointer-events: none; transition: filter .35s, visibility 0s .35s; }
+  .hud { right: calc(var(--pad) + 170px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .grain, .marquee div, .hint i::after, .ld-mark .orbit { animation: none; }
@@ -216,6 +225,9 @@ em .w { padding-right: .1em; margin-right: -.1em; }
 .no-gl #scroll { height: auto; }
 .no-gl .stage { position: relative; height: auto; min-height: 100vh; overflow: visible; display: grid; align-content: center; gap: 12vh; padding: 18vh var(--pad); background: radial-gradient(60% 50% at 70% 30%, rgba(60, 90, 200, .35), transparent 70%), var(--bg); }
 .no-gl .chapter { position: static; visibility: visible; translate: none; text-align: left; }
+/* The step-3 glow is wider than a phone: clip it sideways so the still page doesn't scroll left and right. */
+.no-gl .stage { overflow-x: clip; }
+.no-gl .nav .pill { position: static; }
 .no-gl .hud, .no-gl .rail, .no-gl .chap, .no-gl #gl, .no-gl .ch1-aside, .no-gl #replay, .no-gl .ch2::before, .no-gl .ch3::before { display: none; }
 .no-gl .ch2 .kicker { justify-content: flex-start; }
 .no-gl .ch2 .lede { margin-left: 0; }
@@ -227,14 +239,14 @@ em .w { padding-right: .1em; margin-right: -.1em; }
 <body class="is-loading">
 
 <div id="loader" role="status" aria-live="polite">
-  <div class="row"><span>日日新卡市 · Card Market</span><a class="ld-skip" href="/enter" data-enter><span data-zh="略過">Skip intro</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
+  <div class="row"><span>日日新卡市 · Card Market</span><a class="ld-skip" href="/enter" data-enter><span data-zh="進入卡市">Enter market</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
   <div class="mid">
     <svg class="ld-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21"/><circle class="orbit" cx="22" cy="22" r="21"/><circle cx="22" cy="22" r="7" style="stroke:var(--ink)"/></svg>
     <div class="ld-count"><span id="ld-num">000</span><sup>%</sup></div>
     <div class="ld-bar"><i id="ld-fill"></i></div>
-    <div class="ld-status" id="ld-status" data-zh="生成世界中">Generating world</div>
+    <div class="ld-status" id="ld-status" data-zh="載入中">Loading</div>
   </div>
-  <div class="row"><span data-zh="在你的瀏覽器即時生成 · 零圖片檔">Built live in your browser · zero image files</span><span id="ld-res"></span></div>
+  <div class="row"><span class="ld-cats" data-zh="寶可夢 · ONE PIECE · 遊戲王 · 球星卡">Pokémon · One Piece · <span class="nw">Yu-Gi-Oh!</span> · Sports cards</span><span class="ld-free" data-zh="免費開戶">Free to join</span></div>
 </div>
 
 <header class="nav">
@@ -247,7 +259,7 @@ em .w { padding-right: .1em; margin-right: -.1em; }
     <span class="meter"><i id="chap-meter"></i></span>
     <span id="chap-name">The Card</span>
   </div>
-  <a class="pill" href="/enter" data-enter id="skip"><span data-zh="略過">Skip intro</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+  <a class="pill" href="/enter" data-enter id="skip"><span data-zh="進入卡市">Enter market</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
 </header>
 
 <nav class="rail" aria-label="Chapters">
@@ -292,7 +304,7 @@ em .w { padding-right: .1em; margin-right: -.1em; }
     <section class="chapter ch4" aria-labelledby="t4">
       <p class="kicker"><span class="dot"></span><span data-zh="第三步 · 見面交收">Step 3 · Meet up</span></p>
       <h2 class="h2" id="t4" data-split data-zh="一手交錢，<br><em>一手交卡。</em>">Cash in hand,<br><em>card in hand.</em></h2>
-      <p class="lede" data-zh="賣家接受出價後，雙方先會見到對方的 WhatsApp。約好時間地點，見面驗卡、付款。本站不經手任何款項。">Once the seller accepts, you both see each other’s WhatsApp, and not before. Meet up, check the card and pay in person. The site never handles your money.</p>
+      <p class="lede" data-zh="賣家接受出價後，雙方先會見到對方的 WhatsApp。約喺人多嘅公眾地方見面，驗清楚張卡先俾錢。本站不經手任何款項。">Once the seller accepts, you both see each other’s WhatsApp, and not before. Meet somewhere public and check the card before you pay. The site never handles your money.</p>
       <div class="cta-row">
         <a class="cta magnetic" href="/enter" data-enter><span data-zh="進入卡市">Enter the market</span><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
         <button class="cta ghost magnetic" id="replay" type="button"><span data-zh="重播">Replay</span></button>
@@ -607,7 +619,7 @@ scrollTo(0, 0);
 const cookie = document.cookie;
 const ZH = /(?:^|;\s*)cm_lang=zh/.test(cookie) || (!/(?:^|;\s*)cm_lang=en/.test(cookie) && /^zh/i.test(navigator.language || ''));
 const CHAPTERS = ZH ? ['日日新卡市', '影卡上架', '收出價', '見面交收'] : ['The market', 'List it', 'Get offers', 'Meet up'];
-const STATUS = ZH ? ['播種大陸', '雕刻海洋', '捲起雲層', '點亮城市', '點亮大氣層'] : ['Seeding continents', 'Carving oceans', 'Spinning up clouds', 'Wiring city lights', 'Lighting the atmosphere'];
+const STATUS = ZH ? ['載入中', '準備卡片', '就快好'] : ['Loading', 'Preparing the card', 'Almost ready'];
 if (ZH) {
   document.documentElement.lang = 'zh-Hant-HK';
   for (const el of $$('[data-zh]')) el.innerHTML = el.dataset.zh;
@@ -688,7 +700,6 @@ async function main() {
   await libs();
   gsap.registerPlugin(ScrollTrigger);
   const loader = makeLoader();
-  $('#ld-res').textContent = `${TEX_W} × ${TEX_W / 2} · ${workerCount()} ${ZH ? '線程' : 'threads'}`;
 
   // ---------------------------------------------------------- renderer
   renderer.setPixelRatio(PR);
@@ -1082,8 +1093,9 @@ async function main() {
   const chapNum = $('#chap-num'), chapName = $('#chap-name'), chapMeter = $('#chap-meter'), railFill = $('#rail-fill');
   const railBtns = $$('.rail button'), tele = $('#tele');
   const BOUNDS = [0, 0.25, 0.55, 0.8, 1];
-  let chap = -1;
+  let chap = -1, atEnd = false;
   function chrome(p) {
+    if ((p >= 0.84) !== atEnd) document.documentElement.classList.toggle('at-end', (atEnd = p >= 0.84));
     const i = p < 0.25 ? 0 : p < 0.55 ? 1 : p < 0.8 ? 2 : 3;
     if (i !== chap) {
       const first = chap === -1;
