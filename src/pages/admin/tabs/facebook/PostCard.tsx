@@ -10,7 +10,7 @@ type Panel = "product" | "banner" | null;
 const fmtDate = (d: Date | string) => new Date(d).toLocaleString("zh-HK", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
 
 function Chip({ children, tone = "ink" }: { children: React.ReactNode; tone?: "ink" | "ochre" }) {
-  return <span className={`border px-2 py-0.5 font-mono text-[11px] ${tone === "ochre" ? "border-ochre-deep/60 bg-ochre/10 text-ochre-deep" : "border-ink/25 text-ink/70"}`}>{children}</span>;
+  return <span className={`border px-2 py-0.5 font-mono text-[11px] ${tone === "ochre" ? "border-ochre-deep/60 bg-ochre/10 text-ochre-ink" : "border-ink/25 text-ink/70"}`}>{children}</span>;
 }
 
 function SmallButton({ children, onClick, primary, disabled }: { children: React.ReactNode; onClick: () => void; primary?: boolean; disabled?: boolean }) {
@@ -54,19 +54,19 @@ export default function PostCard({ post }: { post: FbPostRow }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="bg-ink px-2 py-0.5 font-mono text-[11px] text-cream">{FB_TYPE_LABEL[type] ?? "其他"}</span>
-            <span className="font-mono text-[11px] text-ink/50">{fmtDate(post.createdTime)}</span>
-            <span className="font-mono text-[10.5px] text-ink/45">
+            <span className="font-mono text-[11px] text-ink/65">{fmtDate(post.createdTime)}</span>
+            <span className="font-mono text-[10.5px] text-ink/65">
               {post.analyzedBy === "ai" ? "AI 整理" : post.aiPending ? "規則整理 · AI 稍後再試" : "規則整理"}
             </span>
             {post.permalink && (
-              <a href={post.permalink} target="_blank" rel="noopener noreferrer" className="font-mono text-[11px] text-ochre-deep underline-offset-2 hover:underline">
+              <a href={post.permalink} target="_blank" rel="noopener noreferrer" className="font-mono text-[11px] text-ochre-ink underline-offset-2 hover:underline">
                 喺 Facebook 睇 ↗
               </a>
             )}
           </div>
           <p className="mt-2 font-semibold leading-snug">{insight.summary}</p>
           {post.message && (
-            <button type="button" onClick={() => setExpanded(!expanded)} className={`mt-1 block whitespace-pre-line text-left text-[12.5px] leading-[1.75] text-ink/60 ${expanded ? "" : "line-clamp-2"}`}>
+            <button type="button" onClick={() => setExpanded(!expanded)} className={`mt-1 block whitespace-pre-line text-left text-[12.5px] leading-[1.75] text-ink/65 ${expanded ? "" : "line-clamp-2"}`}>
               {post.message}
             </button>
           )}
@@ -115,7 +115,7 @@ export default function PostCard({ post }: { post: FbPostRow }) {
               </SmallButton>
             </div>
           ) : (
-            <p className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11.5px] text-ink/55">
+            <p className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11.5px] text-ink/65">
               ✓ {post.action || (post.status === "ignored" ? "略過" : "已處理")}
               <button type="button" onClick={() => setStatus.mutate({ id: post.id, status: "new" })} disabled={busy} className="underline-offset-2 hover:underline">
                 放返待處理

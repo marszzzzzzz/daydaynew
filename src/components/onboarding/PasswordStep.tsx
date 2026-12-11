@@ -71,13 +71,13 @@ export default function PasswordStep({ onChange }: { onChange: (v: PasswordValue
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 pt-4">
         <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
           {checks.map((c) => (
-            <li key={c.key} className={`flex items-center gap-1.5 transition-colors duration-300 ${c.ok ? "text-ink" : "text-ink/40"}`}>
+            <li key={c.key} className={`flex items-center gap-1.5 transition-colors duration-300 ${c.ok ? "text-ink" : "text-ink/65"}`}>
               <span className="flex h-4 w-4 items-center justify-center border border-current">{c.ok && <AnimatedCheck size={11} />}</span>
               {c.label}
             </li>
           ))}
         </ul>
-        <button type="button" onClick={() => setShow((v) => !v)} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ochre-deep underline-offset-4 hover:underline">
+        <button type="button" onClick={() => setShow((v) => !v)} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ochre-ink underline-offset-4 hover:underline">
           {show ? "隱藏密碼" : "顯示密碼"}
         </button>
       </div>

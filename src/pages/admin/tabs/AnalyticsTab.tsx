@@ -100,16 +100,16 @@ export default function AnalyticsTab() {
               setTenantId("");
               setGridCode("");
             }}
-            className="font-mono text-[12px] text-ochre-deep underline-offset-2 hover:underline"
+            className="font-mono text-[12px] text-ochre-ink underline-offset-2 hover:underline"
           >
             清除篩選
           </button>
         )}
-        <span className="ml-auto font-mono text-[11.5px] text-ink/55">而家睇緊：{label}</span>
+        <span className="ml-auto font-mono text-[11.5px] text-ink/65">而家睇緊：{label}</span>
       </div>
 
       {range.data && !range.data.max ? (
-        <p className="mt-10 text-center text-[13.5px] text-ink/50">未有任何銷售記錄</p>
+        <p className="mt-10 text-center text-[13.5px] text-ink/65">未有任何銷售記錄</p>
       ) : (
         range.data && (
           <SalesTrend

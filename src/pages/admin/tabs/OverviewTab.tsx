@@ -7,7 +7,7 @@ export default function OverviewTab({ goTab }: { goTab: (t: "sales" | "rent" | "
   const recent = trpc.shop.admin.listSales.useQuery({});
 
   if (stats.isLoading) {
-    return <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-ink/50">載入中…</p>;
+    return <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-ink/65">載入中…</p>;
   }
   const s = stats.data;
   const occupancy = s && s.grids.total > 0 ? Math.round((s.grids.occupied / s.grids.total) * 100) : 0;
@@ -76,7 +76,7 @@ export default function OverviewTab({ goTab }: { goTab: (t: "sales" | "rent" | "
           <p className="spec-label">Recent sales</p>
           <h3 className="font-display mt-1.5 text-xl font-black tracking-tight">最新銷售（最近 8 筆）</h3>
         </div>
-        <button onClick={() => goTab("sales")} className="font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline">
+        <button onClick={() => goTab("sales")} className="font-mono text-[11.5px] text-ochre-ink underline-offset-2 hover:underline">
           睇全部 →
         </button>
       </div>
@@ -105,7 +105,7 @@ export default function OverviewTab({ goTab }: { goTab: (t: "sales" | "rent" | "
             ))}
             {(recent.data ?? []).length === 0 && (
               <tr>
-                <td colSpan={6} className="py-14 text-center text-ink/45">未有銷售記錄</td>
+                <td colSpan={6} className="py-14 text-center text-ink/65">未有銷售記錄</td>
               </tr>
             )}
           </tbody>
@@ -132,17 +132,17 @@ function StatGroup({
         <p className="spec-label">{label}</p>
         <div className="mt-1 flex items-baseline justify-between gap-3">
           <h3 className="font-display text-lg font-black tracking-tight">{title}</h3>
-          <p className="text-[11.5px] text-ink/50">{desc}</p>
+          <p className="text-[11.5px] text-ink/65">{desc}</p>
         </div>
       </header>
       <dl className="divide-y divide-ink/10">
         {stats.map((st) => (
           <div key={st.label} className="flex items-baseline justify-between px-6 py-3.5">
-            <dt className="text-[12.5px] text-ink/60">{st.label}</dt>
+            <dt className="text-[12.5px] text-ink/65">{st.label}</dt>
             <dd
               className={`font-mono tracking-tight ${
                 st.strong ? "text-xl font-semibold" : "text-[15px]"
-              } ${st.warn ? "text-tang" : "text-ink"}`}
+              } ${st.warn ? "text-tang-ink" : "text-ink"}`}
             >
               {st.value}
             </dd>

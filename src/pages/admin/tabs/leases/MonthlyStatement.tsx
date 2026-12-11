@@ -77,24 +77,24 @@ export default function MonthlyStatement({ tenants }: { tenants: { id: number; n
       </div>
 
       {!ready ? (
-        <p className="mt-6 text-[13px] text-ink/50">揀咗租戶同月份就會自動列出數字。</p>
+        <p className="mt-6 text-[13px] text-ink/65">揀咗租戶同月份就會自動列出數字。</p>
       ) : !d ? (
-        <p className="mt-6 text-[13px] text-ink/50">{preview.error ? `載入唔到：${preview.error.message}` : "載入中…"}</p>
+        <p className="mt-6 text-[13px] text-ink/65">{preview.error ? `載入唔到：${preview.error.message}` : "載入中…"}</p>
       ) : !view || view.lines.length === 0 ? (
-        <p className="mt-6 text-[13px] text-ink/60">{d.tenantName} {month} 冇可以結算嘅格仔（冇銷售，亦冇生效租約）。</p>
+        <p className="mt-6 text-[13px] text-ink/65">{d.tenantName} {month} 冇可以結算嘅格仔（冇銷售，亦冇生效租約）。</p>
       ) : (
         <div className="mt-6">
           {d.confirmed ? (
             <div className="mb-3 border border-ink/60 bg-ink/5 px-4 py-3 text-[13px]">
               <b>已確認</b> · {when(d.confirmed.confirmedAt)} · 下面係確認時存低嘅數字，之後唔會跟住變。
               {d.changedSince && (
-                <p className="mt-1.5 text-tang">
+                <p className="mt-1.5 text-tang-ink">
                   確認之後銷售或者租金有變動：而家實時計出嚟係 Payback ${fmtMoney(d.live.totals.payback)}（存低嗰份係 ${fmtMoney(d.confirmed.totals.payback)}）。要用新數字，就要先撤銷再重新確認。
                 </p>
               )}
             </div>
           ) : (
-            <p className="mb-3 text-[12.5px] text-ink/60">未確認 · 下面係實時計出嚟嘅數字。</p>
+            <p className="mb-3 text-[12.5px] text-ink/65">未確認 · 下面係實時計出嚟嘅數字。</p>
           )}
           <StatementTable lines={view.lines} totals={view.totals} payrollRate={d.confirmed?.payrollRate ?? d.payrollRate} />
           <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -107,7 +107,7 @@ export default function MonthlyStatement({ tenants }: { tenants: { id: number; n
                 {confirm.isPending ? "確認中…" : "確認月結單"}
               </ActionButton>
             )}
-            {!d.confirmed && month >= currentMonthStr() && <span className="text-[12px] text-ink/50">本月未完，確認後本月再有銷售都唔會計入；通常月尾先確認。</span>}
+            {!d.confirmed && month >= currentMonthStr() && <span className="text-[12px] text-ink/65">本月未完，確認後本月再有銷售都唔會計入；通常月尾先確認。</span>}
           </div>
         </div>
       )}

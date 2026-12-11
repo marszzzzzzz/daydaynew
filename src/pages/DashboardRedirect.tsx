@@ -16,7 +16,7 @@ export default function DashboardRedirect() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream">
-      <p className="font-mono text-[12px] uppercase tracking-[0.22em] text-ink/50">進入專區中…</p>
+      <p className="font-mono text-[12px] uppercase tracking-[0.22em] text-ink/65">進入專區中…</p>
     </div>
   );
 }

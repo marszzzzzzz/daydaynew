@@ -34,17 +34,17 @@ export default function UnlinkedGuide({ username, displayName }: { username: str
           <li key={s.title} className="ob-rise relative flex gap-5" style={{ animationDelay: `${180 + i * 140}ms` }}>
             <span
               className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center border font-mono text-[12px] ${
-                s.state === "done" ? "border-ink bg-ink text-cream" : s.state === "now" ? "ob-cell-mine border-ink bg-ochre text-ink" : "border-ink/30 bg-cream text-ink/45"
+                s.state === "done" ? "border-ink bg-ink text-cream" : s.state === "now" ? "ob-cell-mine border-ink bg-ochre text-ink" : "border-ink/30 bg-cream text-ink/65"
               }`}
             >
               {s.state === "done" ? <AnimatedCheck size={15} /> : i + 1}
             </span>
-            <div className={s.state === "todo" ? "text-ink/50" : ""}>
+            <div className={s.state === "todo" ? "text-ink/65" : ""}>
               <p className="font-semibold">{s.title}</p>
               <p className="mt-1 text-[13.5px] leading-[1.85] text-ink/65">{s.body}</p>
               {s.state === "now" && (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-2 border-ink bg-cream-2 px-4 py-3">
-                  <span className="w-full text-[12px] text-ink/60 sm:w-auto">你嘅用戶名</span>
+                  <span className="w-full text-[12px] text-ink/65 sm:w-auto">你嘅用戶名</span>
                   <code className="min-w-0 flex-1 break-all font-mono text-[16px] font-bold">{username}</code>
                   <button onClick={copy} className="whitespace-nowrap border border-ink px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:bg-ink hover:text-cream">
                     複製
@@ -55,7 +55,7 @@ export default function UnlinkedGuide({ username, displayName }: { username: str
           </li>
         ))}
       </ol>
-      <p className="mt-10 flex items-center gap-2 font-mono text-[11px] text-ink/45">
+      <p className="mt-10 flex items-center gap-2 font-mono text-[11px] text-ink/65">
         <span className="ob-ring inline-block h-2 w-2 rounded-full bg-ochre" aria-hidden="true" />
         每 20 秒自動檢查一次連結狀態
       </p>

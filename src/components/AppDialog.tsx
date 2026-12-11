@@ -83,6 +83,7 @@ export function DialogHost() {
           {current.kind === "prompt" && (
             <input
               ref={inputRef}
+              aria-label={current.message}
               type={current.inputType}
               value={value}
               onChange={(e) => setValue(e.target.value)}

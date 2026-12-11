@@ -56,7 +56,7 @@ export function ActionButton({
 export function EmptyRow({ colSpan, text }: { colSpan: number; text: string }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="py-14 text-center text-ink/45">
+      <td colSpan={colSpan} className="py-14 text-center text-ink/65">
         {text}
       </td>
     </tr>
@@ -64,13 +64,13 @@ export function EmptyRow({ colSpan, text }: { colSpan: number; text: string }) {
 }
 
 export const statusBadge: Record<string, string> = {
-  vacant: "border-ochre-deep/60 text-ochre-deep",
+  vacant: "border-ochre-deep/60 text-ochre-ink",
   occupied: "border-ink/60 text-ink",
-  reserved: "border-tang/70 text-tang",
+  reserved: "border-tang/70 text-tang-ink",
   active: "border-ink/60 text-ink",
-  ended: "border-ink/30 text-ink/45",
+  ended: "border-ink/30 text-ink/65",
   paid: "border-ink/60 text-ink",
-  unpaid: "border-tang/70 text-tang",
+  unpaid: "border-tang/70 text-tang-ink",
 };
 
 export const statusLabel: Record<string, string> = {

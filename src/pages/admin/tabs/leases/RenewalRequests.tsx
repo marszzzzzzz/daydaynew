@@ -27,19 +27,19 @@ export default function RenewalRequests() {
     <div className="mt-8 border-2 border-ink p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-[15px] font-semibold">
-          續約申請 {pending.length > 0 && <span className="ml-1 bg-ochre-deep px-2 py-0.5 font-mono text-[11.5px] text-cream">{pending.length} 個待處理</span>}
+          續約申請 {pending.length > 0 && <span className="ml-1 bg-ochre-ink px-2 py-0.5 font-mono text-[11.5px] text-cream">{pending.length} 個待處理</span>}
         </h3>
-        <p className="text-[12px] text-ink/55">喺 06 租戶管理逐個開放。批准會開一份新租約（舊租約完結翌日開始），舊租約照舊到期。</p>
+        <p className="text-[12px] text-ink/65">喺 06 租戶管理逐個開放。批准會開一份新租約（舊租約完結翌日開始），舊租約照舊到期。</p>
       </div>
       <div className="mt-4 space-y-4">
         {pending.map((r) => (
           <PendingRow key={r.id} row={r} />
         ))}
-        {pending.length === 0 && <p className="text-[12.5px] text-ink/55">冇待處理嘅申請。</p>}
+        {pending.length === 0 && <p className="text-[12.5px] text-ink/65">冇待處理嘅申請。</p>}
       </div>
       {done.length > 0 && (
         <div className="mt-5">
-          <button onClick={() => setShowHistory(!showHistory)} className="font-mono text-[11.5px] text-ink/60 underline-offset-2 hover:underline">
+          <button onClick={() => setShowHistory(!showHistory)} className="font-mono text-[11.5px] text-ink/65 underline-offset-2 hover:underline">
             {showHistory ? "收起" : `已處理（${done.length}）`}
           </button>
           {showHistory && (
@@ -49,8 +49,8 @@ export default function RenewalRequests() {
                   <span className="font-mono">{when(r.decidedAt ?? r.requestedAt)}</span>
                   <span className="font-medium">{r.tenantName}</span>
                   <span className="font-mono">格仔 {r.gridCode}</span>
-                  <span className={r.status === "approved" ? "font-semibold" : "text-ink/55"}>{STATUS_LABEL[r.status]}</span>
-                  {r.reply && <span className="text-ink/55">回覆：{r.reply}</span>}
+                  <span className={r.status === "approved" ? "font-semibold" : "text-ink/65"}>{STATUS_LABEL[r.status]}</span>
+                  {r.reply && <span className="text-ink/65">回覆：{r.reply}</span>}
                 </li>
               ))}
             </ul>
@@ -113,34 +113,34 @@ function PendingRow({ row }: { row: Row }) {
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[13px]">
         <span className="font-semibold">{row.tenantName}</span>
         <span className="font-mono">格仔 {row.gridCode}</span>
-        <span className="font-mono text-ink/60">
+        <span className="font-mono text-ink/65">
           現租約 {row.lease.startDate} → {row.lease.endDate} · 月租 ${fmtMoney(row.lease.monthlyRent)}
         </span>
-        <span className="font-mono text-[11.5px] text-ink/45">申請於 {when(row.requestedAt)}</span>
+        <span className="font-mono text-[11.5px] text-ink/65">申請於 {when(row.requestedAt)}</span>
       </div>
       {row.message && <p className="mt-1 text-[12.5px] text-ink/70">租客留言：{row.message}</p>}
       <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:items-end">
-        <label className="text-[11.5px] text-ink/60">
+        <label className="text-[11.5px] text-ink/65">
           新租約開始
           <input type="date" className={input} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </label>
-        <label className="text-[11.5px] text-ink/60">
+        <label className="text-[11.5px] text-ink/65">
           新租約結束
           <input type="date" className={input} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
         </label>
-        <label className="text-[11.5px] text-ink/60">
+        <label className="text-[11.5px] text-ink/65">
           月租
           <input className={input} inputMode="decimal" value={rent} onChange={(e) => setRent(e.target.value)} />
         </label>
-        <label className="text-[11.5px] text-ink/60">
+        <label className="text-[11.5px] text-ink/65">
           按金
           <input className={input} inputMode="decimal" value={deposit} onChange={(e) => setDeposit(e.target.value)} />
         </label>
-        <label className="text-[11.5px] text-ink/60">
+        <label className="text-[11.5px] text-ink/65">
           免租日數
           <input className={input} inputMode="numeric" value={freeDays} onChange={(e) => setFreeDays(e.target.value)} />
         </label>
-        <label className="text-[11.5px] text-ink/60">
+        <label className="text-[11.5px] text-ink/65">
           回覆租客（可留空）
           <input className="underline-input !py-1 text-[13px]" maxLength={RENEWAL_REPLY_MAX} value={reply} onChange={(e) => setReply(e.target.value)} />
         </label>

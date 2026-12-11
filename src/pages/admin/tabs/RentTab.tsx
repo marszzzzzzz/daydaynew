@@ -67,7 +67,7 @@ export default function RentTab() {
         <ActionButton tone="ochre" disabled={generate.isPending || !month} onClick={() => generate.mutate({ month })}>
           {generate.isPending ? "開立中…" : `開立 ${month} 全部租金單`}
         </ActionButton>
-        <p className="font-mono text-[11.5px] text-ink/50">該月份未收合共 ${fmtMoney(unpaidTotal)}</p>
+        <p className="font-mono text-[11.5px] text-ink/65">該月份未收合共 ${fmtMoney(unpaidTotal)}</p>
       </div>
 
       {/* 單獨新增 */}
@@ -99,7 +99,7 @@ export default function RentTab() {
           </select>
         </Field>
         <Field label="金額 HKD">
-          <input className="underline-input font-mono" value={fAmount} onChange={(e) => setFAmount(e.target.value)} placeholder="500" inputMode="decimal" />
+          <input className="underline-input font-mono" value={fAmount} onChange={(e) => setFAmount(e.target.value)} placeholder="例如 500" inputMode="decimal" />
         </Field>
         <Field label="備註">
           <input className="underline-input" value={fNote} onChange={(e) => setFNote(e.target.value)} placeholder="可留空" />
@@ -137,15 +137,15 @@ export default function RentTab() {
                 <td className="py-3 text-right">
                   <div className="flex justify-end gap-2">
                     {r.status === "unpaid" ? (
-                      <button onClick={() => markPaid.mutate({ id: r.id })} className="px-2 py-1 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline">
+                      <button onClick={() => markPaid.mutate({ id: r.id })} className="row-action font-mono text-[11.5px] text-ochre-ink">
                         標記已收
                       </button>
                     ) : (
-                      <button onClick={() => markUnpaid.mutate({ id: r.id })} className="px-2 py-1 font-mono text-[11.5px] text-ink/50 underline-offset-2 hover:underline">
+                      <button onClick={() => markUnpaid.mutate({ id: r.id })} className="row-action font-mono text-[11.5px] text-ink/65">
                         改回未收
                       </button>
                     )}
-                    <button onClick={async () => { if (await askConfirm("確定刪除呢條記錄？", { danger: true, confirmLabel: "刪除" })) del.mutate({ id: r.id }); }} className="px-2 py-1 font-mono text-[11.5px] text-red-800/80 underline-offset-2 hover:underline">
+                    <button onClick={async () => { if (await askConfirm("確定刪除呢條記錄？", { danger: true, confirmLabel: "刪除" })) del.mutate({ id: r.id }); }} className="row-action font-mono text-[11.5px] text-red-800/80">
                       刪除
                     </button>
                   </div>

@@ -34,7 +34,7 @@ function MarqueeRow({ id, label, sub, items, ranked, secondsPerCard }: { id: str
         <h3 id={id} className="font-display text-xl font-black tracking-tight sm:text-2xl">
           {label}
         </h3>
-        <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-ink/45">{sub}</span>
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-ink/65">{sub}</span>
       </div>
       <div
         className={`pd-row overflow-hidden ${animate ? "[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]" : "mx-auto max-w-6xl overflow-x-auto px-5"}`}
@@ -74,7 +74,7 @@ export default function ProductShowcase() {
           <h2 id="products-title" className="font-display text-3xl font-black tracking-tight md:text-4xl">
             格仔入面，有乜好嘢？
           </h2>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/50">撳商品即刻 WhatsApp 查詢</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/65">撳商品即刻 WhatsApp 查詢</p>
         </div>
       </div>
       <div className="mt-10 space-y-12">

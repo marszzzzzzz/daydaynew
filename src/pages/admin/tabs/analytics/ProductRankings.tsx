@@ -42,7 +42,7 @@ export default function ProductRankings({ filter, sales }: { filter: RankingFilt
         <div>
           <h2 id="ranking-title" className="font-display text-xl font-black tracking-tight">貨品排行</h2>
           {d && (
-            <p className="mt-1 font-mono text-[11.5px] text-ink/55">
+            <p className="mt-1 font-mono text-[11.5px] text-ink/65">
               {d.from} 至 {d.to} · {d.productCount} 款貨品 · {d.totalQty} 件 · ${fmtMoney(d.totalAmount)}
             </p>
           )}
@@ -65,21 +65,21 @@ export default function ProductRankings({ filter, sales }: { filter: RankingFilt
       {q.error ? (
         <p className="mt-6 text-[13px] text-red-800">排行載入唔到：{q.error.message}</p>
       ) : !d ? (
-        <p className="mt-6 text-center text-[13px] text-ink/45">載入中…</p>
+        <p className="mt-6 text-center text-[13px] text-ink/65">載入中…</p>
       ) : d.productCount === 0 ? (
-        <p className="mt-6 text-center text-[13px] text-ink/45">呢段期間未有銷售</p>
+        <p className="mt-6 text-center text-[13px] text-ink/65">呢段期間未有銷售</p>
       ) : (
         <>
           <div className={`mt-5 ${panelCls}`}>
             <h3 className="text-[14px] font-semibold">銷量最多嘅貨品</h3>
-            <p className="mt-0.5 text-[12px] text-ink/55">按賣出嘅件數排；件數一樣就睇銷售額。</p>
+            <p className="mt-0.5 text-[12px] text-ink/65">按賣出嘅件數排；件數一樣就睇銷售額。</p>
             <ol className="mt-3">
               {top.map((p, i) => (
                 <RankRow key={p.name} rank={i + 1} name={p.name} qty={p.qty} amount={p.amount} max={topMax} category={p.category.trim() || undefined} />
               ))}
             </ol>
             {d.topByQty.length > TOP_SHOWN && (
-              <button onClick={() => setShowMore(!showMore)} className="mt-2 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline">
+              <button onClick={() => setShowMore(!showMore)} className="mt-2 font-mono text-[11.5px] text-ochre-ink underline-offset-2 hover:underline">
                 {showMore ? `只顯示頭 ${TOP_SHOWN} 款` : `顯示頭 ${Math.min(d.topByQty.length, TOP_SHOWN_MAX)} 款`}
               </button>
             )}
@@ -87,7 +87,7 @@ export default function ProductRankings({ filter, sales }: { filter: RankingFilt
 
           <div className="mt-6">
             <h3 className="text-[14px] font-semibold">各類別最好賣嘅貨品</h3>
-            <p className="mt-0.5 text-[12px] text-ink/55">
+            <p className="mt-0.5 text-[12px] text-ink/65">
               類別係你喺「14 商品 SEO」每件貨揀嘅「類別」；未揀嘅歸入「未分類」。
             </p>
             {!hasRealCategory && (
@@ -104,11 +104,11 @@ export default function ProductRankings({ filter, sales }: { filter: RankingFilt
                   <div key={c.category} className={panelCls}>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <h4 className="text-[14px] font-semibold">{c.category}</h4>
-                      <span className="font-mono text-[12px] text-ink/60">
+                      <span className="font-mono text-[12px] text-ink/65">
                         {c.qty} 件 · ${fmtMoney(c.amount)} · 佔 {share}%
                       </span>
                     </div>
-                    <p className="font-mono text-[11px] text-ink/45">{c.productCount} 款貨品</p>
+                    <p className="font-mono text-[11px] text-ink/65">{c.productCount} 款貨品</p>
                     <ol className="mt-2">
                       {shown.map((p, i) => (
                         <RankRow key={p.name} rank={i + 1} name={p.name} qty={p.qty} amount={p.amount} max={c.top[0]?.qty ?? 0} />
@@ -117,7 +117,7 @@ export default function ProductRankings({ filter, sales }: { filter: RankingFilt
                     {c.top.length > CATEGORY_SHOWN && (
                       <button
                         onClick={() => setExpanded(open ? without(expanded, c.category) : withKey(expanded, c.category))}
-                        className="mt-2 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline"
+                        className="mt-2 font-mono text-[11.5px] text-ochre-ink underline-offset-2 hover:underline"
                       >
                         {open ? `只顯示頭 ${CATEGORY_SHOWN} 款` : `顯示頭 ${c.top.length} 款${c.productCount > c.top.length ? `（共 ${c.productCount} 款）` : ""}`}
                       </button>

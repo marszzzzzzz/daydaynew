@@ -105,13 +105,13 @@ export default function SalesTab() {
           </select>
         </Field>
         <Field label="貨品名稱">
-          <input className="underline-input" value={fProduct} onChange={(e) => setFProduct(e.target.value)} placeholder="手繪耳環" />
+          <input className="underline-input" value={fProduct} onChange={(e) => setFProduct(e.target.value)} placeholder="例如 手繪耳環" />
         </Field>
         <Field label="數量">
           <input className="underline-input font-mono" value={fQty} onChange={(e) => setFQty(e.target.value)} inputMode="numeric" />
         </Field>
         <Field label="單價 HKD">
-          <input className="underline-input font-mono" value={fPrice} onChange={(e) => setFPrice(e.target.value)} placeholder="88" inputMode="decimal" />
+          <input className="underline-input font-mono" value={fPrice} onChange={(e) => setFPrice(e.target.value)} placeholder="例如 88" inputMode="decimal" />
         </Field>
         <ActionButton tone="ochre" disabled={create.isPending}>{create.isPending ? "記錄中…" : "+ 記錄"}</ActionButton>
       </form>
@@ -140,7 +140,7 @@ export default function SalesTab() {
             ))}
           </select>
         </Field>
-        <p className="ml-auto font-mono text-[12px] text-ink/60">
+        <p className="ml-auto font-mono text-[12px] text-ink/65">
           共 {sales.data?.length ?? 0} 筆 · 合計 <span className="font-semibold text-ink">${fmtMoney(total)}</span>
         </p>
       </div>
@@ -228,11 +228,11 @@ function SaleRow({ row, grids, onDelete, onSaved }: { row: SaleRowData; grids: {
           </select>
         </td>
         <td className="py-2 pr-4 text-[12.5px]">
-          {grid === row.gridId ? row.tenantName ?? "店舖直銷" : <span className="text-ink/55">{grid === null ? "店舖直銷" : "保存後按租約自動計"}</span>}
+          {grid === row.gridId ? row.tenantName ?? "店舖直銷" : <span className="text-ink/65">{grid === null ? "店舖直銷" : "保存後按租約自動計"}</span>}
         </td>
         <td className="py-2 pr-4">
-          <input className="underline-input !py-1 text-[13px]" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="貨品" />
-          <input className="underline-input mt-1 !py-1 font-mono text-[11.5px] text-ink/70" value={note} onChange={(e) => setNote(e.target.value)} placeholder="備註（可留空）" />
+          <input aria-label="貨品" className="underline-input !py-1 text-[13px]" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="貨品" />
+          <input aria-label="備註" className="underline-input mt-1 !py-1 font-mono text-[11.5px] text-ink/70" value={note} onChange={(e) => setNote(e.target.value)} placeholder="備註（可留空）" />
           {grid !== null && (
             <label className="mt-2 flex items-center gap-2 text-[12px] text-ink/75">
               <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
@@ -241,10 +241,10 @@ function SaleRow({ row, grids, onDelete, onSaved }: { row: SaleRowData; grids: {
           )}
         </td>
         <td className="py-2 pr-4">
-          <input className="underline-input !py-1 w-16 text-right font-mono text-[13px]" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} />
+          <input aria-label="數量" className="underline-input !py-1 w-16 text-right font-mono text-[13px]" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} />
         </td>
         <td className="py-2 pr-4">
-          <input className="underline-input !py-1 w-20 text-right font-mono text-[13px]" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
+          <input aria-label="單價" className="underline-input !py-1 w-20 text-right font-mono text-[13px]" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
         </td>
         <td className="py-2 pr-4 text-right font-mono font-semibold">
           {Number.isFinite(Number(qty) * Number(price)) ? `$${fmtMoney(Number(qty) * Number(price))}` : "—"}
@@ -266,7 +266,7 @@ function SaleRow({ row, grids, onDelete, onSaved }: { row: SaleRowData; grids: {
                   ...(grid !== null && hidden !== row.hidden && { hidden }),
                 });
               }}
-              className="px-2 py-1 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline"
+              className="row-action font-mono text-[11.5px] text-ochre-ink"
             >
               保存
             </button>
@@ -276,7 +276,7 @@ function SaleRow({ row, grids, onDelete, onSaved }: { row: SaleRowData; grids: {
                 setGrid(row.gridId);
                 setEditing(false);
               }}
-              className="px-2 py-1 font-mono text-[11.5px] text-ink/50 underline-offset-2 hover:underline"
+              className="row-action font-mono text-[11.5px] text-ink/65"
             >
               取消
             </button>
@@ -289,26 +289,26 @@ function SaleRow({ row, grids, onDelete, onSaved }: { row: SaleRowData; grids: {
   return (
     <tr className="transition-colors hover:bg-ochre/10">
       <td className="py-3 pr-4 font-mono text-[12.5px]">{row.saleDate}{row.saleTime ? ` ${row.saleTime}` : ""}</td>
-      <td className="py-3 pr-4 font-mono text-[12.5px] font-semibold">{row.gridCode ?? <span className="text-ochre-deep">直銷</span>}</td>
-      <td className="py-3 pr-4">{row.tenantName ?? <span className="text-ink/45">店舖直銷</span>}</td>
+      <td className="py-3 pr-4 font-mono text-[12.5px] font-semibold">{row.gridCode ?? <span className="text-ochre-ink">直銷</span>}</td>
+      <td className="py-3 pr-4">{row.tenantName ?? <span className="text-ink/65">店舖直銷</span>}</td>
       <td className="py-3 pr-4">
         {row.productName}
         {row.hidden && (
-          <span className="ml-2 whitespace-nowrap border border-ink/40 px-1.5 py-0.5 font-mono text-[10.5px] text-ink/60" title="租客頁面睇唔到呢筆">
+          <span className="ml-2 whitespace-nowrap border border-ink/40 px-1.5 py-0.5 font-mono text-[10.5px] text-ink/65" title="租客頁面睇唔到呢筆">
             已隱藏
           </span>
         )}
-        {row.note && <p className="mt-0.5 max-w-xs truncate font-mono text-[10.5px] text-ink/45" title={row.note}>{row.note}</p>}
+        {row.note && <p className="mt-0.5 max-w-xs truncate font-mono text-[10.5px] text-ink/65" title={row.note}>{row.note}</p>}
       </td>
       <td className="py-3 pr-4 text-right font-mono">{row.quantity}</td>
       <td className="py-3 pr-4 text-right font-mono">${fmtMoney(row.unitPrice)}</td>
       <td className="py-3 pr-4 text-right font-mono font-semibold">${fmtMoney(row.totalAmount)}</td>
       <td className="py-3 text-right">
         <div className="flex justify-end gap-2">
-          <button onClick={() => setEditing(true)} className="px-2 py-1 font-mono text-[11.5px] text-ink/60 underline-offset-2 hover:underline">
+          <button onClick={() => setEditing(true)} className="row-action font-mono text-[11.5px] text-ink/65">
             修改
           </button>
-          <button onClick={onDelete} className="px-2 py-1 font-mono text-[11.5px] text-red-800/80 underline-offset-2 hover:underline">
+          <button onClick={onDelete} className="row-action font-mono text-[11.5px] text-red-800/80">
             刪除
           </button>
         </div>

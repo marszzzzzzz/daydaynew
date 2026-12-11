@@ -27,7 +27,7 @@ const EMPTY: Record<Filter, string> = {
 function StatusLine({ label, on, onText, offText }: { label: string; on: boolean; onText: string; offText: string }) {
   return (
     <p className="text-[12.5px]">
-      <span className={on ? "text-ink" : "text-ochre-deep"}>{on ? "●" : "○"}</span> {label}：<span className="text-ink/65">{on ? onText : offText}</span>
+      <span className={on ? "text-ink" : "text-ochre-ink"}>{on ? "●" : "○"}</span> {label}：<span className="text-ink/65">{on ? onText : offText}</span>
     </p>
   );
 }
@@ -50,7 +50,7 @@ export default function FacebookTab() {
   });
 
   const s = status.data;
-  if (!s) return <p className="font-mono text-[12px] text-ink/50">載入中…</p>;
+  if (!s) return <p className="font-mono text-[12px] text-ink/65">載入中…</p>;
   const counts: Record<Filter, number> = { ...s.counts, all: s.counts.new + s.counts.done + s.counts.ignored };
 
   return (
@@ -69,7 +69,7 @@ export default function FacebookTab() {
             <StatusLine label="專頁" on onText="已連接" offText="" />
             <StatusLine label="AI 整理" on={s.aiEnabled} onText="開咗（Claude）" offText="未開，用規則整理（加 ANTHROPIC_API_KEY 就會開）" />
             <StatusLine label="每日自動同步" on={s.cronEnabled} onText="每日香港時間 09:00" offText="未開（加 CRON_SECRET 就會開）" />
-            <p className={`pt-1 font-mono text-[11.5px] ${s.lastOk ? "text-ink/50" : "text-red-800"}`}>
+            <p className={`pt-1 font-mono text-[11.5px] ${s.lastOk ? "text-ink/65" : "text-red-800"}`}>
               {s.lastSyncAt ? `上次同步 ${new Date(s.lastSyncAt).toLocaleString("zh-HK", { hour12: false })}：${s.lastMessage}` : "未同步過"}
             </p>
           </div>
@@ -96,7 +96,7 @@ export default function FacebookTab() {
           </div>
           <ul className="border-b border-ink/15">
             {list.data?.map((p) => <PostCard key={p.id} post={p} />)}
-            {list.data?.length === 0 && <li className="py-14 text-center text-ink/45">{EMPTY[filter]}</li>}
+            {list.data?.length === 0 && <li className="py-14 text-center text-ink/65">{EMPTY[filter]}</li>}
           </ul>
         </>
       )}

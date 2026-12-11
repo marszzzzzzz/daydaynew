@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import DashHeader from "@/components/DashHeader";
+import TabNav from "@/components/TabNav";
 import OverviewTab from "./tabs/OverviewTab";
 import GridsTab from "./tabs/GridsTab";
 import SalesTab from "./tabs/SalesTab";
@@ -44,7 +45,7 @@ export default function AdminDashboard() {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-cream">
-        <p className="font-mono text-[12px] uppercase tracking-[0.22em] text-ink/50">載入中…</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.22em] text-ink/65">載入中…</p>
       </div>
     );
   }
@@ -78,24 +79,7 @@ export default function AdminDashboard() {
       <DashHeader roleLabel="店主 Admin · 全店管理" />
 
       {/* 分頁導航 */}
-      <nav className="border-b border-ink/15">
-        <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-5">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex shrink-0 items-baseline gap-2 border-b-2 px-4 py-4 text-[13.5px] transition-colors ${
-                tab === t.id
-                  ? "border-ink font-semibold"
-                  : "border-transparent text-ink/55 hover:text-ink"
-              }`}
-            >
-              <span className="font-mono text-[10px] text-ochre-deep">{t.no}</span>
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <TabNav tabs={TABS} active={tab} onSelect={setTab} />
 
       <main className="mx-auto max-w-6xl px-5 py-12">
         {tab === "overview" && <OverviewTab goTab={setTab} />}

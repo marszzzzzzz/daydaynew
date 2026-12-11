@@ -15,7 +15,10 @@ module.exports = {
         ink: "#1D1D1D",
         ochre: "#B39C4F",
         "ochre-deep": "#8F7C3A",
+        // 寫細字用：同一色相調深，喺米紙底對比度夠 4.5（ochre-deep／tang 只做邊框、色塊、大字）
+        "ochre-ink": "#6E5E24",
         tang: "#FF8744",
+        "tang-ink": "#A8430E",
         leaf: "#D7F2BA",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

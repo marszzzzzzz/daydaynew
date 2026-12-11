@@ -26,7 +26,7 @@ export default function GuidedField({
     <div className={`relative flex gap-4 transition-opacity duration-300 ${active || done ? "opacity-100" : "opacity-55"}`}>
       <span
         className={`mt-1 flex h-7 w-7 shrink-0 items-center justify-center border font-mono text-[11px] transition-colors duration-300 ${
-          done ? "border-ink bg-ink text-cream" : active ? "border-ochre-deep bg-ochre/20 text-ink" : "border-ink/30 text-ink/50"
+          done ? "border-ink bg-ink text-cream" : active ? "border-ochre-deep bg-ochre/20 text-ink" : "border-ink/30 text-ink/65"
         }`}
         aria-hidden="true"
       >
@@ -35,12 +35,12 @@ export default function GuidedField({
       <label className="block min-w-0 flex-1">
         <span className="spec-label mb-1 flex items-center gap-2">
           {label}
-          {active && !done && <span className="ob-pointer text-ochre-deep">←</span>}
+          {active && !done && <span className="ob-pointer text-ochre-ink">←</span>}
         </span>
         {children}
         <span
           className={`block overflow-hidden text-[12px] leading-[1.7] transition-all duration-300 ${
-            error ? "max-h-12 pt-1.5 text-red-800" : active && hint ? "max-h-12 pt-1.5 text-ink/55" : "max-h-0"
+            error ? "max-h-12 pt-1.5 text-red-800" : active && hint ? "max-h-12 pt-1.5 text-ink/65" : "max-h-0"
           }`}
           aria-live="polite"
         >

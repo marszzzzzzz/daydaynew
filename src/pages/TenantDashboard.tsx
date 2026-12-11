@@ -34,7 +34,7 @@ export default function TenantDashboard() {
   if (isLoading || (data.isLoading && !data.data)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-cream">
-        <p className="font-mono text-[12px] uppercase tracking-[0.22em] text-ink/50">載入中…</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.22em] text-ink/65">載入中…</p>
       </div>
     );
   }
@@ -83,12 +83,13 @@ export default function TenantDashboard() {
       <main className="mx-auto max-w-3xl px-5 py-12">
         <p className="spec-label">Tenant — 租戶專區</p>
         <h1 className="font-display mt-2 text-3xl font-black tracking-tight sm:text-4xl">{d.tenant.name}</h1>
-        {d.grids.length > 0 && <p className="mt-2 font-mono text-[12.5px] text-ink/60">格仔 {d.grids.join(" · ")}</p>}
+        {d.grids.length > 0 && <p className="mt-2 font-mono text-[12.5px] text-ink/65">格仔 {d.grids.join(" · ")}</p>}
 
         {/* 期間 + 格仔 */}
         <div className="mt-8 flex w-fit items-center gap-3" data-tour="month">
-          <span className="w-8 font-mono text-[12px] text-ink/60">期間</span>
+          <span className="w-8 font-mono text-[12px] text-ink/65">期間</span>
           <select
+            aria-label="期間"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
             className="border border-ink/30 bg-cream px-3 py-2 font-mono text-[13.5px] outline-none focus:border-ink"
@@ -103,8 +104,9 @@ export default function TenantDashboard() {
         </div>
         {d.gridOptions.length > 1 && (
           <div className="mt-3 flex w-fit items-center gap-3" data-tour="grid">
-            <span className="w-8 font-mono text-[12px] text-ink/60">格仔</span>
+            <span className="w-8 font-mono text-[12px] text-ink/65">格仔</span>
             <select
+              aria-label="格仔"
               value={gridCode}
               onChange={(e) => setGridCode(e.target.value)}
               className="border border-ink/30 bg-cream px-3 py-2 font-mono text-[13.5px] outline-none focus:border-ink"
@@ -121,12 +123,12 @@ export default function TenantDashboard() {
 
         {/* 總銷售 */}
         <div className="mt-6 border-2 border-ink p-6 sm:p-8" data-tour="total">
-          <p className="text-[13px] text-ink/60">
+          <p className="text-[13px] text-ink/65">
             {d.gridCode ? `格仔 ${d.gridCode} · ` : ""}
             {month ? `${month} 總銷售` : "累計總銷售"}
           </p>
           <p className="mt-2 font-mono text-4xl font-bold tracking-tight sm:text-5xl">${fmtMoney(d.totalAmount)}</p>
-          <p className="mt-2 font-mono text-[13px] text-ink/60">
+          <p className="mt-2 font-mono text-[13px] text-ink/65">
             共售出 {d.totalQty} 件 · {d.items.length} 款貨品
           </p>
         </div>
@@ -136,7 +138,7 @@ export default function TenantDashboard() {
           {d.analyticsEnabled ? (
             <SalesTrend key={gridCode || "all"} source={{ kind: "tenant", gridCode }} latestMonth={d.months[0] ?? null} />
           ) : (
-            <p className="mt-10 border border-dashed border-ink/25 px-4 py-3 text-[12.5px] leading-[1.8] text-ink/55">
+            <p className="mt-10 border border-dashed border-ink/25 px-4 py-3 text-[12.5px] leading-[1.8] text-ink/65">
               銷售走勢分析（日／週／月走勢、熱賣貨品）未開通。如需要，請聯絡店主申請開通。
             </p>
           )}
@@ -164,7 +166,7 @@ export default function TenantDashboard() {
                 ))}
                 {d.items.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="py-14 text-center text-ink/45">
+                    <td colSpan={3} className="py-14 text-center text-ink/65">
                       呢段時間未有銷售記錄
                     </td>
                   </tr>
@@ -185,7 +187,7 @@ export default function TenantDashboard() {
 
         <RenewalSection />
 
-        <p className="mt-6 font-mono text-[11px] leading-[1.8] tracking-[0.08em] text-ink/45">
+        <p className="mt-6 font-mono text-[11px] leading-[1.8] tracking-[0.08em] text-ink/65">
           唯讀：只顯示你格仔嘅銷售 · 所有記錄由店舖匯入 · 如有出入請聯絡店舖
         </p>
       </main>

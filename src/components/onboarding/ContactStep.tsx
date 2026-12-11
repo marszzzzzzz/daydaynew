@@ -45,7 +45,7 @@ export default function ContactStep({ initial, onChange }: { initial: ContactVal
               setPhone(e.target.value);
               update(e.target.value, email);
             }}
-            placeholder="9123 4567"
+            placeholder="例如 9123 4567"
           />
         </GuidedField>
         <GuidedField
@@ -67,7 +67,7 @@ export default function ContactStep({ initial, onChange }: { initial: ContactVal
               setEmail(e.target.value);
               update(phone, e.target.value);
             }}
-            placeholder="name@gmail.com"
+            placeholder="例如 name@gmail.com"
           />
         </GuidedField>
       </div>

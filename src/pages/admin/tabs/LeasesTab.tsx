@@ -244,7 +244,7 @@ export default function LeasesTab() {
                       <ActionButton tone="ochre" disabled={update.isPending} onClick={() => saveEdit(l.id)}>
                         {update.isPending ? "儲存中…" : "儲存"}
                       </ActionButton>
-                      <button onClick={() => setEditing(null)} className="px-2 py-1 font-mono text-[11.5px] text-ink/55 underline-offset-2 hover:underline">
+                      <button onClick={() => setEditing(null)} className="row-action font-mono text-[11.5px] text-ink/65">
                         取消
                       </button>
                     </div>
@@ -265,27 +265,27 @@ export default function LeasesTab() {
                   <td className="py-3 pr-4">
                     <span className={`badge-frame border ${statusBadge[l.status]}`}>{statusLabel[l.status]}</span>
                   </td>
-                  <td className="py-3 pr-4 text-ink/55">{l.note ?? ""}</td>
+                  <td className="py-3 pr-4 text-ink/65">{l.note ?? ""}</td>
                   <td className="py-3 text-right">
                     <div className="flex flex-col items-end">
                       <button
                         onClick={() => toggleRent(l.id)}
                         aria-expanded={openRent.has(l.id)}
-                        className="px-2 py-1 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline"
+                        className="row-action font-mono text-[11.5px] text-ochre-ink"
                       >
                         {openRent.has(l.id) ? "收埋每月租金" : "每月租金"}
                       </button>
                       <button
                         onClick={() => startEdit(l)}
                         disabled={editing !== null}
-                        className="px-2 py-1 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline disabled:opacity-30"
+                        className="row-action font-mono text-[11.5px] text-ochre-ink disabled:opacity-30"
                       >
                         修改
                       </button>
                       {l.status === "active" && (
                         <button
                           onClick={async () => { if (await askConfirm(`確定終止 ${l.gridCode} · ${l.tenantName} 嘅租約？`, { danger: true, confirmLabel: "終止租約" })) end.mutate({ id: l.id }); }}
-                          className="px-2 py-1 font-mono text-[11.5px] text-red-800/80 underline-offset-2 hover:underline"
+                          className="row-action font-mono text-[11.5px] text-red-800/80"
                         >
                           終止租約
                         </button>
@@ -296,7 +296,7 @@ export default function LeasesTab() {
                 {openRent.has(l.id) && (
                   <tr>
                     <td colSpan={10} className="p-0">
-                      {scheduleOf(l.id) ? <LeaseRentPanel leaseId={l.id} schedule={scheduleOf(l.id)!} /> : <p className="px-4 py-3 text-[12.5px] text-ink/50">載入中…</p>}
+                      {scheduleOf(l.id) ? <LeaseRentPanel leaseId={l.id} schedule={scheduleOf(l.id)!} /> : <p className="px-4 py-3 text-[12.5px] text-ink/65">載入中…</p>}
                     </td>
                   </tr>
                 )}

@@ -41,9 +41,9 @@ export default function CsvTab() {
             disabled={exportCsv.isPending}
             className="group border border-ink/25 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-ink hover:shadow-[4px_4px_0_0_rgba(29,29,29,0.9)] disabled:opacity-40"
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ochre-deep">CSV ↓</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ochre-ink">CSV ↓</p>
             <p className="font-display mt-2 text-lg font-bold">{e.label}</p>
-            <p className="mt-1 font-mono text-[11px] text-ink/45">{e.file}</p>
+            <p className="mt-1 font-mono text-[11px] text-ink/65">{e.file}</p>
           </button>
         ))}
       </div>
@@ -94,7 +94,7 @@ function ImportPosSales({ onDone }: { onDone: () => void }) {
   return (
     <div className="border border-ink/25 p-6 lg:col-span-2">
       <p className="spec-label">Import — POS 收銀明細（Day Day New）</p>
-      <p className="mt-3 font-mono text-[11.5px] leading-[1.9] text-ink/60">
+      <p className="mt-3 font-mono text-[11.5px] leading-[1.9] text-ink/65">
         直接上傳收銀系統匯出嘅「商品銷售_明細」CSV，唔使改格式：
         <br />· 格仔按每行「商品分類」自動分配（例如「04格」→ 格仔 004，有生效租約就計入該租戶）
         <br />· 冇格號嘅分類（雜貨、NBA、泳衣…）當店舖直銷
@@ -166,7 +166,7 @@ function ImportSales({ onDone }: { onDone: () => void }) {
   return (
     <div className="border border-ink/25 p-6">
       <p className="spec-label">Import — 銷售記錄（標準格式）</p>
-      <p className="mt-3 font-mono text-[11.5px] leading-[1.9] text-ink/60">
+      <p className="mt-3 font-mono text-[11.5px] leading-[1.9] text-ink/65">
         欄位次序：交易日期, 交易時間, 格仔編號, 商品名稱, 數量, 單價, 備註
         <br />
         例：2026-07-01, 14:30, 024, PKM散M4, 3, 125, 可留空
@@ -234,7 +234,7 @@ function ImportGrids({ onDone }: { onDone: () => void }) {
   return (
     <div className="border border-ink/25 p-6">
       <p className="spec-label">Import — 格仔資料</p>
-      <p className="mt-3 font-mono text-[11.5px] leading-[1.9] text-ink/60">
+      <p className="mt-3 font-mono text-[11.5px] leading-[1.9] text-ink/65">
         欄位次序：code, size, monthlyRent
         <br />
         例：024, M, 500（size 只接受 M / L）

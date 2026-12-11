@@ -62,7 +62,7 @@ export default function DemoTab() {
       <p
         className={`border px-4 py-3 text-[12.5px] leading-[1.85] ${demoMode ? "border-ochre-deep/50 bg-ochre/10 text-ink/75" : "border-ink/25 bg-ink/5 text-ink/70"}`}
       >
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ochre-deep">
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ochre-ink">
           {demoMode ? "示範模式：開啟 — " : "示範模式：關閉 — "}
         </span>
         {demoMode
@@ -86,7 +86,7 @@ export default function DemoTab() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-medium">第一步 · 格仔佈局</p>
-            <p className="mt-1 text-[13px] leading-[1.8] text-ink/60">
+            <p className="mt-1 text-[13px] leading-[1.8] text-ink/65">
               建立標準 70 格：編號 001–070，7 層 × 10 直行；第 3、4 層（全部 10 直行）（003、004、010、011 … 066、067，共 20 格）係大格 $700，其餘中格 $500。已存在嘅編號會跳過。
             </p>
           </div>
@@ -100,7 +100,7 @@ export default function DemoTab() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-medium">第二步 · 示範營業資料</p>
-            <p className="mt-1 text-[13px] leading-[1.8] text-ink/60">
+            <p className="mt-1 text-[13px] leading-[1.8] text-ink/65">
               生成 4 個【示範】租戶、4 份租約（中格大格都有）、近 40 日銷售記錄、租金按金記錄。
             </p>
           </div>
@@ -127,7 +127,7 @@ export default function DemoTab() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-medium">Demo 戶口</p>
-            <p className="mt-1 text-[13px] leading-[1.8] text-ink/60">
+            <p className="mt-1 text-[13px] leading-[1.8] text-ink/65">
               只喺示範模式下存在：登入頁「店主 Demo / 租戶 Demo」一撳即用。關閉示範模式後會自動刪除。
             </p>
           </div>
@@ -144,7 +144,7 @@ export default function DemoTab() {
 function StatCell({ label, value, ok }: { label: string; value: string; ok: boolean }) {
   return (
     <div className="bg-cream px-5 py-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50">{label}</p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/65">{label}</p>
       <p className="mt-1.5 flex items-center gap-2 font-mono text-[15px] font-semibold">
         <span className={`inline-block h-2 w-2 rounded-full ${ok ? "bg-ink" : "bg-ochre-deep"}`} />
         {value}

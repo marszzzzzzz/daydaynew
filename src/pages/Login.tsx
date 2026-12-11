@@ -96,7 +96,7 @@ export default function Login() {
             租戶登入就睇到自己格仔每日賣咗幾多；第一次登入會一步步帶你設定。店主同店員亦喺呢度登入。
           </p>
         </div>
-        <p className="relative font-mono text-[10px] uppercase tracking-[0.2em] text-cream/40">
+        <p className="relative font-mono text-[10px] uppercase tracking-[0.2em] text-cream/60">
           北角 · 每日 11:30 – 19:30
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function Login() {
             <span className="whitespace-nowrap font-display text-xl font-black tracking-tight">
               日日新格仔鋪
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/50">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/65">
               DayDayNew.HK
             </span>
           </Link>
@@ -122,7 +122,7 @@ export default function Login() {
                 className={`py-3 text-[14px] font-medium tracking-wide transition-colors ${
                   mode === m
                     ? "bg-ink text-cream"
-                    : "text-ink/60 hover:text-ink"
+                    : "text-ink/65 hover:text-ink"
                 }`}
               >
                 {m === "login" ? "登入" : "註冊"}
@@ -154,7 +154,7 @@ export default function Login() {
                   onChange={(e) => setLUser(e.target.value)}
                   onFocus={() => setLFocus("user")}
                   onBlur={() => setLFocus(null)}
-                  placeholder="chan_tai_man"
+                  placeholder="例如 chan_tai_man"
                   autoComplete="username"
                   autoFocus
                 />
@@ -173,7 +173,7 @@ export default function Login() {
                   onChange={(e) => setLPass(e.target.value)}
                   onFocus={() => setLFocus("pass")}
                   onBlur={() => setLFocus(null)}
-                  placeholder="••••••••"
+                  placeholder="輸入密碼"
                   autoComplete="current-password"
                 />
               </GuidedField>
@@ -185,7 +185,7 @@ export default function Login() {
               >
                 {pending ? "登入中…" : loginStep === 3 ? "3　登入 →" : "登入"}
               </button>
-              <p className="text-[12.5px] leading-[1.85] text-ink/60">
+              <p className="text-[12.5px] leading-[1.85] text-ink/65">
                 未有戶口？撳上面「註冊」開戶。
               </p>
             </form>
@@ -222,7 +222,7 @@ export default function Login() {
                   className="underline-input"
                   value={rName}
                   onChange={(e) => setRName(e.target.value)}
-                  placeholder="陳大文"
+                  placeholder="例如 陳大文"
                 />
               </label>
               <div className="grid grid-cols-2 gap-4">
@@ -258,7 +258,7 @@ export default function Login() {
                 {pending ? "註冊中…" : "註冊並登入"}
               </button>
               <p className="border border-ochre-deep/50 bg-ochre/10 px-4 py-3 text-[12.5px] leading-[1.85] text-ink/75">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ochre-deep">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ochre-ink">
                   注意 —{" "}
                 </span>
                 公開註冊嘅戶口一律係<strong>租戶（唯讀）</strong>
@@ -297,7 +297,7 @@ export default function Login() {
                     : "租戶 Demo"}
                 </button>
               </div>
-              <p className="mt-3 font-mono text-[11px] leading-[1.8] text-ink/50">
+              <p className="mt-3 font-mono text-[11px] leading-[1.8] text-ink/65">
                 示範模式：一撳直入，唔使密碼。資料全部係示範數據，正式開舖前會關閉。
               </p>
             </div>
@@ -314,7 +314,7 @@ export default function Login() {
           <p className="mt-8">
             <Link
               to="/"
-              className="font-mono text-[11px] uppercase tracking-[0.18em] text-ochre-deep underline-offset-4 hover:underline"
+              className="font-mono text-[11px] uppercase tracking-[0.18em] text-ochre-ink underline-offset-4 hover:underline"
             >
               ← 返回宣傳頁
             </Link>

@@ -123,16 +123,16 @@ export default function TenantsTab() {
         }}
       >
         <Field label="租戶名稱">
-          <input className="underline-input" value={fName} onChange={(e) => setFName(e.target.value)} placeholder="陳小彤" />
+          <input className="underline-input" value={fName} onChange={(e) => setFName(e.target.value)} placeholder="例如 陳小彤" />
         </Field>
         <Field label="電話">
-          <input className="underline-input font-mono" value={fPhone} onChange={(e) => setFPhone(e.target.value)} placeholder="9123 4567" />
+          <input className="underline-input font-mono" value={fPhone} onChange={(e) => setFPhone(e.target.value)} placeholder="例如 9123 4567" />
         </Field>
         <Field label="電郵">
           <input className="underline-input" value={fEmail} onChange={(e) => setFEmail(e.target.value)} placeholder="可留空" />
         </Field>
         <Field label="備註">
-          <input className="underline-input" value={fNote} onChange={(e) => setFNote(e.target.value)} placeholder="手作飾物" />
+          <input className="underline-input" value={fNote} onChange={(e) => setFNote(e.target.value)} placeholder="例如 手作飾物" />
         </Field>
         <ActionButton tone="ochre" disabled={create.isPending}>{create.isPending ? "新增中…" : "+ 新增租戶"}</ActionButton>
       </form>
@@ -160,6 +160,7 @@ export default function TenantsTab() {
                 <td className="py-3 pr-4 text-[12.5px]">{t.email ?? "—"}</td>
                 <td className="py-3 pr-4">
                   <select
+                    aria-label={`${t.name} 嘅登入戶口`}
                     className="border border-ink/30 bg-transparent px-2 py-1 font-mono text-[11.5px]"
                     value={t.userId ?? ""}
                     onChange={(e) => update.mutate({ id: t.id, userId: e.target.value ? Number(e.target.value) : null })}
@@ -172,7 +173,7 @@ export default function TenantsTab() {
                     ))}
                   </select>
                   {t.userId && (
-                    <p className="mt-1 font-mono text-[10.5px] text-ink/45">{t.accountName ?? t.accountEmail ?? `#${t.userId}`}</p>
+                    <p className="mt-1 font-mono text-[10.5px] text-ink/65">{t.accountName ?? t.accountEmail ?? `#${t.userId}`}</p>
                   )}
                 </td>
                 <td className="py-3 pr-4">
@@ -180,14 +181,14 @@ export default function TenantsTab() {
                     <div>
                       <span className="badge-frame border border-ink/60 text-ink">已開通</span>
                       {t.analyticsApprovedAt && (
-                        <p className="mt-1 font-mono text-[10.5px] text-ink/45">批准於 {new Date(t.analyticsApprovedAt).toLocaleDateString("en-CA")}</p>
+                        <p className="mt-1 font-mono text-[10.5px] text-ink/65">批准於 {new Date(t.analyticsApprovedAt).toLocaleDateString("en-CA")}</p>
                       )}
                       <button
                         disabled={setAnalytics.isPending}
                         onClick={async () => {
                           if (await askConfirm(`取消 ${t.name} 嘅銷售分析？佢喺租戶專區會即時睇唔到走勢圖。`, { danger: true, confirmLabel: "取消開通" })) setAnalytics.mutate({ id: t.id, enabled: false });
                         }}
-                        className="mt-1 block font-mono text-[11px] text-ink/50 underline-offset-2 hover:underline"
+                        className="mt-1 block font-mono text-[11px] text-ink/65 underline-offset-2 hover:underline"
                       >
                         取消
                       </button>
@@ -198,7 +199,7 @@ export default function TenantsTab() {
                       onClick={async () => {
                         if (await askConfirm(`批准 ${t.name} 使用銷售分析？\n佢會喺租戶專區睇到自己格仔嘅銷售走勢圖、頭 5 位貨品同時段明細。`, { confirmLabel: "批准開通" })) setAnalytics.mutate({ id: t.id, enabled: true });
                       }}
-                      className="border border-ochre-deep/70 px-2.5 py-1 font-mono text-[11.5px] text-ochre-deep transition-colors hover:bg-ochre-deep hover:text-cream disabled:opacity-40"
+                      className="border border-ochre-deep/70 px-2.5 py-1 font-mono text-[11.5px] text-ochre-ink transition-colors hover:bg-ochre-ink hover:text-cream disabled:opacity-40"
                     >
                       批准開通
                     </button>
@@ -213,7 +214,7 @@ export default function TenantsTab() {
                         onClick={async () => {
                           if (await askConfirm(`收返 ${t.name} 嘅續約申請？佢喺租戶專區會睇唔到「申請續約」；已經申請咗嘅照樣喺 05 租約管理處理。`, { danger: true, confirmLabel: "收返" })) setRenewal.mutate({ id: t.id, enabled: false });
                         }}
-                        className="mt-1 block font-mono text-[11px] text-ink/50 underline-offset-2 hover:underline"
+                        className="mt-1 block font-mono text-[11px] text-ink/65 underline-offset-2 hover:underline"
                       >
                         收返
                       </button>
@@ -224,17 +225,17 @@ export default function TenantsTab() {
                       onClick={async () => {
                         if (await askConfirm(`開放 ${t.name} 申請續約？\n佢會喺租戶專區見到自己嘅租約同「申請續約」按鈕；申請會出現喺 05 租約管理，由你決定續約期同租金再批。`, { confirmLabel: "開放" })) setRenewal.mutate({ id: t.id, enabled: true });
                       }}
-                      className="border border-ochre-deep/70 px-2.5 py-1 font-mono text-[11.5px] text-ochre-deep transition-colors hover:bg-ochre-deep hover:text-cream disabled:opacity-40"
+                      className="border border-ochre-deep/70 px-2.5 py-1 font-mono text-[11.5px] text-ochre-ink transition-colors hover:bg-ochre-ink hover:text-cream disabled:opacity-40"
                     >
                       開放
                     </button>
                   )}
                 </td>
-                <td className="py-3 pr-4 text-ink/55">{t.note ?? ""}</td>
+                <td className="py-3 pr-4 text-ink/65">{t.note ?? ""}</td>
                 <td className="py-3 text-right">
                   <button
                     onClick={async () => { if (await askConfirm(`確定刪除租戶 ${t.name}？（有租約／銷售／租金記錄嘅租戶唔可以刪除）`, { danger: true, confirmLabel: "刪除" })) del.mutate({ id: t.id }); }}
-                    className="px-2 py-1 font-mono text-[11.5px] text-red-800/80 underline-offset-2 hover:underline"
+                    className="row-action font-mono text-[11.5px] text-red-800/80"
                   >
                     刪除
                   </button>
@@ -250,7 +251,7 @@ export default function TenantsTab() {
       <div className="mt-16">
         <p className="spec-label">Registered accounts</p>
         <h3 className="font-display mb-2 mt-1.5 text-xl font-black tracking-tight">已登記用戶</h3>
-        <p className="mb-6 max-w-xl text-[13px] leading-[1.85] text-ink/60">
+        <p className="mb-6 max-w-xl text-[13px] leading-[1.85] text-ink/65">
           三級權限：<b>店主</b>全權（由伺服器設定建立，得一個；公開註冊一律係租客）；<b>店員</b>可以上載銷售數據、修改自己嘅記錄、查看報表；
           <b>租客</b>唯讀，只可以睇自己所屬格仔嘅銷售數據。店主可以喺度直接開店員／租客戶口，或調整現有戶口身份。
         </p>
@@ -263,7 +264,7 @@ export default function TenantsTab() {
               <input className="underline-input font-mono" value={aUser} onChange={(e) => setAUser(e.target.value)} placeholder="3–32 字符：中英文、數字、_ . -" />
             </Field>
             <Field label="顯示名稱">
-              <input className="underline-input" value={aName} onChange={(e) => setAName(e.target.value)} placeholder="店員阿珍" />
+              <input className="underline-input" value={aName} onChange={(e) => setAName(e.target.value)} placeholder="例如 店員阿珍" />
             </Field>
             <Field label="密碼">
               <input className="underline-input font-mono" value={aPass} onChange={(e) => setAPass(e.target.value)} placeholder="最少 6 位" />
@@ -309,21 +310,21 @@ export default function TenantsTab() {
                   <td className="py-3 pl-5 pr-4 font-mono text-[12.5px] font-semibold">{displayUsername(u.unionId)}</td>
                   <td className="py-3 pr-4">{u.name ?? "—"}</td>
                   <td className="py-3 pr-4">
-                    <span className={`badge-frame border ${u.role === "admin" ? "border-ochre-deep/70 text-ochre-deep" : u.role === "staff" ? "border-ink/70 text-ink" : "border-ink/40 text-ink/60"}`}>
+                    <span className={`badge-frame border ${u.role === "admin" ? "border-ochre-deep/70 text-ochre-ink" : u.role === "staff" ? "border-ink/70 text-ink" : "border-ink/40 text-ink/65"}`}>
                       {ROLE_LABEL[u.role] ?? u.role}
                     </span>
                   </td>
                   <td className="py-3 pr-4 font-mono text-[12.5px]">{fmtDateTime(u.createdAt)}</td>
                   <td className="py-3 pr-4 font-mono text-[12.5px]">{fmtDateTime(u.lastSignInAt)}</td>
                   <td className="py-3 pr-4 text-[12.5px]">
-                    {linkedByUserId.get(u.id) ?? <span className="text-ink/40">未連結</span>}
+                    {linkedByUserId.get(u.id) ?? <span className="text-ink/65">未連結</span>}
                   </td>
                   <td className="py-3 pr-5 text-right font-mono text-[11.5px]">
                     {u.role !== "admin" && (
                       <>
                         <button
                           onClick={() => setRole.mutate({ userId: u.id, role: u.role === "staff" ? "user" : "staff" })}
-                          className="px-2 py-1 text-ochre-deep underline-offset-2 hover:underline"
+                          className="row-action text-ochre-ink"
                         >
                           {u.role === "staff" ? "降為租客" : "升為店員"}
                         </button>
@@ -332,7 +333,7 @@ export default function TenantsTab() {
                             const pw = await askPrompt(`為 ${displayUsername(u.unionId)} 設定新密碼（最少 6 個字符）`);
                             if (pw) resetPw.mutate({ userId: u.id, password: pw });
                           }}
-                          className="px-2 py-1 text-ink/60 underline-offset-2 hover:underline"
+                          className="row-action text-ink/65"
                         >
                           重設密碼
                         </button>

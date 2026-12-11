@@ -91,7 +91,7 @@
 
   /* 章節標籤（mono 小字 + 虛線） */
   .spec-label {
-    @apply font-mono text-[11px] uppercase tracking-[0.22em] text-ink/60;
+    @apply font-mono text-[11px] uppercase tracking-[0.22em] text-ink/65;
   }
 
   /* 格仔牆格仔 */
@@ -167,10 +167,28 @@
 
   /* 帳房式表格 */
   .ledger-table th {
-    @apply font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55 font-medium;
+    @apply font-mono text-[11px] uppercase tracking-[0.16em] text-ink/65 font-medium;
   }
   .ledger-table td {
     @apply border-t border-ink/15;
+  }
+
+  /* 表格入面嘅文字掣（修改／刪除…）。手機同平板：撳得中嘅範圍最少 44px，兩粒之間留位，費事撳錯 */
+  .row-action {
+    @apply inline-flex items-center justify-center whitespace-nowrap px-2 py-1 underline-offset-2 hover:underline;
+  }
+  @media (pointer: coarse), (max-width: 639px) {
+    .row-action {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .row-action + .row-action {
+      margin-left: 8px;
+    }
+    /* 借用表格上下留白，撳嘅範圍大咗但係每行唔會高咗好多 */
+    td .row-action {
+      margin-block: -8px;
+    }
   }
 
   /* 底線式輸入 */
@@ -178,11 +196,11 @@
     @apply w-full bg-transparent border-0 border-b border-ink/35 rounded-none px-0 py-2 text-[15px] outline-none transition-colors;
   }
   .underline-input:focus {
-    border-bottom-color: #b39c4f;
-    box-shadow: 0 1px 0 0 #b39c4f;
+    border-bottom-color: #8f7c3a;
+    box-shadow: 0 1px 0 0 #8f7c3a;
   }
   .underline-input::placeholder {
-    color: rgba(29, 29, 29, 0.35);
+    color: rgba(29, 29, 29, 0.65);
   }
 
   /* 規格行（why rows / steps） */

@@ -10,21 +10,21 @@ export default function DashHeader({ roleLabel, actions }: { roleLabel: string; 
     <>
       <Noise />
       <header className="sticky top-0 z-50 border-b border-ink/15 bg-cream/90 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
           <div className="flex items-baseline gap-3">
             <Link to="/" className="flex items-baseline gap-2">
               <span className="whitespace-nowrap font-display text-xl font-black tracking-tight">日日新格仔鋪</span>
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.22em] text-ink/55 sm:inline">DayDayNew.HK</span>
+              <span className="hidden font-mono text-[10px] uppercase tracking-[0.22em] text-ink/65 sm:inline">DayDayNew.HK</span>
             </Link>
             <span className="badge-frame whitespace-nowrap border border-ink/40 text-ink/70">
-              {/* 細畫面只顯示「·」前面嘅短名（例如「店主 Admin」），避免擠到斷行 */}
-              <span className="sm:hidden">{roleLabel.split("·")[0].trim()}</span>
+              {/* 細畫面只顯示中文身份（例如「店主」），避免同右邊嘅掣逼埋一齊 */}
+              <span className="sm:hidden">{roleLabel.split(" ")[0]}</span>
               <span className="hidden sm:inline">{roleLabel}</span>
             </span>
           </div>
           <div className="flex items-center gap-3 sm:gap-5">
             {actions}
-            <span className="hidden font-mono text-[12px] text-ink/60 sm:inline">{user?.name ?? user?.email ?? ""}</span>
+            <span className="hidden font-mono text-[12px] text-ink/65 sm:inline">{user?.name ?? user?.email ?? ""}</span>
             <button
               onClick={() => logout()}
               className="whitespace-nowrap border border-ink/45 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:bg-ink hover:text-cream"

@@ -22,7 +22,7 @@ export default function StaffDashboard() {
   if (isLoading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-cream">
-        <p className="font-mono text-[12px] uppercase tracking-[0.22em] text-ink/50">載入中…</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.22em] text-ink/65">載入中…</p>
       </div>
     );
   }
@@ -40,7 +40,7 @@ export default function StaffDashboard() {
       <main className="mx-auto max-w-6xl px-5 py-10">
         <p className="spec-label">Staff — 店員專區</p>
         <h1 className="font-display mt-2 text-4xl font-black tracking-tight">你好，{user.name ?? "店員"}</h1>
-        <p className="mt-3 max-w-xl text-[13.5px] leading-[1.85] text-ink/60">
+        <p className="mt-3 max-w-xl text-[13.5px] leading-[1.85] text-ink/65">
           你可以上載同記錄銷售數據、修改自己輸入嘅記錄、查看報表。格仔、租約、租金同租戶管理由店主負責。
         </p>
 
@@ -49,9 +49,9 @@ export default function StaffDashboard() {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`group relative pb-3 text-[13.5px] tracking-wide transition-colors ${tab === t.id ? "font-semibold text-ink" : "text-ink/45 hover:text-ink"}`}
+              className={`group relative pb-3 text-[13.5px] tracking-wide transition-colors ${tab === t.id ? "font-semibold text-ink" : "text-ink/65 hover:text-ink"}`}
             >
-              <span className="mr-2 font-mono text-[10.5px] text-ochre-deep">{t.no}</span>
+              <span className="mr-2 font-mono text-[10.5px] text-ochre-ink">{t.no}</span>
               {t.label}
               <span className={`absolute -bottom-px left-0 h-[2px] bg-ink transition-all ${tab === t.id ? "w-full" : "w-0 group-hover:w-1/2"}`} />
             </button>
@@ -133,13 +133,13 @@ function SaleEntry() {
         </select>
       </Field>
       <Field label="貨品名稱">
-        <input className="underline-input" value={fProduct} onChange={(e) => setFProduct(e.target.value)} placeholder="手繪耳環" />
+        <input className="underline-input" value={fProduct} onChange={(e) => setFProduct(e.target.value)} placeholder="例如 手繪耳環" />
       </Field>
       <Field label="數量">
         <input className="underline-input font-mono" value={fQty} onChange={(e) => setFQty(e.target.value)} inputMode="numeric" />
       </Field>
       <Field label="單價 HKD">
-        <input className="underline-input font-mono" value={fPrice} onChange={(e) => setFPrice(e.target.value)} placeholder="88" inputMode="decimal" />
+        <input className="underline-input font-mono" value={fPrice} onChange={(e) => setFPrice(e.target.value)} placeholder="例如 88" inputMode="decimal" />
       </Field>
       <ActionButton tone="ochre" disabled={create.isPending}>{create.isPending ? "記錄中…" : "+ 記錄"}</ActionButton>
       <div className="md:col-span-full">
@@ -172,7 +172,7 @@ function MySales({ userId }: { userId: number }) {
 
   return (
     <div>
-      <p className="mb-5 font-mono text-[12px] text-ink/55">
+      <p className="mb-5 font-mono text-[12px] text-ink/65">
         只顯示由你輸入嘅記錄（共 {mine.length} 筆）。店主可以修改所有記錄；你只可以改自己嘅。
       </p>
       <div className="overflow-x-auto border border-ink/25">
@@ -235,14 +235,14 @@ function MySaleRow({ row, onDelete, onSaved }: { row: SaleRowData; onDelete: () 
         <td className="py-2 pl-5 pr-4 font-mono text-[12.5px]">{row.saleDate}{row.saleTime ? ` ${row.saleTime}` : ""}</td>
         <td className="py-2 pr-4 font-mono text-[12.5px] font-semibold">{row.gridCode ?? "直銷"}</td>
         <td className="py-2 pr-4">
-          <input className="underline-input !py-1 text-[13px]" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="貨品" />
-          <input className="underline-input mt-1 !py-1 font-mono text-[11.5px] text-ink/70" value={note} onChange={(e) => setNote(e.target.value)} placeholder="備註（可留空）" />
+          <input aria-label="貨品" className="underline-input !py-1 text-[13px]" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="貨品" />
+          <input aria-label="備註" className="underline-input mt-1 !py-1 font-mono text-[11.5px] text-ink/70" value={note} onChange={(e) => setNote(e.target.value)} placeholder="備註（可留空）" />
         </td>
         <td className="py-2 pr-4">
-          <input className="underline-input !py-1 w-16 text-right font-mono text-[13px]" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} />
+          <input aria-label="數量" className="underline-input !py-1 w-16 text-right font-mono text-[13px]" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} />
         </td>
         <td className="py-2 pr-4">
-          <input className="underline-input !py-1 w-20 text-right font-mono text-[13px]" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
+          <input aria-label="單價" className="underline-input !py-1 w-20 text-right font-mono text-[13px]" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
         </td>
         <td className="py-2 pr-4 text-right font-mono font-semibold">
           {/* 即時計：數量 × 單價 */}
@@ -257,11 +257,11 @@ function MySaleRow({ row, onDelete, onSaved }: { row: SaleRowData; onDelete: () 
                 if (!product.trim() || !Number.isFinite(qn) || qn < 1 || !Number.isFinite(pn) || pn < 0) return toast.error("請檢查輸入");
                 update.mutate({ id: row.id, productName: product.trim(), quantity: qn, unitPrice: pn, note: note || undefined });
               }}
-              className="px-2 py-1 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline"
+              className="row-action font-mono text-[11.5px] text-ochre-ink"
             >
               保存
             </button>
-            <button onClick={() => setEditing(false)} className="px-2 py-1 font-mono text-[11.5px] text-ink/50 underline-offset-2 hover:underline">
+            <button onClick={() => setEditing(false)} className="row-action font-mono text-[11.5px] text-ink/65">
               取消
             </button>
           </div>
@@ -273,20 +273,20 @@ function MySaleRow({ row, onDelete, onSaved }: { row: SaleRowData; onDelete: () 
   return (
     <tr className="transition-colors hover:bg-ochre/10">
       <td className="py-3 pl-5 pr-4 font-mono text-[12.5px]">{row.saleDate}{row.saleTime ? ` ${row.saleTime}` : ""}</td>
-      <td className="py-3 pr-4 font-mono text-[12.5px] font-semibold">{row.gridCode ?? <span className="text-ochre-deep">直銷</span>}</td>
+      <td className="py-3 pr-4 font-mono text-[12.5px] font-semibold">{row.gridCode ?? <span className="text-ochre-ink">直銷</span>}</td>
       <td className="py-3 pr-4">
         {row.productName}
-        {row.note && <p className="mt-0.5 max-w-xs truncate font-mono text-[10.5px] text-ink/45" title={row.note}>{row.note}</p>}
+        {row.note && <p className="mt-0.5 max-w-xs truncate font-mono text-[10.5px] text-ink/65" title={row.note}>{row.note}</p>}
       </td>
       <td className="py-3 pr-4 text-right font-mono">{row.quantity}</td>
       <td className="py-3 pr-4 text-right font-mono">${fmtMoney(row.unitPrice)}</td>
       <td className="py-3 pr-4 text-right font-mono font-semibold">${fmtMoney(row.totalAmount)}</td>
       <td className="py-3 pr-5 text-right">
         <div className="flex justify-end gap-2">
-          <button onClick={() => setEditing(true)} className="px-2 py-1 font-mono text-[11.5px] text-ink/60 underline-offset-2 hover:underline">
+          <button onClick={() => setEditing(true)} className="row-action font-mono text-[11.5px] text-ink/65">
             修改
           </button>
-          <button onClick={onDelete} className="px-2 py-1 font-mono text-[11.5px] text-red-800/80 underline-offset-2 hover:underline">
+          <button onClick={onDelete} className="row-action font-mono text-[11.5px] text-red-800/80">
             刪除
           </button>
         </div>
@@ -340,7 +340,7 @@ function CsvUpload() {
   return (
     <div className="max-w-2xl border border-ink/25 p-6">
       <p className="spec-label">Import — 銷售 CSV</p>
-      <p className="mt-3 font-mono text-[11.5px] leading-[1.9] text-ink/60">
+      <p className="mt-3 font-mono text-[11.5px] leading-[1.9] text-ink/65">
         支援兩種檔案，系統自動分辨：
         <br />
         <b>① POS 收銀機「商品銷售_明細」原檔</b>：直接上載，唔使改。格仔按「商品分類」（例如「04格」→ 格仔 004）自動分配，

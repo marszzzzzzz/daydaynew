@@ -28,7 +28,7 @@ export default function PayrollTab() {
         <Field label="月份">
           <input type="month" className="underline-input !w-auto font-mono" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
         </Field>
-        {rules.data && <p className="font-mono text-[11px] leading-[1.8] text-ink/55">法定最低工資 ${rules.data.minWage}/小時 · 人工 = 工時 × 時薪（冇強積金）</p>}
+        {rules.data && <p className="font-mono text-[11px] leading-[1.8] text-ink/65">法定最低工資 ${rules.data.minWage}/小時 · 人工 = 工時 × 時薪（冇強積金）</p>}
       </div>
       <AttendanceImport month={month} minWage={rules.data?.minWage ?? 0} onImported={setMonth} />
       <MonthSummary month={month} />
@@ -126,16 +126,16 @@ function MonthSummary({ month }: { month: string }) {
             {rows.map((r) => (
               <tr key={r.employeeId} className="align-top">
                 <td className="py-3 pl-5 pr-4">
-                  {r.staffCode && <span className="mr-2 font-mono text-[11px] text-ink/50">{r.staffCode}</span>}
+                  {r.staffCode && <span className="mr-2 font-mono text-[11px] text-ink/65">{r.staffCode}</span>}
                   <span className="font-semibold">{r.name}</span>
                   {r.sources.attendanceHours > 0 && r.sources.manualShifts > 0 && (
-                    <p className="font-mono text-[10.5px] text-ink/50">
+                    <p className="font-mono text-[10.5px] text-ink/65">
                       考勤 {r.sources.attendanceHours} 小時 + 手動 {r.sources.manualShifts} 更
                     </p>
                   )}
                   {r.belowMinWage && <p className="font-mono text-[10.5px] text-red-800">⚠ 有更時薪低過法定最低工資</p>}
                   {r.adjustment !== 0 && (
-                    <p className="font-mono text-[10.5px] text-ink/50">
+                    <p className="font-mono text-[10.5px] text-ink/65">
                       基本 ${fmtMoney(r.base)} · 調整 {r.adjustment > 0 ? "+" : ""}
                       {fmtMoney(r.adjustment)}
                     </p>
@@ -150,22 +150,23 @@ function MonthSummary({ month }: { month: string }) {
                       <span className="badge-frame border border-ink/60">已出糧 {r.paid.paidAt}</span>
                       <button
                         onClick={async () => (await askConfirm(`取消 ${r.name} ${month} 嘅出糧記錄？考勤同更表會解鎖，人工會重新計。`)) && unmark.mutate({ employeeId: r.employeeId, month })}
-                        className="mt-1 block w-full text-right text-ink/50 underline-offset-2 hover:underline"
+                        className="mt-1 block w-full text-right text-ink/65 underline-offset-2 hover:underline"
                       >
                         取消出糧
                       </button>
                     </div>
                   ) : paying === r.employeeId ? (
                     <div className="ml-auto grid w-56 gap-2 text-left">
-                      <input className="underline-input !py-1 font-mono text-[12.5px]" type="date" value={paidAt} onChange={(e) => setPaidAt(e.target.value)} />
+                      <input aria-label="出糧日期" className="underline-input !py-1 font-mono text-[12.5px]" type="date" value={paidAt} onChange={(e) => setPaidAt(e.target.value)} />
                       <input
+                        aria-label="調整金額"
                         className="underline-input !py-1 font-mono text-[12.5px]"
                         inputMode="decimal"
                         value={adj}
                         onChange={(e) => setAdj(e.target.value)}
                         placeholder="調整（例如 +300 假期薪酬 / -50）"
                       />
-                      <input className="underline-input !py-1 text-[12.5px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="備註（可留空）" />
+                      <input aria-label="備註" className="underline-input !py-1 text-[12.5px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="備註（可留空）" />
                       <div className="flex justify-end gap-2">
                         <ActionButton tone="ghost" onClick={() => setPaying(null)}>
                           取消
@@ -195,7 +196,7 @@ function MonthSummary({ month }: { month: string }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/45">
+      <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/65">
         人工 = 考勤工時 × 時薪 + 手動加更。法定假日薪酬、有薪年假、獎金或扣減，請喺「出糧」時用「調整」加減。
       </p>
     </section>
@@ -205,7 +206,7 @@ function MonthSummary({ month }: { month: string }) {
 function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="bg-cream px-5 py-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50">{label}</p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/65">{label}</p>
       <p className={`mt-1.5 font-mono text-[16px] ${strong ? "font-bold" : "font-semibold"}`}>{value}</p>
     </div>
   );
@@ -266,7 +267,7 @@ function AttendanceList({ month }: { month: string }) {
     <section>
       <p className="spec-label">Attendance</p>
       <h3 className="font-display mt-1 text-xl font-black tracking-tight">{month} 考勤記錄</h3>
-      <p className="mb-4 mt-1.5 text-[13px] text-ink/60">按「修改」可以改工時、時薪或者直接改人工（例如補鐘、扣錢）。人工留空 = 自動按 工時 × 時薪 計。</p>
+      <p className="mb-4 mt-1.5 text-[13px] text-ink/65">按「修改」可以改工時、時薪或者直接改人工（例如補鐘、扣錢）。人工留空 = 自動按 工時 × 時薪 計。</p>
       <div className="overflow-x-auto border border-ink/25">
         <table className="ledger-table w-full min-w-[820px] text-[13.5px]">
           <thead>
@@ -287,12 +288,12 @@ function AttendanceList({ month }: { month: string }) {
                   <td className="py-2.5 pl-5 pr-4 font-mono text-[12.5px]">{a.staffCode ?? "—"}</td>
                   <td className="py-2.5 pr-4">
                     <span className="font-semibold">{a.employeeName}</span>
-                    <input className="underline-input mt-1.5 !py-1 text-[12.5px]" value={fNote} onChange={(e) => setFNote(e.target.value)} placeholder="修改原因（可留空）" />
+                    <input aria-label="修改原因" className="underline-input mt-1.5 !py-1 text-[12.5px]" value={fNote} onChange={(e) => setFNote(e.target.value)} placeholder="修改原因（可留空）" />
                   </td>
                   <td className="py-2.5 pr-4 text-right font-mono">{a.shiftCount}</td>
                   <td className="py-2.5 pr-4 text-right">
                     <input className={cell} inputMode="decimal" value={fHours} onChange={(e) => setFHours(e.target.value)} aria-label="工時" />
-                    <p className="mt-1 font-mono text-[10.5px] text-ink/45">打卡 {formatDuration(a.rawSeconds)}</p>
+                    <p className="mt-1 font-mono text-[10.5px] text-ink/65">打卡 {formatDuration(a.rawSeconds)}</p>
                   </td>
                   <td className="py-2.5 pr-4 text-right">
                     <input className={cell} inputMode="decimal" value={fRate} onChange={(e) => setFRate(e.target.value)} aria-label="時薪" />
@@ -300,7 +301,7 @@ function AttendanceList({ month }: { month: string }) {
                   </td>
                   <td className="py-2.5 pr-4 text-right">
                     <input className={cell} inputMode="decimal" value={fPay} onChange={(e) => setFPay(e.target.value)} placeholder={fmtMoney(autoPay)} aria-label="人工" />
-                    <p className="mt-1 font-mono text-[10.5px] text-ink/45">{fPay.trim() ? `自動計係 $${fmtMoney(autoPay)}` : "留空 = 自動計"}</p>
+                    <p className="mt-1 font-mono text-[10.5px] text-ink/65">{fPay.trim() ? `自動計係 $${fmtMoney(autoPay)}` : "留空 = 自動計"}</p>
                   </td>
                   <td className="py-2.5 pr-5 text-right">
                     <div className="flex justify-end gap-2">
@@ -318,33 +319,33 @@ function AttendanceList({ month }: { month: string }) {
                   <td className="py-2.5 pl-5 pr-4 font-mono text-[12.5px]">{a.staffCode ?? "—"}</td>
                   <td className="py-2.5 pr-4">
                     {a.employeeName}
-                    {a.editedAt && <span className="badge-frame ml-2 border border-ochre-deep font-mono text-[10px] text-ochre-deep">已手動修改</span>}
-                    {a.note && <p className="font-mono text-[10.5px] text-ink/55">{a.note}</p>}
-                    {a.period && <p className="font-mono text-[10.5px] text-ink/45">{a.period}</p>}
+                    {a.editedAt && <span className="badge-frame ml-2 border border-ochre-deep font-mono text-[10px] text-ochre-ink">已手動修改</span>}
+                    {a.note && <p className="font-mono text-[10.5px] text-ink/65">{a.note}</p>}
+                    {a.period && <p className="font-mono text-[10.5px] text-ink/65">{a.period}</p>}
                   </td>
                   <td className="py-2.5 pr-4 text-right font-mono">{a.shiftCount}</td>
                   <td className="py-2.5 pr-4 text-right font-mono">
                     {Number(a.hours)}
-                    <p className="text-[10.5px] text-ink/45">打卡 {formatDuration(a.rawSeconds)}</p>
+                    <p className="text-[10.5px] text-ink/65">打卡 {formatDuration(a.rawSeconds)}</p>
                   </td>
                   <td className="py-2.5 pr-4 text-right font-mono">${Number(a.hourlyRate)}</td>
                   <td className="py-2.5 pr-4 text-right font-mono font-semibold">
                     ${fmtMoney(a.pay)}
-                    {a.payOverride !== null && <p className="text-[10.5px] font-normal text-ochre-deep">手動金額</p>}
+                    {a.payOverride !== null && <p className="text-[10.5px] font-normal text-ochre-ink">手動金額</p>}
                   </td>
                   <td className="py-2.5 pr-5 text-right font-mono text-[11.5px]">
                     {a.locked ? (
-                      <span className="text-ink/40">已出糧 · 鎖定</span>
+                      <span className="text-ink/65">已出糧 · 鎖定</span>
                     ) : (
                       <>
-                        <button onClick={() => startEdit(a)} className="px-2 py-1 text-ochre-deep underline-offset-2 hover:underline">
+                        <button onClick={() => startEdit(a)} className="row-action text-ochre-ink">
                           修改
                         </button>
                         <button
                           onClick={async () =>
                             (await askConfirm(`刪除 ${a.employeeName} ${month} 嘅考勤記錄？`, { danger: true, confirmLabel: "刪除" })) && del.mutate({ id: a.id })
                           }
-                          className="px-2 py-1 text-red-800/80 underline-offset-2 hover:underline"
+                          className="row-action text-red-800/80"
                         >
                           刪除
                         </button>
@@ -407,7 +408,7 @@ function Shifts({ month }: { month: string }) {
     <section>
       <p className="spec-label">Manual shifts</p>
       <h3 className="font-display mt-1 text-xl font-black tracking-tight">手動加更</h3>
-      <p className="mb-4 mt-1.5 text-[13px] text-ink/60">考勤機冇記錄到嘅更（例如忘記打卡）先喺度補；已經喺考勤 CSV 嘅唔好重複加。</p>
+      <p className="mb-4 mt-1.5 text-[13px] text-ink/65">考勤機冇記錄到嘅更（例如忘記打卡）先喺度補；已經喺考勤 CSV 嘅唔好重複加。</p>
 
       <form
         className="grid gap-4 border border-ink/25 p-5 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_.8fr_.8fr_.7fr_.7fr_auto] lg:items-end"
@@ -460,8 +461,8 @@ function Shifts({ month }: { month: string }) {
           {create.isPending ? "加入中…" : "加入"}
         </ActionButton>
         <div className="sm:col-span-2 lg:col-span-7">
-          <input className="underline-input text-[13px]" value={fNote} onChange={(e) => setFNote(e.target.value)} placeholder="備註（可留空，例如：代更、公眾假期）" />
-          <p className="mt-2 font-mono text-[11.5px] text-ink/55">
+          <input aria-label="備註" className="underline-input text-[13px]" value={fNote} onChange={(e) => setFNote(e.target.value)} placeholder="備註（可留空，例如：代更、公眾假期）" />
+          <p className="mt-2 font-mono text-[11.5px] text-ink/65">
             呢更：{previewHours} 小時 × ${previewRate || 0} = <b>${fmtMoney(shiftPay(previewHours, previewRate || 0))}</b>
             {fStart && fEnd && fEnd < fStart ? "（跨午夜，計到翌日）" : ""}
           </p>
@@ -469,8 +470,9 @@ function Shifts({ month }: { month: string }) {
       </form>
 
       <div className="mb-3 mt-6 flex items-center gap-3">
-        <span className="font-mono text-[11.5px] text-ink/55">篩選：</span>
+        <span className="font-mono text-[11.5px] text-ink/65">篩選：</span>
         <select
+          aria-label="篩選員工"
           className="border border-ink/30 bg-cream px-2 py-1.5 text-[13px] outline-none focus:border-ink"
           value={filter}
           onChange={(e) => setFilter(e.target.value ? Number(e.target.value) : "")}
@@ -482,7 +484,7 @@ function Shifts({ month }: { month: string }) {
             </option>
           ))}
         </select>
-        <span className="font-mono text-[11.5px] text-ink/55">{month} 共 {rows.length} 更</span>
+        <span className="font-mono text-[11.5px] text-ink/65">{month} 共 {rows.length} 更</span>
       </div>
 
       <div className="overflow-x-auto border border-ink/25">
@@ -508,7 +510,7 @@ function Shifts({ month }: { month: string }) {
                   <td className="py-2.5 pl-5 pr-4 font-mono text-[12.5px]">{s.workDate}</td>
                   <td className="py-2.5 pr-4">
                     {empName.get(s.employeeId) ?? `#${s.employeeId}`}
-                    {s.note && <p className="font-mono text-[10.5px] text-ink/45">{s.note}</p>}
+                    {s.note && <p className="font-mono text-[10.5px] text-ink/65">{s.note}</p>}
                   </td>
                   <td className="py-2.5 pr-4 font-mono text-[12.5px]">
                     {s.startTime}–{s.endTime}
@@ -520,9 +522,9 @@ function Shifts({ month }: { month: string }) {
                   <td className="py-2.5 pr-4 text-right font-mono font-semibold">${fmtMoney(shiftPay(h, Number(s.hourlyRate)))}</td>
                   <td className="py-2.5 pr-5 text-right font-mono text-[11.5px]">
                     {locked ? (
-                      <span className="text-ink/40">已出糧 · 鎖定</span>
+                      <span className="text-ink/65">已出糧 · 鎖定</span>
                     ) : (
-                      <button onClick={async () => (await askConfirm("確定刪除呢更？", { danger: true, confirmLabel: "刪除" })) && del.mutate({ id: s.id })} className="px-2 py-1 text-red-800/80 underline-offset-2 hover:underline">
+                      <button onClick={async () => (await askConfirm("確定刪除呢更？", { danger: true, confirmLabel: "刪除" })) && del.mutate({ id: s.id })} className="row-action text-red-800/80">
                         刪除
                       </button>
                     )}
@@ -594,10 +596,10 @@ function Employees() {
         }}
       >
         <Field label="工號">
-          <input className="underline-input font-mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="107" />
+          <input className="underline-input font-mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="例如 107" />
         </Field>
         <Field label="姓名">
-          <input className="underline-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="陳大文" />
+          <input className="underline-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="例如 陳大文" />
         </Field>
         <Field label="電話">
           <input className="underline-input font-mono" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="可留空" />
@@ -609,7 +611,7 @@ function Employees() {
           新增員工
         </ActionButton>
       </form>
-      <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/45">
+      <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/65">
         工號要同考勤機一樣（例如「107-Angel」嘅 107），匯入 CSV 先對得到。匯入時遇到新工號會自動新增員工。
       </p>
 
@@ -627,7 +629,7 @@ function Employees() {
           </thead>
           <tbody>
             {(emps.data ?? []).map((e) => (
-              <tr key={e.id} className={e.active ? "" : "text-ink/40"}>
+              <tr key={e.id} className={e.active ? "" : "text-ink/65"}>
                 <td className="py-2.5 pl-5 pr-4 font-mono text-[12.5px]">
                   <button
                     className="underline-offset-2 hover:underline"
@@ -651,7 +653,7 @@ function Employees() {
                 <td className="py-2.5 pr-4 font-mono text-[12px]">{e.active ? "在職" : "停用"}</td>
                 <td className="py-2.5 pr-5 text-right font-mono text-[11.5px]">
                   <button
-                    className="px-2 py-1 text-ochre-deep underline-offset-2 hover:underline"
+                    className="row-action text-ochre-ink"
                     onClick={async () => {
                       const v = await askPrompt(`${e.name} 嘅新時薪（只影響之後匯入嘅考勤同新加嘅更）`, String(Number(e.hourlyRate)));
                       if (v == null) return;
@@ -663,10 +665,10 @@ function Employees() {
                   >
                     改時薪
                   </button>
-                  <button className="px-2 py-1 text-ink/60 underline-offset-2 hover:underline" onClick={() => update.mutate({ id: e.id, active: !e.active })}>
+                  <button className="row-action text-ink/65" onClick={() => update.mutate({ id: e.id, active: !e.active })}>
                     {e.active ? "停用" : "恢復"}
                   </button>
-                  <button className="px-2 py-1 text-red-800/80 underline-offset-2 hover:underline" onClick={async () => (await askConfirm(`確定刪除 ${e.name}？`, { danger: true, confirmLabel: "刪除" })) && del.mutate({ id: e.id })}>
+                  <button className="row-action text-red-800/80" onClick={async () => (await askConfirm(`確定刪除 ${e.name}？`, { danger: true, confirmLabel: "刪除" })) && del.mutate({ id: e.id })}>
                     刪除
                   </button>
                 </td>

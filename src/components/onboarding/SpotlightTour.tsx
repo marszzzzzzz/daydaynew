@@ -111,7 +111,7 @@ export default function SpotlightTour({ steps, onFinish, onSkip }: { steps: Tour
       >
         <div key={index} className="ob-rise">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ochre-deep">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ochre-ink">
               {String(index + 1).padStart(2, "0")} / {String(live.length).padStart(2, "0")}
             </p>
             <div className="flex gap-1" aria-hidden="true">
@@ -126,7 +126,7 @@ export default function SpotlightTour({ steps, onFinish, onSkip }: { steps: Tour
           <p className="mt-2 text-[13.5px] leading-[1.85] text-ink/75">{step.body}</p>
         </div>
         <div className="mt-5 flex items-center justify-between gap-3">
-          <button onClick={onSkip} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/50 underline-offset-4 hover:underline">
+          <button onClick={onSkip} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/65 underline-offset-4 hover:underline">
             略過導覽
           </button>
           <div className="flex gap-2">

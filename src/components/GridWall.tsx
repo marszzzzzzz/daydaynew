@@ -57,11 +57,12 @@ export default function GridWall({ grids }: { grids: WallGrid[] }) {
               )}
               style={{ animationDelay: `${Math.min(i * 14, 900)}ms` }}
             >
-              <span className="absolute left-1 top-1 font-mono text-[9px] leading-none tracking-wide text-ink/70">
+              <span className="absolute left-[3px] top-1 font-mono text-[11px] leading-none text-ink/75 sm:left-1">
                 {g.code}
               </span>
+              {/* 手機格仔太細，擺唔落兩行字：只顯示編號，招租靠斜紋分（下面有圖例） */}
               {g.status === "vacant" ? (
-                <span className="absolute inset-x-1 bottom-1 font-mono text-[8px] uppercase tracking-[0.18em] text-ochre-deep">
+                <span className="absolute bottom-1 left-1 hidden font-mono text-[11px] leading-none sm:block text-ochre-ink">
                   招租
                 </span>
               ) : (
@@ -77,7 +78,7 @@ export default function GridWall({ grids }: { grids: WallGrid[] }) {
               {isActive && (
                 <span
                   className={cn(
-                    "pointer-events-none absolute -top-2 z-20 -translate-y-full whitespace-nowrap border border-ink bg-ink px-2 py-1 font-mono text-[10px] text-cream",
+                    "pointer-events-none absolute -top-2 z-20 -translate-y-full whitespace-nowrap border border-ink bg-ink px-2 py-1 font-mono text-[11px] text-cream",
                     tipAlign(col, GRID_COLUMNS),
                   )}
                 >

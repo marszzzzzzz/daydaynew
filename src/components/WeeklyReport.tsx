@@ -34,12 +34,12 @@ export default function WeeklyReport() {
         <button onClick={() => shiftWeek(1)} className="border border-ink/30 px-3 py-1.5 font-mono text-[12.5px] transition-colors hover:bg-ink hover:text-cream">
           下一週 →
         </button>
-        <button onClick={() => setWeekStart(thisMonday())} className="font-mono text-[12px] text-ochre-deep underline-offset-2 hover:underline">
+        <button onClick={() => setWeekStart(thisMonday())} className="font-mono text-[12px] text-ochre-ink underline-offset-2 hover:underline">
           返今週
         </button>
       </div>
 
-      {report.isLoading && <p className="mt-8 font-mono text-[12px] text-ink/50">載入中…</p>}
+      {report.isLoading && <p className="mt-8 font-mono text-[12px] text-ink/65">載入中…</p>}
 
       {r && (
         <>
@@ -84,7 +84,7 @@ export default function WeeklyReport() {
                   </tr>
                 )}
                 {r.byGrid.length === 0 && r.direct.count === 0 && (
-                  <tr><td colSpan={5} className="py-10 text-center text-ink/45">呢個星期未有銷售記錄</td></tr>
+                  <tr><td colSpan={5} className="py-10 text-center text-ink/65">呢個星期未有銷售記錄</td></tr>
                 )}
               </tbody>
             </table>
@@ -112,7 +112,7 @@ export default function WeeklyReport() {
                   </tr>
                 ))}
                 {r.byDay.length === 0 && (
-                  <tr><td colSpan={4} className="py-10 text-center text-ink/45">未有數據</td></tr>
+                  <tr><td colSpan={4} className="py-10 text-center text-ink/65">未有數據</td></tr>
                 )}
               </tbody>
             </table>
@@ -127,7 +127,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   return (
     <div className="px-6 py-6">
       <p className="font-mono text-xl font-semibold tracking-tight md:text-2xl">{value}</p>
-      <p className="mt-1 text-[12.5px] text-ink/60">{label}{sub ? ` · ${sub}` : ""}</p>
+      <p className="mt-1 text-[12.5px] text-ink/65">{label}{sub ? ` · ${sub}` : ""}</p>
     </div>
   );
 }

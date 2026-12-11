@@ -41,8 +41,8 @@ const PRESETS: { id: Preset; label: string }[] = [
 ];
 
 function Change({ now, prev }: { now: number; prev: number }) {
-  if (prev === 0 && now === 0) return <span className="text-ink/35">—</span>;
-  if (prev === 0) return <span className="text-ochre-deep">新</span>;
+  if (prev === 0 && now === 0) return <span className="text-ink/65">—</span>;
+  if (prev === 0) return <span className="text-ochre-ink">新</span>;
   const pct = ((now - prev) / prev) * 100;
   const up = pct >= 0;
   return (
@@ -127,7 +127,7 @@ export default function TenantSalesTab() {
         </div>
       </div>
       {d && (
-        <p className="mt-2 font-mono text-[11px] text-ink/50">
+        <p className="mt-2 font-mono text-[11px] text-ink/65">
           {d.from} 至 {d.to}（{d.days} 日）· 比較期間：{d.prev.from} 至 {d.prev.to}
         </p>
       )}
@@ -147,7 +147,7 @@ export default function TenantSalesTab() {
           <button
             onClick={() => rematch.mutate()}
             disabled={rematch.isPending}
-            className="ml-2 font-mono text-[12px] text-ochre-deep underline underline-offset-2 disabled:opacity-40"
+            className="ml-2 font-mono text-[12px] text-ochre-ink underline underline-offset-2 disabled:opacity-40"
           >
             {rematch.isPending ? "配對中…" : "立即重新配對"}
           </button>
@@ -177,7 +177,7 @@ export default function TenantSalesTab() {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/45">
+      <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/65">
         撳任何一行睇熱賣貨品同每日走勢。POS 檔一次匯入一段期間，所以走勢會集中喺記帳日期。
       </p>
     </div>
@@ -191,9 +191,9 @@ function GroupRows({ g, rank, max, open, toggle }: { g: G; rank: number | null; 
   return (
     <>
       <tr onClick={toggle} className={`cursor-pointer transition-colors hover:bg-ochre/10 ${open ? "bg-ochre/10" : ""}`}>
-        <td className="py-3 pl-5 pr-4 font-mono text-[12px] text-ink/50">{rank ?? ""}</td>
+        <td className="py-3 pl-5 pr-4 font-mono text-[12px] text-ink/65">{rank ?? ""}</td>
         <td className="py-3 pr-4">
-          <span className={`font-semibold ${g.kind === "direct" ? "text-ochre-deep" : ""}`}>{g.name}</span>
+          <span className={`font-semibold ${g.kind === "direct" ? "text-ochre-ink" : ""}`}>{g.name}</span>
           {g.kind === "tenant" && g.count === 0 && <p className="font-mono text-[10.5px] text-red-800">期間冇銷售</p>}
         </td>
         <td className="py-3 pr-4 font-mono text-[12px]">{g.grids.join(" · ") || "—"}</td>
@@ -205,7 +205,7 @@ function GroupRows({ g, rank, max, open, toggle }: { g: G; rank: number | null; 
               <div className={`h-full ${g.kind === "direct" ? "bg-ochre" : "bg-ink"}`} style={{ width: `${(g.amount / max) * 100}%` }} />
             </div>
             <span className="w-24 text-right font-mono font-semibold">${fmtMoney(g.amount)}</span>
-            <span className="w-12 text-right font-mono text-[11px] text-ink/50">{g.share}%</span>
+            <span className="w-12 text-right font-mono text-[11px] text-ink/65">{g.share}%</span>
           </div>
         </td>
         <td className="py-3 pr-4 text-right font-mono text-[12px]">
@@ -220,14 +220,14 @@ function GroupRows({ g, rank, max, open, toggle }: { g: G; rank: number | null; 
               <div>
                 <p className="spec-label mb-2">熱賣貨品（按銷售額）</p>
                 {g.topProducts.length === 0 ? (
-                  <p className="text-[12.5px] text-ink/50">期間未有銷售</p>
+                  <p className="text-[12.5px] text-ink/65">期間未有銷售</p>
                 ) : (
                   <table className="w-full text-[12.5px]">
                     <tbody>
                       {g.topProducts.map((p) => (
                         <tr key={p.name} className="border-b border-ink/10">
                           <td className="py-1.5 pr-3">{p.name}</td>
-                          <td className="py-1.5 pr-3 text-right font-mono text-ink/60">× {p.qty}</td>
+                          <td className="py-1.5 pr-3 text-right font-mono text-ink/65">× {p.qty}</td>
                           <td className="py-1.5 text-right font-mono font-semibold">${fmtMoney(p.amount)}</td>
                         </tr>
                       ))}
@@ -238,22 +238,22 @@ function GroupRows({ g, rank, max, open, toggle }: { g: G; rank: number | null; 
               <div>
                 <p className="spec-label mb-2">每日銷售</p>
                 {g.daily.length === 0 ? (
-                  <p className="text-[12.5px] text-ink/50">期間未有銷售</p>
+                  <p className="text-[12.5px] text-ink/65">期間未有銷售</p>
                 ) : (
                   <div className="space-y-1">
                     {g.daily.slice(-31).map((x) => (
                       <div key={x.date} className="flex items-center gap-2 font-mono text-[11px]">
-                        <span className="w-20 text-ink/55">{x.date.slice(5)}</span>
+                        <span className="w-20 text-ink/65">{x.date.slice(5)}</span>
                         <div className="h-2 flex-1 bg-ink/10">
                           <div className="h-full bg-ochre-deep" style={{ width: `${(x.amount / dailyMax) * 100}%` }} />
                         </div>
                         <span className="w-20 text-right">${fmtMoney(x.amount)}</span>
                       </div>
                     ))}
-                    {g.daily.length > 31 && <p className="font-mono text-[10.5px] text-ink/45">只顯示最近 31 個有銷售嘅日子</p>}
+                    {g.daily.length > 31 && <p className="font-mono text-[10.5px] text-ink/65">只顯示最近 31 個有銷售嘅日子</p>}
                   </div>
                 )}
-                {g.lastSaleDate && <p className="mt-3 font-mono text-[11px] text-ink/55">最後銷售：{g.lastSaleDate}</p>}
+                {g.lastSaleDate && <p className="mt-3 font-mono text-[11px] text-ink/65">最後銷售：{g.lastSaleDate}</p>}
               </div>
             </div>
           </td>
@@ -266,9 +266,9 @@ function GroupRows({ g, rank, max, open, toggle }: { g: G; rank: number | null; 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: React.ReactNode }) {
   return (
     <div className="bg-cream px-5 py-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50">{label}</p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/65">{label}</p>
       <p className="mt-1.5 font-mono text-[16px] font-semibold">{value}</p>
-      {sub && <p className="mt-1 font-mono text-[11px] text-ink/55">{sub}</p>}
+      {sub && <p className="mt-1 font-mono text-[11px] text-ink/65">{sub}</p>}
     </div>
   );
 }

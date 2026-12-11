@@ -10,7 +10,7 @@ import type { ProductListRow } from "./ProductsTab";
 
 function Counter({ value, max }: { value: string; max: number }) {
   const n = [...value].length;
-  return <span className={`font-mono text-[10.5px] ${n > max ? "text-red-800" : "text-ink/40"}`}>{n}/{max}</span>;
+  return <span className={`font-mono text-[10.5px] ${n > max ? "text-red-800" : "text-ink/65"}`}>{n}/{max}</span>;
 }
 
 /** 單件貨品嘅 SEO 編輯：左邊填資料，右邊即時睇分數、搜尋預覽、首頁卡 */
@@ -74,10 +74,10 @@ export default function ProductEditor({ row, onClose }: { row: ProductListRow; o
   return (
     <div className="border-2 border-ink bg-cream p-5 sm:p-6" style={{ boxShadow: "6px 6px 0 0 rgba(179,156,79,1)" }}>
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-mono text-[11px] text-ink/55">
+        <p className="font-mono text-[11px] text-ink/65">
           POS 名：<b className="text-ink">{row.sourceName}</b>（銷售記錄同租戶報表照用呢個名，唔受影響）
         </p>
-        <button onClick={onClose} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/50 underline-offset-4 hover:underline">
+        <button onClick={onClose} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/65 underline-offset-4 hover:underline">
           關閉
         </button>
       </div>
@@ -106,11 +106,11 @@ export default function ProductEditor({ row, onClose }: { row: ProductListRow; o
           </Field>
           <div className="grid gap-5 sm:grid-cols-[1.6fr_1fr_0.9fr]">
             <Field label="關鍵字（逗號分隔）">
-              <input className="underline-input" value={form.keywords} onChange={(e) => set("keywords", e.target.value)} placeholder="保鮮盒, Neoflam, 北角" />
+              <input className="underline-input" value={form.keywords} onChange={(e) => set("keywords", e.target.value)} placeholder="例如 保鮮盒, Neoflam, 北角" />
               <Counter value={form.keywords} max={PRODUCT_KEYWORDS_MAX} />
             </Field>
             <Field label="分類">
-              <input className="underline-input" value={form.category} onChange={(e) => set("category", e.target.value)} placeholder="廚具" />
+              <input className="underline-input" value={form.category} onChange={(e) => set("category", e.target.value)} placeholder="例如 廚具" />
               <Counter value={form.category} max={PRODUCT_CATEGORY_MAX} />
             </Field>
             <Field label="對外售價 HK$">
@@ -148,13 +148,13 @@ export default function ProductEditor({ row, onClose }: { row: ProductListRow; o
               {compressing ? "壓縮中…" : setImage.isPending ? "上載中…" : imageUrl ? "換相" : "上載相片"}
             </ActionButton>
             {imageUrl && (
-              <button type="button" disabled={busy} onClick={() => setImage.mutate({ sourceName: row.sourceName, image: null })} className="px-1 text-[12px] text-ink/55 underline-offset-2 hover:underline">
+              <button type="button" disabled={busy} onClick={() => setImage.mutate({ sourceName: row.sourceName, image: null })} className="px-1 text-[12px] text-ink/65 underline-offset-2 hover:underline">
                 刪除相片
               </button>
             )}
             {firstError && <span className="text-[12.5px] text-red-800">{firstError}</span>}
           </div>
-          <p className="text-[11.5px] leading-[1.8] text-ink/45">相片會自動壓縮成網頁大小（約 800px），即時生效，唔使撳儲存。建議用正方形、白底或者淨色背景。</p>
+          <p className="text-[11.5px] leading-[1.8] text-ink/65">相片會自動壓縮成網頁大小（約 800px），即時生效，唔使撳儲存。建議用正方形、白底或者淨色背景。</p>
         </form>
 
         <div className="space-y-6">

@@ -68,7 +68,7 @@ export default function GridsTab() {
         }}
       >
         <Field label="格仔編號（001–070）">
-          <input className="underline-input font-mono uppercase" value={code} onChange={(e) => setCode(e.target.value)} placeholder="024" />
+          <input className="underline-input font-mono uppercase" value={code} onChange={(e) => setCode(e.target.value)} placeholder="例如 024" />
         </Field>
         <Field label="尺寸">
           <select className="underline-input w-full bg-transparent" value={size} onChange={(e) => setSize(e.target.value as "M" | "L")}>
@@ -77,7 +77,7 @@ export default function GridsTab() {
           </select>
         </Field>
         <Field label="月租 HKD">
-          <input className="underline-input font-mono" value={rent} onChange={(e) => setRent(e.target.value)} placeholder="500" inputMode="decimal" />
+          <input className="underline-input font-mono" value={rent} onChange={(e) => setRent(e.target.value)} placeholder="例如 500" inputMode="decimal" />
         </Field>
         <ActionButton disabled={create.isPending}>{create.isPending ? "新增中…" : "+ 新增格仔"}</ActionButton>
       </form>
@@ -106,6 +106,7 @@ export default function GridsTab() {
                 <td className="py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <select
+                      aria-label={`格仔 ${g.code} 狀態`}
                       className="border border-ink/30 bg-transparent px-2 py-1 font-mono text-[11.5px]"
                       value={g.status}
                       onChange={(e) => update.mutate({ id: g.id, status: e.target.value as "vacant" | "occupied" | "reserved" })}
@@ -122,7 +123,7 @@ export default function GridsTab() {
                         if (!Number.isFinite(n) || n < 0) return toast.error("租金格式錯誤");
                         update.mutate({ id: g.id, monthlyRent: n });
                       }}
-                      className="px-2 py-1 font-mono text-[11.5px] text-ink/60 underline-offset-2 hover:underline"
+                      className="row-action font-mono text-[11.5px] text-ink/65"
                     >
                       改租
                     </button>
@@ -130,7 +131,7 @@ export default function GridsTab() {
                       onClick={async () => {
                         if (await askConfirm(`確定刪除格仔 ${g.code}？`, { danger: true, confirmLabel: "刪除" })) del.mutate({ id: g.id });
                       }}
-                      className="px-2 py-1 font-mono text-[11.5px] text-red-800/80 underline-offset-2 hover:underline"
+                      className="row-action font-mono text-[11.5px] text-red-800/80"
                     >
                       刪除
                     </button>

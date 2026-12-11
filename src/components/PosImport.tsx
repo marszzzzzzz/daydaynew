@@ -108,7 +108,7 @@ export function PosImport({ text, fileName, onCancel, onDone }: { text: string; 
           <p className="text-ink">
             {done ? "✓ 已匯入" : "預覽："} {s.count} 筆 · 數量 {s.totalQty} · 金額 ${fmtMoney(s.totalAmount)} · 記帳日期 {s.saleDate}
           </p>
-          <p className="text-ink/55">
+          <p className="text-ink/65">
             其中店舖直銷 {s.directCount} 筆{s.skippedRent ? ` · 已略過租金／按金 ${s.skippedRent} 行（唔係銷售）` : ""}
           </p>
           <div className="mt-3 overflow-x-auto border border-ink/20">
@@ -126,7 +126,7 @@ export function PosImport({ text, fileName, onCancel, onDone }: { text: string; 
                 {s.byGrid.map((g) => (
                   <tr key={g.code}>
                     <td className="py-1.5 pl-4 pr-3 font-semibold">{g.code}</td>
-                    <td className="py-1.5 pr-3">{g.code === "店舖直銷" ? "—" : g.tenantName ?? <span className="text-ochre-deep">未有租約</span>}</td>
+                    <td className="py-1.5 pr-3">{g.code === "店舖直銷" ? "—" : g.tenantName ?? <span className="text-ochre-ink">未有租約</span>}</td>
                     <td className="py-1.5 pr-3 text-right">{g.count}</td>
                     <td className="py-1.5 pr-3 text-right">{g.qty}</td>
                     <td className="py-1.5 pr-4 text-right">${fmtMoney(g.amount)}</td>
@@ -136,7 +136,7 @@ export function PosImport({ text, fileName, onCancel, onDone }: { text: string; 
             </table>
           </div>
           {s.warnings.map((w, i) => (
-            <p key={i} className="text-ochre-deep">⚠ {w}</p>
+            <p key={i} className="text-ochre-ink">⚠ {w}</p>
           ))}
           {s.errors.slice(0, 10).map((er, i) => (
             <p key={i} className="text-red-800/80">✗ 第 {er.row} 行：{er.message}</p>

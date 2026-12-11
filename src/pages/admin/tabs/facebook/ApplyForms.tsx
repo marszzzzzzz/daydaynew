@@ -54,7 +54,7 @@ export function ApplyProductForm({ post, onDone }: { post: FbPostRow; onDone: ()
           <datalist id={`pos-names-${post.id}`}>
             {known.data?.rows.map((r) => <option key={r.sourceName} value={r.sourceName} />)}
           </datalist>
-          <span className="text-[11px] text-ink/45">POS 賣過嘅貨就揀返原名，銷量同熱銷先對得上</span>
+          <span className="text-[11px] text-ink/65">POS 賣過嘅貨就揀返原名，銷量同熱銷先對得上</span>
         </Field>
         <Field label="對外名稱（SEO）">
           <input className={input} value={f.displayName} onChange={(e) => setF({ ...f, displayName: e.target.value })} placeholder="留空 = 用 POS 名" />
@@ -121,7 +121,7 @@ export function ApplyBannerForm({ post, onDone }: { post: FbPostRow; onDone: () 
           <input type="date" className={`${input} font-mono`} value={f.endDate} min={f.startDate || undefined} onChange={(e) => setF({ ...f, endDate: e.target.value })} />
         </Field>
       </div>
-      <p className="text-[12px] text-ink/55">會取代而家首頁嘅宣傳橫幅；按鈕「睇 Facebook 帖文」會連去呢篇帖。</p>
+      <p className="text-[12px] text-ink/65">會取代而家首頁嘅宣傳橫幅；按鈕「睇 Facebook 帖文」會連去呢篇帖。</p>
       <ActionButton tone="ochre" disabled={apply.isPending || !f.title.trim()}>
         {apply.isPending ? "儲存中…" : "確認轉做宣傳橫幅"}
       </ActionButton>

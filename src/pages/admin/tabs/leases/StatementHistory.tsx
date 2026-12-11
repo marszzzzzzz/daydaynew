@@ -25,7 +25,7 @@ export default function StatementHistory({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="text-[15px] font-semibold">已確認月結單</h3>
-          <p className="mt-0.5 text-[12px] text-ink/55">每個租戶每月 payback 總數。</p>
+          <p className="mt-0.5 text-[12px] text-ink/65">每個租戶每月 payback 總數。</p>
         </div>
         <select className="border border-ink/30 bg-cream px-3 py-2 text-[13px]" value={tenantId} onChange={(e) => onTenant(e.target.value ? Number(e.target.value) : "")} aria-label="篩選租戶">
           <option value="">全部租戶</option>
@@ -57,9 +57,9 @@ export default function StatementHistory({
                 <td className="py-3 pr-4 text-right font-mono">${fmtMoney(r.totalPayroll)}</td>
                 <td className="py-3 pr-4 text-right font-mono">${fmtMoney(r.totalRent)}</td>
                 <td className="py-3 pr-4 text-right font-mono font-semibold">${fmtMoney(r.totalPayback)}</td>
-                <td className="py-3 pr-4 font-mono text-[12px] text-ink/55">{when(r.confirmedAt)}</td>
+                <td className="py-3 pr-4 font-mono text-[12px] text-ink/65">{when(r.confirmedAt)}</td>
                 <td className="py-3 text-right">
-                  <button onClick={() => onOpen(r.tenantId, r.month)} className="px-2 py-1 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline">
+                  <button onClick={() => onOpen(r.tenantId, r.month)} className="row-action font-mono text-[11.5px] text-ochre-ink">
                     睇
                   </button>
                 </td>

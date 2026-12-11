@@ -18,12 +18,12 @@ export default function RenewalSection() {
   return (
     <section className="mt-12" data-tour="renewal">
       <h2 className="font-display text-xl font-black tracking-tight">租約 · 續約</h2>
-      <p className="mt-1 text-[12.5px] text-ink/55">想繼續租，可以喺度申請續約；續幾耐、租金由店主決定，批咗會喺度顯示。</p>
+      <p className="mt-1 text-[12.5px] text-ink/65">想繼續租，可以喺度申請續約；續幾耐、租金由店主決定，批咗會喺度顯示。</p>
       <div className="mt-4 space-y-3">
         {d.leases.map((l) => (
           <LeaseCard key={l.leaseId} lease={l} />
         ))}
-        {d.leases.length === 0 && <p className="border border-dashed border-ink/25 px-4 py-3 text-[12.5px] text-ink/55">而家冇生效中嘅租約。</p>}
+        {d.leases.length === 0 && <p className="border border-dashed border-ink/25 px-4 py-3 text-[12.5px] text-ink/65">而家冇生效中嘅租約。</p>}
       </div>
     </section>
   );
@@ -58,7 +58,7 @@ function LeaseCard({ lease }: { lease: Lease }) {
     <div className="border border-ink/25 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-[13.5px] font-semibold">格仔 {lease.gridCode}</p>
-        <p className={`font-mono text-[12px] ${lease.daysLeft <= 30 ? "text-ochre-deep" : "text-ink/55"}`}>{left}</p>
+        <p className={`font-mono text-[12px] ${lease.daysLeft <= 30 ? "text-ochre-ink" : "text-ink/65"}`}>{left}</p>
       </div>
       <p className="mt-1 font-mono text-[12.5px] text-ink/65">
         租約 {lease.startDate} → {lease.endDate} · 月租 ${fmtMoney(lease.monthlyRent)}
@@ -74,15 +74,15 @@ function LeaseCard({ lease }: { lease: Lease }) {
         </div>
       ) : r?.status === "pending" ? (
         <div className="mt-4 border-l-2 border-ochre-deep pl-3 text-[13px]">
-          <p className="font-semibold text-ochre-deep">已申請續約，等店主處理</p>
-          <p className="mt-0.5 font-mono text-[11.5px] text-ink/50">申請於 {when(r.requestedAt)}</p>
+          <p className="font-semibold text-ochre-ink">已申請續約，等店主處理</p>
+          <p className="mt-0.5 font-mono text-[11.5px] text-ink/65">申請於 {when(r.requestedAt)}</p>
           {r.message && <p className="mt-1 text-[12.5px] text-ink/65">你嘅留言：{r.message}</p>}
           <button
             disabled={cancel.isPending}
             onClick={async () => {
               if (await askConfirm("取消呢個續約申請？", { confirmLabel: "取消申請", danger: true })) cancel.mutate({ id: r.id });
             }}
-            className="mt-2 font-mono text-[11.5px] text-ink/55 underline-offset-2 hover:underline disabled:opacity-40"
+            className="mt-2 font-mono text-[11.5px] text-ink/65 underline-offset-2 hover:underline disabled:opacity-40"
           >
             取消申請
           </button>

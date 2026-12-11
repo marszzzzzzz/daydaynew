@@ -7,8 +7,8 @@ export const CARD_CLASS = "w-[150px] shrink-0 sm:w-[200px]";
 function Placeholder({ name, category }: { name: string; category: string }) {
   return (
     <div className="flex h-full w-full flex-col justify-between bg-ochre/15 p-3" aria-hidden="true">
-      <span className="self-end font-mono text-[10px] uppercase tracking-[0.18em] text-ochre-deep">{category || "DayDayNew"}</span>
-      <span className="font-display text-[44px] font-black leading-none text-ochre-deep/70 sm:text-[56px]">{[...name][0]}</span>
+      <span className="self-end font-mono text-[10px] uppercase tracking-[0.18em] text-ochre-ink">{category || "DayDayNew"}</span>
+      <span className="font-display text-[44px] font-black leading-none text-ochre-deep sm:text-[56px]">{[...name][0]}</span>
     </div>
   );
 }
@@ -44,7 +44,7 @@ export default function ProductCard({ product, rank, duplicate }: { product: Sho
         )}
       </div>
       <p className="mt-2.5 line-clamp-2 min-h-[2.6em] text-[13.5px] font-semibold leading-[1.3] underline-offset-4 group-hover/card:underline">{product.name}</p>
-      <p className="mt-1 font-mono text-[12px] text-ink/60">{price ?? "WhatsApp 查詢"}</p>
+      <p className="mt-1 font-mono text-[12px] text-ink/65">{price ?? "WhatsApp 查詢"}</p>
     </a>
   );
 }

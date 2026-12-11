@@ -12,20 +12,20 @@ const LINK_PRESETS = [
 ];
 
 function statusOf(b: BannerContent, today: string) {
-  if (!b.enabled) return { text: "已關閉", cls: "border-ink/30 text-ink/50" };
-  if (b.startDate && today < b.startDate) return { text: `${b.startDate} 開始顯示`, cls: "border-ochre-deep text-ochre-deep" };
+  if (!b.enabled) return { text: "已關閉", cls: "border-ink/30 text-ink/65" };
+  if (b.startDate && today < b.startDate) return { text: `${b.startDate} 開始顯示`, cls: "border-ochre-deep text-ochre-ink" };
   if (b.endDate && today > b.endDate) return { text: "已過期", cls: "border-red-800/60 text-red-800" };
   return { text: "網站顯示中", cls: "border-ink bg-ink text-cream" };
 }
 
 function Counter({ value, max }: { value: string; max: number }) {
-  return <span className={`font-mono text-[10.5px] ${value.length > max ? "text-red-800" : "text-ink/40"}`}>{value.length}/{max}</span>;
+  return <span className={`font-mono text-[10.5px] ${value.length > max ? "text-red-800" : "text-ink/65"}`}>{value.length}/{max}</span>;
 }
 
 /** 13 最新宣傳：編輯首頁浮動橫幅，右邊即時預覽 */
 export default function BannerTab() {
   const saved = trpc.banner.get.useQuery();
-  return saved.data ? <BannerForm initial={saved.data} updatedAt={saved.data.updatedAt} /> : <p className="font-mono text-[12px] text-ink/50">載入中…</p>;
+  return saved.data ? <BannerForm initial={saved.data} updatedAt={saved.data.updatedAt} /> : <p className="font-mono text-[12px] text-ink/65">載入中…</p>;
 }
 
 function BannerForm({ initial, updatedAt }: { initial: BannerContent; updatedAt: Date | string | null }) {
@@ -75,7 +75,7 @@ function BannerForm({ initial, updatedAt }: { initial: BannerContent; updatedAt:
           <label className="flex cursor-pointer items-center justify-between gap-4 border-2 border-ink p-4">
             <span>
               <span className="block font-semibold">喺網站顯示</span>
-              <span className="text-[12.5px] text-ink/55">關閉之後內容會保留，下次再開就得</span>
+              <span className="text-[12.5px] text-ink/65">關閉之後內容會保留，下次再開就得</span>
             </span>
             <input type="checkbox" className="h-5 w-5 accent-[#1D1D1D]" checked={b.enabled} onChange={(e) => set("enabled", e.target.checked)} />
           </label>
@@ -99,11 +99,11 @@ function BannerForm({ initial, updatedAt }: { initial: BannerContent; updatedAt:
               <input className={`${input} font-mono text-[13px]`} value={b.linkUrl} onChange={(e) => set("linkUrl", e.target.value)} placeholder="https://… 或 /login" />
             </Field>
             <Field label="按鈕文字">
-              <input className={input} value={b.linkLabel} onChange={(e) => set("linkLabel", e.target.value)} placeholder="立即查詢" />
+              <input className={input} value={b.linkLabel} onChange={(e) => set("linkLabel", e.target.value)} placeholder="例如 立即查詢" />
               <Counter value={b.linkLabel} max={BANNER_LABEL_MAX} />
             </Field>
           </div>
-          <div className="-mt-3 flex flex-wrap items-center gap-2 text-[12px] text-ink/55">
+          <div className="-mt-3 flex flex-wrap items-center gap-2 text-[12px] text-ink/65">
             快速填入：
             {LINK_PRESETS.map((p) => (
               <button
@@ -138,7 +138,7 @@ function BannerForm({ initial, updatedAt }: { initial: BannerContent; updatedAt:
             {firstError ? (
               <span className="text-[12.5px] text-red-800">{firstError}</span>
             ) : (
-              updatedAt && <span className="font-mono text-[11px] text-ink/45">上次儲存：{new Date(updatedAt).toLocaleString("zh-HK", { hour12: false })}</span>
+              updatedAt && <span className="font-mono text-[11px] text-ink/65">上次儲存：{new Date(updatedAt).toLocaleString("zh-HK", { hour12: false })}</span>
             )}
           </div>
         </form>
@@ -159,7 +159,7 @@ function BannerForm({ initial, updatedAt }: { initial: BannerContent; updatedAt:
               <BannerCard banner={b} onClose={() => toast("訪客撳 × 就會閂咗；你改內容後佢哋會再見到")} />
             </div>
           </div>
-          <p className="mt-3 text-[12px] leading-[1.8] text-ink/50">
+          <p className="mt-3 text-[12px] leading-[1.8] text-ink/65">
             實際位置：首頁右下角（手機係畫面底部、闊到成個畫面），打開頁面約 1 秒後滑入。
           </p>
         </div>

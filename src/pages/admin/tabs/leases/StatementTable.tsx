@@ -34,7 +34,7 @@ export default function StatementTable({ lines, totals, payrollRate }: { lines: 
               <td className={num}>${fmtMoney(l.payroll)}</td>
               <td className={num}>
                 ${fmtMoney(l.rent)}
-                <span className="block text-[10.5px] text-ink/45">{RENT_STATE[l.rentState as RentMonthState | "none"]}</span>
+                <span className="block text-[10.5px] text-ink/65">{RENT_STATE[l.rentState as RentMonthState | "none"]}</span>
               </td>
               <td className="py-3 text-right font-mono font-semibold">${fmtMoney(l.payback)}</td>
             </tr>

@@ -30,7 +30,7 @@ export default function WelcomeStep({ name, grids, isDemo }: { name: string; gri
       <ul className="mt-5 space-y-2 text-[13.5px]">
         {["每日銷售，翌日更新", "按月份、格仔睇數", "邊款貨最好賣"].map((t, i) => (
           <li key={t} className="ob-rise flex items-center gap-3" style={{ animationDelay: `${760 + i * 90}ms` }}>
-            <span className="font-mono text-[11px] text-ochre-deep">0{i + 1}</span>
+            <span className="font-mono text-[11px] text-ochre-ink">0{i + 1}</span>
             {t}
           </li>
         ))}

@@ -36,9 +36,9 @@ type Preview = {
 
 const STATUS: Record<Preview["rows"][number]["status"], { label: string; cls: string }> = {
   create: { label: "新增", cls: "border-ink/50" },
-  replace: { label: "覆蓋舊記錄", cls: "border-ochre-deep text-ochre-deep" },
+  replace: { label: "覆蓋舊記錄", cls: "border-ochre-deep text-ochre-ink" },
   new: { label: "新員工", cls: "border-ochre-deep bg-ochre/15" },
-  locked: { label: "已出糧 · 跳過", cls: "border-ink/30 text-ink/45" },
+  locked: { label: "已出糧 · 跳過", cls: "border-ink/30 text-ink/65" },
 };
 
 /**
@@ -118,7 +118,7 @@ export default function AttendanceImport({ month, minWage, onImported }: { month
         <div>
           <p className="spec-label">Attendance import</p>
           <h3 className="font-display mt-1 text-xl font-black tracking-tight">匯入考勤機 CSV</h3>
-          <p className="mt-1.5 max-w-xl text-[13px] leading-[1.8] text-ink/60">
+          <p className="mt-1.5 max-w-xl text-[13px] leading-[1.8] text-ink/65">
             揀考勤機匯出嘅「員工考勤_明細」CSV，系統會按工號對應員工，自動記錄當月工時同計人工。同一個月再匯入會覆蓋舊數字。
           </p>
         </div>
@@ -186,7 +186,7 @@ export default function AttendanceImport({ month, minWage, onImported }: { month
           <ActionButton tone="ochre" disabled={run.isPending || missingRate || importable === 0} onClick={doImport}>
             {run.isPending ? "處理中…" : `確認匯入 ${importable} 位 · $${fmtMoney(total)}`}
           </ActionButton>
-          {missingRate && <span className="font-mono text-[11.5px] text-ochre-deep">請先填新員工嘅時薪</span>}
+          {missingRate && <span className="font-mono text-[11.5px] text-ochre-ink">請先填新員工嘅時薪</span>}
         </div>
       )}
 
@@ -216,27 +216,27 @@ export default function AttendanceImport({ month, minWage, onImported }: { month
                 {shown.rows.map((r) => {
                   const rate = done ? r.hourlyRate : rateOf(r);
                   return (
-                    <tr key={r.key} className={r.status === "locked" ? "text-ink/45" : ""}>
+                    <tr key={r.key} className={r.status === "locked" ? "text-ink/65" : ""}>
                       <td className="py-2 pl-4 pr-3 font-mono">{r.code || "—"}</td>
                       <td className="py-2 pr-3">
                         <span className="font-semibold">{r.employeeName ?? r.name}</span>
-                        {r.matchedBy === "name" && r.code && <p className="font-mono text-[10.5px] text-ink/50">按名對應，會記低工號 {r.code}</p>}
+                        {r.matchedBy === "name" && r.code && <p className="font-mono text-[10.5px] text-ink/65">按名對應，會記低工號 {r.code}</p>}
                         {r.manualShifts > 0 && r.status !== "locked" && (
-                          <p className="font-mono text-[10.5px] text-ochre-deep">⚠ 呢個月仲有 {r.manualShifts} 更手動記錄，會一齊計；如重複請刪除</p>
+                          <p className="font-mono text-[10.5px] text-ochre-ink">⚠ 呢個月仲有 {r.manualShifts} 更手動記錄，會一齊計；如重複請刪除</p>
                         )}
                         {r.previous && r.status === "replace" && (
-                          <p className="font-mono text-[10.5px] text-ink/50">
+                          <p className="font-mono text-[10.5px] text-ink/65">
                             舊記錄 {r.previous.hours} 小時 / ${fmtMoney(r.previous.pay)}
                           </p>
                         )}
                         {r.previous?.edited && r.status === "replace" && (
-                          <p className="font-mono text-[10.5px] text-ochre-deep">⚠ 舊記錄有手動修改，匯入後會用返考勤機數字</p>
+                          <p className="font-mono text-[10.5px] text-ochre-ink">⚠ 舊記錄有手動修改，匯入後會用返考勤機數字</p>
                         )}
                       </td>
                       <td className="py-2 pr-3 text-right font-mono">{r.shiftCount}</td>
                       <td className="py-2 pr-3 text-right font-mono">
                         {r.hours}
-                        <p className="text-[10.5px] text-ink/45">{formatDuration(r.seconds)}</p>
+                        <p className="text-[10.5px] text-ink/65">{formatDuration(r.seconds)}</p>
                       </td>
                       <td className="py-2 pr-3 text-right font-mono">
                         {r.status === "new" && !done ? (
@@ -265,7 +265,7 @@ export default function AttendanceImport({ month, minWage, onImported }: { month
               </tbody>
             </table>
           </div>
-          <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/45">
+          <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/65">
             工時已經核對檔案「合計」行。只計整個鐘頭（向下取整，例如 24:07:13 → 24 小時）；人工 = 工時 × 時薪。匯入後可以喺「考勤記錄」逐個修改。
             {shown.keptOthers > 0 && ` 呢個月另有 ${shown.keptOthers} 位員工嘅考勤唔喺呢個檔，會保留唔變。`}
           </p>

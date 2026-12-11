@@ -104,11 +104,11 @@ export default function OnboardingWizard({
                 </span>
               ))}
             </div>
-            <span className="font-mono text-[11px] text-ink/50">
+            <span className="font-mono text-[11px] text-ink/65">
               {index + 1}/{steps.length}
             </span>
             {step !== "done" && (
-              <button onClick={() => onClose(false)} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/45 underline-offset-4 hover:underline">
+              <button onClick={() => onClose(false)} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/65 underline-offset-4 hover:underline">
                 {mode === "edit" ? "關閉" : "稍後"}
               </button>
             )}
@@ -130,12 +130,12 @@ export default function OnboardingWizard({
             <div className="mt-8 flex items-center justify-between gap-3">
               <div className="flex items-center gap-4">
                 {index > 0 && step !== "done" && (
-                  <button type="button" onClick={() => go(-1)} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/55 hover:text-ink">
+                  <button type="button" onClick={() => go(-1)} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/65 hover:text-ink">
                     ← 返回
                   </button>
                 )}
                 {s && (
-                  <button type="button" onClick={s.run} className="text-[13px] text-ink/60 underline-offset-4 hover:underline">
+                  <button type="button" onClick={s.run} className="text-[13px] text-ink/65 underline-offset-4 hover:underline">
                     {s.label}
                   </button>
                 )}

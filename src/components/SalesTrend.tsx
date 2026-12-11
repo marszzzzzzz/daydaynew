@@ -159,7 +159,7 @@ export default function SalesTrend({
         <div>
           <h2 className="font-display text-xl font-black tracking-tight">{title}</h2>
           {d && (
-            <p className="mt-1 font-mono text-[11.5px] text-ink/55">
+            <p className="mt-1 font-mono text-[11.5px] text-ink/65">
               {d.from} 至 {d.to} · 共 ${fmtMoney(d.totalAmount)} · {d.totalQty} 件
             </p>
           )}
@@ -185,7 +185,7 @@ export default function SalesTrend({
           <button onClick={back} className="border border-ink/40 px-2.5 py-1 hover:bg-ink hover:text-cream">
             ← 返回
           </button>
-          <span className="text-ink/55">
+          <span className="text-ink/65">
             {crumbs.map((c) => c.label).join(" › ")} › 按{G_LABEL[g]}
           </span>
         </div>
@@ -231,7 +231,7 @@ export default function SalesTrend({
                 <li key={p.name} className="flex items-center gap-1.5">
                   <span className="inline-block h-[3px] w-4 rounded" style={{ background: colors[i] }} aria-hidden />
                   <span className="max-w-[11rem] truncate">{p.name}</span>
-                  <span className="font-mono text-ink/50">${fmtMoney(p.amount)}</span>
+                  <span className="font-mono text-ink/65">${fmtMoney(p.amount)}</span>
                 </li>
               ))}
             </ul>
@@ -262,7 +262,7 @@ export default function SalesTrend({
             </div>
           </>
         ) : (
-          <p className="py-10 text-center text-[13px] text-ink/45">{q.isLoading ? "載入中…" : "呢段期間未有銷售"}</p>
+          <p className="py-10 text-center text-[13px] text-ink/65">{q.isLoading ? "載入中…" : "呢段期間未有銷售"}</p>
         )}
       </div>
 
@@ -270,7 +270,7 @@ export default function SalesTrend({
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] font-semibold">時段列表</p>
         {emptyCount > 0 && (
-          <label className="flex items-center gap-2 text-[12px] text-ink/60">
+          <label className="flex items-center gap-2 text-[12px] text-ink/65">
             <input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} />
             顯示冇銷售嘅時段（{emptyCount}）
           </label>
@@ -286,29 +286,29 @@ export default function SalesTrend({
                 aria-expanded={open}
                 className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-ochre/10 ${open ? "bg-ochre/10" : ""}`}
               >
-                <span className="w-4 font-mono text-[11px] text-ink/45">{open ? "▾" : "▸"}</span>
+                <span className="w-4 font-mono text-[11px] text-ink/65">{open ? "▾" : "▸"}</span>
                 <span className="min-w-[5.5rem] font-mono text-[13px]">{b.label}</span>
-                <span className="hidden flex-1 truncate text-[12px] text-ink/55 sm:block">
+                <span className="hidden flex-1 truncate text-[12px] text-ink/65 sm:block">
                   {isShop && b.amount > 0
                     ? `格仔 $${fmtMoney(b.gridAmount)} · 直銷 $${fmtMoney(b.directAmount)}`
                     : b.items[0]
                       ? `最好賣：${b.items[0].name}`
                       : ""}
                 </span>
-                <span className="ml-auto font-mono text-[12px] text-ink/55">{b.qty} 件</span>
+                <span className="ml-auto font-mono text-[12px] text-ink/65">{b.qty} 件</span>
                 <span className="w-24 text-right font-mono text-[13.5px] font-semibold">${fmtMoney(b.amount)}</span>
               </button>
               {open && (
                 <div className="bg-cream-2/40 px-4 pb-4 pt-1">
                   {b.items.length === 0 ? (
-                    <p className="py-3 text-[12.5px] text-ink/50">呢個時段冇銷售</p>
+                    <p className="py-3 text-[12.5px] text-ink/65">呢個時段冇銷售</p>
                   ) : (
                     <table className="w-full text-[13px]">
                       <tbody>
                         {(showAllItems === b.key ? b.items : b.items.slice(0, ITEM_LIMIT)).map((it) => (
                           <tr key={it.name} className="border-b border-ink/10 last:border-b-0">
                             <td className="py-1.5 pr-3">{it.name}</td>
-                            <td className="whitespace-nowrap py-1.5 pr-3 text-right font-mono text-ink/60">× {it.qty}</td>
+                            <td className="whitespace-nowrap py-1.5 pr-3 text-right font-mono text-ink/65">× {it.qty}</td>
                             <td className="whitespace-nowrap py-1.5 text-right font-mono font-semibold">${fmtMoney(it.amount)}</td>
                           </tr>
                         ))}
@@ -318,7 +318,7 @@ export default function SalesTrend({
                   {b.items.length > ITEM_LIMIT && (
                     <button
                       onClick={() => setShowAllItems(showAllItems === b.key ? null : b.key)}
-                      className="mt-2 font-mono text-[11.5px] text-ochre-deep underline-offset-2 hover:underline"
+                      className="mt-2 font-mono text-[11.5px] text-ochre-ink underline-offset-2 hover:underline"
                     >
                       {showAllItems === b.key ? "只顯示頭 30 款" : `顯示全部 ${b.items.length} 款貨品`}
                     </button>
@@ -333,10 +333,10 @@ export default function SalesTrend({
             </div>
           );
         })}
-        {listed.length === 0 && <p className="py-10 text-center text-[13px] text-ink/45">{q.isLoading ? "載入中…" : "呢段期間未有銷售"}</p>}
+        {listed.length === 0 && <p className="py-10 text-center text-[13px] text-ink/65">{q.isLoading ? "載入中…" : "呢段期間未有銷售"}</p>}
       </div>
-      {sel && <p className="mt-2 font-mono text-[11px] text-ink/45">已揀：{sel.label}（{sel.from} 至 {sel.to}）</p>}
-      <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/45">
+      {sel && <p className="mt-2 font-mono text-[11px] text-ink/65">已揀：{sel.label}（{sel.from} 至 {sel.to}）</p>}
+      <p className="mt-2 font-mono text-[10.5px] leading-[1.8] text-ink/65">
         撳柱或者時段可以睇嗰段時間賣咗咩；POS 資料按匯入日期記帳，所以一個月嘅銷售可能集中喺同一日。
       </p>
     </section>
@@ -350,9 +350,9 @@ function RevenueTip({ active, label, payload }: TipProps) {
   const p = payload[0];
   return (
     <div className="border border-ink bg-cream px-3 py-2 font-mono text-[12px] shadow-[3px_3px_0_0_rgba(29,29,29,0.85)]">
-      <p className="text-ink/60">{label}</p>
+      <p className="text-ink/65">{label}</p>
       <p className="font-semibold">${fmtMoney(p.value)}</p>
-      <p className="text-ink/60">{p.payload.qty} 件</p>
+      <p className="text-ink/65">{p.payload.qty} 件</p>
     </div>
   );
 }
@@ -364,7 +364,7 @@ function ProductTip({ active, label, payload, names, colors }: TipProps & { name
     .sort((a, b) => b.v - a.v);
   return (
     <div className="max-w-[16rem] border border-ink bg-cream px-3 py-2 text-[12px] shadow-[3px_3px_0_0_rgba(29,29,29,0.85)]">
-      <p className="mb-1 font-mono text-ink/60">{label}</p>
+      <p className="mb-1 font-mono text-ink/65">{label}</p>
       {rows.map((r) => (
         <p key={r.i} className="flex items-center gap-2">
           <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: colors[r.i] }} aria-hidden />

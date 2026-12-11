@@ -26,12 +26,12 @@ export default function SeoPanel({ seo, price }: { seo: SeoInput; price: string 
       <ul className="space-y-1.5 text-[12.5px]">
         {checks.map((c) => (
           <li key={c.id} className="flex gap-2">
-            <span className={`font-mono ${c.ok ? "text-ink" : "text-ochre-deep"}`} aria-hidden="true">
+            <span className={`font-mono ${c.ok ? "text-ink" : "text-ochre-ink"}`} aria-hidden="true">
               {c.ok ? "✓" : "○"}
             </span>
             <span>
-              <span className={c.ok ? "text-ink/55" : "font-semibold"}>{c.label}</span>
-              {!c.ok && <span className="block text-ink/55">{c.hint}</span>}
+              <span className={c.ok ? "text-ink/65" : "font-semibold"}>{c.label}</span>
+              {!c.ok && <span className="block text-ink/65">{c.hint}</span>}
             </span>
           </li>
         ))}
@@ -39,14 +39,14 @@ export default function SeoPanel({ seo, price }: { seo: SeoInput; price: string 
 
       <div className="border border-ink/20 bg-white/60 p-4">
         <p className="spec-label mb-2">Google 搜尋結果預覽 · SEO / SEM</p>
-        <p className="truncate text-[12px] text-ink/55">{SITE_HOST} › 店內好物</p>
+        <p className="truncate text-[12px] text-ink/65">{SITE_HOST} › 店內好物</p>
         <p className="mt-0.5 truncate text-[17px] leading-snug text-[#1a0dab]">{name} | 日日新格仔鋪 北角</p>
-        <p className="mt-1 line-clamp-2 text-[13px] leading-[1.6] text-ink/70">{desc || <span className="text-ink/40">（未有描述，Google 會喺頁面自己揀一段字）</span>}</p>
+        <p className="mt-1 line-clamp-2 text-[13px] leading-[1.6] text-ink/70">{desc || <span className="text-ink/65">（未有描述，Google 會喺頁面自己揀一段字）</span>}</p>
       </div>
 
       <div className="border border-ink/20 bg-white/60 p-4">
         <p className="spec-label mb-2">AI 搜尋引用預覽 · GEO / AEO</p>
-        <p className="text-[12.5px] text-ink/55">問：「{keyword ? `${keyword}喺北角邊度買？` : "（加關鍵字之後會見到客人點問）"}」</p>
+        <p className="text-[12.5px] text-ink/65">問：「{keyword ? `${keyword}喺北角邊度買？` : "（加關鍵字之後會見到客人點問）"}」</p>
         <p className="mt-1.5 text-[13px] leading-[1.7]">
           答：北角嘅日日新格仔鋪有「{name}」{priceText}。{desc}
         </p>

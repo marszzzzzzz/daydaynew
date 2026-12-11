@@ -24,7 +24,7 @@ function Thumb({ row }: { row: ProductListRow }) {
       {row.imageUrl ? (
         <img src={row.imageUrl} alt="" width={48} height={48} loading="lazy" className="h-full w-full object-cover" />
       ) : (
-        <span className="flex h-full items-center justify-center font-display text-lg font-black text-ochre-deep/70">{[...publicName(row)][0]}</span>
+        <span className="flex h-full items-center justify-center font-display text-lg font-black text-ochre-ink">{[...publicName(row)][0]}</span>
       )}
     </div>
   );
@@ -33,7 +33,7 @@ function Thumb({ row }: { row: ProductListRow }) {
 function ScoreBar({ score }: { score: number }) {
   return (
     <div className="w-20 shrink-0" title={`SEO 分數 ${score}`}>
-      <p className="text-right font-mono text-[11px] text-ink/60">SEO {score}</p>
+      <p className="text-right font-mono text-[11px] text-ink/65">SEO {score}</p>
       <div className="mt-1 h-1 bg-ink/10">
         <div className={`h-full ${score === 100 ? "bg-ink" : "bg-ochre"}`} style={{ width: `${score}%` }} />
       </div>
@@ -46,9 +46,9 @@ function HomeRow({ title, count, how, onClick }: { title: string; count: number;
     <button type="button" onClick={onClick} className="flex-1 p-4 text-left transition-colors hover:bg-ochre/10 sm:p-5">
       <p className="flex items-baseline justify-between gap-3">
         <span className="font-semibold">{title}</span>
-        <span className={`font-mono text-[12px] ${count ? "text-ink" : "text-ochre-deep"}`}>{count ? `${count} 件` : "未有貨品"}</span>
+        <span className={`font-mono text-[12px] ${count ? "text-ink" : "text-ochre-ink"}`}>{count ? `${count} 件` : "未有貨品"}</span>
       </p>
-      <p className="mt-1 text-[12.5px] leading-[1.75] text-ink/60">{how}</p>
+      <p className="mt-1 text-[12.5px] leading-[1.75] text-ink/65">{how}</p>
     </button>
   );
 }
@@ -58,7 +58,7 @@ function HomeRows({ latest, bestSeller, onPick }: { latest: number; bestSeller: 
   return (
     <div className="mb-10 border-2 border-ink">
       <p className="border-b border-ink/15 px-4 py-2.5 text-[12.5px] text-ink/65 sm:px-5">
-        首頁商品輪播：有貨品就自動出現，唔使開任何開關。<a href="/#products" target="_blank" rel="noopener" className="text-ochre-deep underline-offset-2 hover:underline">去首頁睇 ↗</a>
+        首頁商品輪播：有貨品就自動出現，唔使開任何開關。<a href="/#products" target="_blank" rel="noopener" className="text-ochre-ink underline-offset-2 hover:underline">去首頁睇 ↗</a>
       </p>
       <div className="flex flex-col divide-y divide-ink/15 sm:flex-row sm:divide-x sm:divide-y-0">
         <HomeRow title="上行：最新商品" count={latest} onClick={() => onPick("latest")} how={`喺後台 15「Facebook 消息」將新貨帖「轉做商品」就會加入，最新嘅排最前（首頁顯示最近 ${LATEST_SHOWN} 件）。都可以喺下面逐件剔。`} />
@@ -122,8 +122,8 @@ export default function ProductsTab() {
         />
       </div>
 
-      {filter === "bestSeller" && rows.length > 1 && <p className="mb-3 text-[12.5px] text-ink/55">用 ↑ ↓ 調整首頁熱銷產品嘅次序（由左至右）。</p>}
-      {filter === "latest" && rows.length > LATEST_SHOWN && <p className="mb-3 text-[12.5px] text-ink/55">首頁只顯示最頂 {LATEST_SHOWN} 件，下面嘅已經退落嚟。</p>}
+      {filter === "bestSeller" && rows.length > 1 && <p className="mb-3 text-[12.5px] text-ink/65">用 ↑ ↓ 調整首頁熱銷產品嘅次序（由左至右）。</p>}
+      {filter === "latest" && rows.length > LATEST_SHOWN && <p className="mb-3 text-[12.5px] text-ink/65">首頁只顯示最頂 {LATEST_SHOWN} 件，下面嘅已經退落嚟。</p>}
 
       <ul className="border-b border-ink/15">
         {rows.map((r, i) => (
@@ -132,13 +132,13 @@ export default function ProductsTab() {
               <Thumb row={r} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{publicName(r)}</p>
-                <p className="truncate font-mono text-[11px] text-ink/50">
+                <p className="truncate font-mono text-[11px] text-ink/65">
                   {r.displayName ? `POS：${r.sourceName}` : "未設定對外名稱"} · 售出 {r.qty} 件{r.price ? ` · HK$${Number(r.price).toFixed(0)}` : ""}
                 </p>
               </div>
-              {r.latest && <span className="badge-frame hidden border border-ochre-deep font-mono text-[10.5px] text-ochre-deep sm:inline">最新</span>}
-              {r.bestSeller && <span className="badge-frame hidden border border-ochre-deep font-mono text-[10.5px] text-ochre-deep sm:inline">熱銷</span>}
-              {r.hidden && <span className="badge-frame hidden border border-ink/30 font-mono text-[10.5px] text-ink/50 sm:inline">隱藏</span>}
+              {r.latest && <span className="badge-frame hidden border border-ochre-deep font-mono text-[10.5px] text-ochre-ink sm:inline">最新</span>}
+              {r.bestSeller && <span className="badge-frame hidden border border-ochre-deep font-mono text-[10.5px] text-ochre-ink sm:inline">熱銷</span>}
+              {r.hidden && <span className="badge-frame hidden border border-ink/30 font-mono text-[10.5px] text-ink/65 sm:inline">隱藏</span>}
               <ScoreBar score={r.score} />
               {filter === "bestSeller" && (
                 <div className="flex gap-1">
@@ -166,11 +166,11 @@ export default function ProductsTab() {
           </li>
         ))}
         {list.data && rows.length === 0 && (
-          <li className="py-14 text-center text-ink/45">{search ? "搵唔到符合嘅貨品" : filter === "all" ? "未有銷售記錄。匯入 POS 銷售之後，貨品會自動喺呢度出現。" : "呢個分類未有貨品"}</li>
+          <li className="py-14 text-center text-ink/65">{search ? "搵唔到符合嘅貨品" : filter === "all" ? "未有銷售記錄。匯入 POS 銷售之後，貨品會自動喺呢度出現。" : "呢個分類未有貨品"}</li>
         )}
       </ul>
       {list.data && list.data.total > rows.length && (
-        <p className="mt-3 font-mono text-[11px] text-ink/45">
+        <p className="mt-3 font-mono text-[11px] text-ink/65">
           顯示 {rows.length} / {list.data.total} 件（按銷量排）。用搜尋搵其他貨品。
         </p>
       )}

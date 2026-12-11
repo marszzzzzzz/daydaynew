@@ -35,13 +35,13 @@ export default function Home() {
           <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <img src="/logo.png" alt="Day-Day New 日日新 logo" width={44} height={42} className="h-10 w-auto shrink-0 sm:h-11" />
             <span className="whitespace-nowrap font-display text-[19px] font-black tracking-tight sm:text-[22px]">日日新格仔鋪</span>
-            <span className="hidden font-mono text-[11px] uppercase tracking-[0.22em] text-ink/55 sm:inline">DayDayNew.HK</span>
+            <span className="hidden font-mono text-[11px] uppercase tracking-[0.22em] text-ink/65 sm:inline">DayDayNew.HK</span>
           </Link>
           <nav className="hidden items-center gap-7 font-mono text-[12px] uppercase tracking-[0.16em] text-ink/70 md:flex">
-            <a href="#wall" className="transition-colors hover:text-ochre-deep">格仔現況</a>
-            <a href="#why" className="transition-colors hover:text-ochre-deep">點解租格</a>
-            <a href="#pricing" className="transition-colors hover:text-ochre-deep">收費</a>
-            <a href="#how" className="transition-colors hover:text-ochre-deep">點樣開始</a>
+            <a href="#wall" className="transition-colors hover:text-ochre-ink">格仔現況</a>
+            <a href="#why" className="transition-colors hover:text-ochre-ink">點解租格</a>
+            <a href="#pricing" className="transition-colors hover:text-ochre-ink">收費</a>
+            <a href="#how" className="transition-colors hover:text-ochre-ink">點樣開始</a>
           </nav>
           <Link
             to={isAuthenticated ? "/dashboard" : "/login"}
@@ -67,7 +67,7 @@ export default function Home() {
             <br />
             就係你嘅舖頭。
           </h1>
-          <p className="mt-3 font-display text-[15px] font-semibold uppercase tracking-[0.3em] text-ochre-deep">
+          <p className="mt-3 font-display text-[15px] font-semibold uppercase tracking-[0.3em] text-ochre-ink">
             One grid. Your shop.
           </p>
           <p className="mt-7 max-w-md text-[15px] leading-[1.9] text-ink/75">
@@ -82,7 +82,7 @@ export default function Home() {
               <StrokeButton variant="outline">租戶 / 店主登入</StrokeButton>
             </Link>
           </div>
-          <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/50">
+          <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/65">
             免上車費 · 即租即賣 · 銷售記錄每日更新
           </p>
         </div>
@@ -91,7 +91,7 @@ export default function Home() {
         <div id="wall" className="scroll-mt-28">
           <div className="mb-4 flex items-baseline justify-between">
             <p className="spec-label">Live · 格仔現況</p>
-            <p className="font-mono text-[11px] text-ink/50">
+            <p className="font-mono text-[11px] text-ink/65">
               {stats
                 ? `${stats.grids.vacant} 格招租中`
                 : wallQuery.isError
@@ -100,7 +100,7 @@ export default function Home() {
             </p>
           </div>
           <GridWall grids={wall} />
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/55">
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/65">
             <span className="flex items-center gap-2">
               <span className="inline-block h-2.5 w-2.5 border border-ochre-deep/60 bg-ochre/15" /> 大格 $700
             </span>
@@ -108,7 +108,7 @@ export default function Home() {
               <span className="inline-block h-2.5 w-2.5 border border-ink/25" /> 中格 $500
             </span>
             <span className="flex items-center gap-2">
-              <span className="inline-block h-2.5 w-2.5 border border-ink/40 bg-cream" /> 招租中
+              <span className="grid-cell-vacant inline-block h-3 w-3 border border-ink/40" /> 招租中
             </span>
             <span className="flex items-center gap-2">
               <span className="inline-block h-2.5 w-2.5 bg-ink" /> 已租出
@@ -117,7 +117,7 @@ export default function Home() {
               <span className="inline-block h-2.5 w-2.5 bg-ochre/40" /> 已預留
             </span>
           </div>
-          <p className="mt-3 text-[12.5px] text-ink/60">
+          <p className="mt-3 text-[12.5px] text-ink/65">
             👆 撳任何一格，即刻 WhatsApp 查詢租格及租格優惠（{WHATSAPP_DISPLAY}）
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function Home() {
               last
             />
           </div>
-          <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/50">
+          <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/65">
             每格每月收費 · 包上架及收銀 · 簽約收一個月按金 · 可議免租期
           </p>
         </div>
@@ -208,13 +208,13 @@ export default function Home() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 rounded-full bg-[#25D366] px-7 py-4 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-3 rounded-full bg-[#25D366] px-7 py-4 text-[15px] font-semibold text-ink transition-transform hover:-translate-y-0.5"
             style={{ boxShadow: "4px 4px 0 0 rgba(29,29,29,0.9)" }}
           >
             <WhatsAppIcon />
             WhatsApp 查詢租格及租格優惠
           </a>
-          <span className="font-mono text-[12.5px] tracking-wide text-ink/60">{WHATSAPP_DISPLAY}</span>
+          <span className="font-mono text-[12.5px] tracking-wide text-ink/65">{WHATSAPP_DISPLAY}</span>
         </div>
       </section>
 
@@ -253,7 +253,7 @@ function rentOf(sizeRent: { size: string; minRent: string }[] | undefined, size:
 function StatCell({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div className="px-6 py-10 md:px-10">
-      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream/45">{sub}</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cream/60">{sub}</p>
       <p className="font-mono mt-2 text-4xl font-semibold tracking-tight md:text-5xl">{value}</p>
       <p className="mt-2 text-[13px] text-cream/70">{label}</p>
     </div>
@@ -277,14 +277,14 @@ function PriceRow({ size, name, desc, rent, last }: { size: string; name: string
         last ? "border-b-2" : ""
       }`}
     >
-      <span className="font-mono text-sm font-semibold tracking-[0.2em] text-ochre-deep">{size}</span>
+      <span className="font-mono text-sm font-semibold tracking-[0.2em] text-ochre-ink">{size}</span>
       <div>
         <h3 className="font-display text-2xl font-bold tracking-tight">{name}</h3>
-        <p className="mt-1 text-[13px] text-ink/60">{desc}</p>
+        <p className="mt-1 text-[13px] text-ink/65">{desc}</p>
       </div>
       <p className="font-mono text-2xl font-semibold tracking-tight">
         {rent ?? "—"}
-        <span className="ml-1 text-[12px] font-normal text-ink/50">/月 起</span>
+        <span className="ml-1 text-[12px] font-normal text-ink/65">/月 起</span>
       </p>
     </div>
   );
@@ -293,7 +293,7 @@ function PriceRow({ size, name, desc, rent, last }: { size: string; name: string
 function Step({ no, title, body }: { no: string; title: string; body: string }) {
   return (
     <div className="border-t-2 border-ink pt-6">
-      <p className="font-display text-6xl font-black leading-none text-ochre">{no}</p>
+      <p className="font-display text-6xl font-black leading-none text-ochre-deep">{no}</p>
       <h3 className="font-display mt-5 text-xl font-bold tracking-tight">{title}</h3>
       <p className="mt-3 text-[13.5px] leading-[1.85] text-ink/70">{body}</p>
     </div>
