@@ -1,7 +1,20 @@
 # 交接文件：日日新格仔鋪
 
-> 更新日期：2026-12-03 · 最新程式 commit：`5567143`（`main`，已推上 GitHub 同部署；之後只改文件）
+> 更新日期：2026-12-13 · 正式網站程式 commit：`5567143`（`main`）；未上線改動見下面「未上線嘅改動」
 > 完整技術資料睇 [STATUS.md](STATUS.md)（今次已一併更新）。呢份只講而家去到邊、下一步做乜。
+
+## 未上線嘅改動（branch `claude/affectionate-ritchie-u669wv`，2026-12-13）
+
+正式網站仍然係 `main` 嘅 `5567143`。呢個 branch 有三個 commit 未合併、未上正式網站：
+
+| Commit | 內容 |
+|---|---|
+| `1d9eef2` | 補返 impeccable skill 嘅字型索引（只影響開發工具） |
+| `eb3ead4` | 介面易讀性同手機操作修正（8 項） |
+| `e5906d0` | **商品 SEO 開放畀店員**：店員頁新增「05 商品 SEO」，店員可以改名、描述、價錢、相、首頁最新／熱銷／隱藏同熱銷次序；Facebook 帖「轉做商品」仍然只限店主 |
+
+- Vercel 測試版 (Preview，要登入 Vercel 先睇到)：https://daydaynew-shop-fxubwd239-trizemars-projects.vercel.app 。⚠️ 測試版連住**正式資料庫**，只可以睇，唔好喺度改資料。
+- 上線前要：店主確認、`npm run db:backup`（要 `.env`）、合併入 `main` 再用 CLI 部署。
 
 ## 一句總結
 
