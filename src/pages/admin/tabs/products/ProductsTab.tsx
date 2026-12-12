@@ -53,23 +53,32 @@ function HomeRow({ title, count, how, onClick }: { title: string; count: number;
   );
 }
 
-/** 首頁兩行點樣嚟：上行 Facebook、下行店主揀；兩行都冇貨就唔顯示 */
-function HomeRows({ latest, bestSeller, onPick }: { latest: number; bestSeller: number; onPick: (f: Filter) => void }) {
+/** 首頁兩行點樣嚟：上行 Facebook、下行逐件揀；兩行都冇貨就唔顯示 */
+function HomeRows({ latest, bestSeller, isStaffView, onPick }: { latest: number; bestSeller: number; isStaffView: boolean; onPick: (f: Filter) => void }) {
+  // 店員冇「Facebook 消息」分頁，所以講返係店主做
+  const fromFacebook = isStaffView ? "店主喺後台「Facebook 消息」將新貨帖「轉做商品」就會加入" : "喺後台 15「Facebook 消息」將新貨帖「轉做商品」就會加入";
   return (
     <div className="mb-10 border-2 border-ink">
       <p className="border-b border-ink/15 px-4 py-2.5 text-[12.5px] text-ink/65 sm:px-5">
         首頁商品輪播：有貨品就自動出現，唔使開任何開關。<a href="/#products" target="_blank" rel="noopener" className="text-ochre-ink underline-offset-2 hover:underline">去首頁睇 ↗</a>
       </p>
       <div className="flex flex-col divide-y divide-ink/15 sm:flex-row sm:divide-x sm:divide-y-0">
-        <HomeRow title="上行：最新商品" count={latest} onClick={() => onPick("latest")} how={`喺後台 15「Facebook 消息」將新貨帖「轉做商品」就會加入，最新嘅排最前（首頁顯示最近 ${LATEST_SHOWN} 件）。都可以喺下面逐件剔。`} />
+        <HomeRow title="上行：最新商品" count={latest} onClick={() => onPick("latest")} how={`${fromFacebook}，最新嘅排最前（首頁顯示最近 ${LATEST_SHOWN} 件）。都可以喺下面逐件剔。`} />
         <HomeRow title="下行：熱銷產品" count={bestSeller} onClick={() => onPick("bestSeller")} how="喺下面逐件撳「編輯」→ 剔「放入首頁熱銷產品」。列表按 POS 銷量排，賣得最多嘅喺最頂；揀「熱銷」篩選可以用 ↑ ↓ 調次序。" />
       </div>
     </div>
   );
 }
 
-/** 14 商品 SEO：首頁兩行商品 + 逐件貨改對外名稱、描述、關鍵字、相片 */
-export default function ProductsTab() {
+type ProductsTabProps = {
+  /** 分頁編號：後台係 14，店員頁係 05 */
+  sectionNo?: string;
+  /** 店員頁：提示改為「由店主做」嘅講法 */
+  isStaffView?: boolean;
+};
+
+/** 商品 SEO（店主同店員共用）：首頁兩行商品 + 逐件貨改對外名稱、描述、關鍵字、相片 */
+export default function ProductsTab({ sectionNo = "14", isStaffView = false }: ProductsTabProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
@@ -92,11 +101,11 @@ export default function ProductsTab() {
   return (
     <div>
       <SectionTitle
-        no="14 · Products & SEO"
+        no={`${sectionNo} · Products & SEO`}
         title="商品 SEO"
         desc="幫貨品改一個客人搜得到嘅名、寫一兩句描述同關鍵字，Google 同 AI 搜尋（ChatGPT、Perplexity）都會讀到。對外名稱只用喺首頁同搜尋，唔會改到銷售記錄。"
       />
-      <HomeRows latest={list.data?.counts.latest ?? 0} bestSeller={list.data?.counts.bestSeller ?? 0} onPick={setFilter} />
+      <HomeRows latest={list.data?.counts.latest ?? 0} bestSeller={list.data?.counts.bestSeller ?? 0} isStaffView={isStaffView} onPick={setFilter} />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="篩選貨品">

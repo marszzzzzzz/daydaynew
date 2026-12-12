@@ -9,15 +9,16 @@ import { parseCsv } from "@/lib/csv";
 import { PosImport, isPosCsv } from "@/components/PosImport";
 import { useAuth } from "@/hooks/useAuth";
 import { Field, ActionButton, EmptyRow } from "./admin/ui";
+import ProductsTab from "./admin/tabs/products/ProductsTab";
 
 /**
  * 店員專區（/staff）：
- * 記錄銷售（含店舖直銷）、上載標準格式 CSV、修改／刪除自己輸入嘅記錄、查看週結報表。
+ * 記錄銷售（含店舖直銷）、上載標準格式 CSV、修改／刪除自己輸入嘅記錄、查看週結報表、商品 SEO。
  * 店員唔可以管理格仔、租約、租金、租戶，亦唔可以改人哋嘅記錄。
  */
 export default function StaffDashboard() {
   const { user, isLoading } = useAuth({ redirectOnUnauthenticated: true });
-  const [tab, setTab] = useState<"entry" | "mine" | "csv" | "weekly">("entry");
+  const [tab, setTab] = useState<"entry" | "mine" | "csv" | "weekly" | "products">("entry");
 
   if (isLoading || !user) {
     return (
@@ -32,6 +33,7 @@ export default function StaffDashboard() {
     { id: "mine" as const, no: "02", label: "我嘅記錄" },
     { id: "csv" as const, no: "03", label: "上載 CSV" },
     { id: "weekly" as const, no: "04", label: "週結報表" },
+    { id: "products" as const, no: "05", label: "商品 SEO" },
   ];
 
   return (
@@ -41,7 +43,7 @@ export default function StaffDashboard() {
         <p className="spec-label">Staff — 店員專區</p>
         <h1 className="font-display mt-2 text-4xl font-black tracking-tight">你好，{user.name ?? "店員"}</h1>
         <p className="mt-3 max-w-xl text-[13.5px] leading-[1.85] text-ink/65">
-          你可以上載同記錄銷售數據、修改自己輸入嘅記錄、查看報表。格仔、租約、租金同租戶管理由店主負責。
+          你可以上載同記錄銷售數據、修改自己輸入嘅記錄、查看報表，亦可以幫貨品做商品 SEO。格仔、租約、租金同租戶管理由店主負責。
         </p>
 
         <nav className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-b border-ink/20 pb-px">
@@ -63,6 +65,7 @@ export default function StaffDashboard() {
           {tab === "mine" && <MySales userId={user.id} />}
           {tab === "csv" && <CsvUpload />}
           {tab === "weekly" && <WeeklyReport />}
+          {tab === "products" && <ProductsTab sectionNo="05" isStaffView />}
         </div>
       </main>
     </div>

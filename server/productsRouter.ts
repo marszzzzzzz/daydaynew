@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { IMAGE_MAX_BYTES, LATEST_SHOWN, isImageDataUrl, productInputSchema, publicName, seoScore, type ShowcaseCard } from "@contracts/products";
-import { createRouter, publicQuery, adminQuery } from "./middleware";
+import { createRouter, publicQuery, staffQuery } from "./middleware";
 import * as q from "./queries/products";
 
 const BEST_SELLER_MAX = 30;
@@ -17,7 +17,7 @@ function toCard(name: string, p: q.ProductRow | undefined, price: string | undef
   };
 }
 
-/** 首頁輪播內容（llms.txt 亦用）：上行最新商品、下行熱銷產品；兩行都由店主揀，冇揀就係空 */
+/** 首頁輪播內容（llms.txt 亦用）：上行最新商品、下行熱銷產品；兩行都由店主或店員揀，冇揀就係空 */
 export async function buildShowcase() {
   const [latest, best] = await Promise.all([q.listLatest(LATEST_SHOWN), q.listBestSellers(BEST_SELLER_MAX)]);
   const prices = await q.latestPrices([...latest, ...best].map((p) => p.sourceName));
@@ -54,8 +54,8 @@ export const productsRouter = createRouter({
   /** 公開：首頁輪播（最新 + 熱銷）；只回傳對外資料，唔包括銷量 */
   showcase: publicQuery.query(() => buildShowcase()),
 
-  /** 店主：所有賣過嘅貨品 + 已設定 SEO 嘅貨品 */
-  list: adminQuery
+  /** 店主＋店員：所有賣過嘅貨品 + 已設定 SEO 嘅貨品 */
+  list: staffQuery
     .input(
       z.object({
         search: z.string().trim().max(100).default(""),
@@ -104,8 +104,8 @@ export const productsRouter = createRouter({
       return { rows: matched.slice(0, input.limit), total: matched.length, counts };
     }),
 
-  /** 店主：儲存 SEO 名稱、描述、關鍵字、首頁位置（最新／熱銷／隱藏） */
-  save: adminQuery.input(productInputSchema).mutation(async ({ ctx, input }) => {
+  /** 店主＋店員：儲存 SEO 名稱、描述、關鍵字、首頁位置（最新／熱銷／隱藏） */
+  save: staffQuery.input(productInputSchema).mutation(async ({ ctx, input }) => {
     const prev = await q.findProduct(input.sourceName);
     const { sourceName, listPrice, latest, bestSeller, ...values } = input;
     const price = listPrice === undefined ? {} : { listPrice: listPrice === null ? null : listPrice.toFixed(2) };
@@ -114,8 +114,8 @@ export const productsRouter = createRouter({
     return { ok: true as const };
   }),
 
-  /** 店主：上載／刪除商品相（前端已壓縮成 WebP） */
-  setImage: adminQuery.input(imageInput).mutation(async ({ ctx, input }) => {
+  /** 店主＋店員：上載／刪除商品相（前端已壓縮成 WebP） */
+  setImage: staffQuery.input(imageInput).mutation(async ({ ctx, input }) => {
     const prev = await q.findProduct(input.sourceName);
     if (!prev && input.image === null) throw new TRPCError({ code: "NOT_FOUND", message: "呢件貨未有相" });
     const imageVersion = (prev?.imageVersion ?? 0) + 1;
@@ -123,8 +123,8 @@ export const productsRouter = createRouter({
     return { ok: true as const, imageUrl: input.image ? q.imageUrlOf({ id, hasImage: true, imageVersion }) : null };
   }),
 
-  /** 店主：熱銷排序（傳入新次序嘅 POS 名） */
-  reorderBestSellers: adminQuery
+  /** 店主＋店員：熱銷排序（傳入新次序嘅 POS 名） */
+  reorderBestSellers: staffQuery
     .input(z.object({ sourceNames: z.array(z.string().min(1).max(200)).max(BEST_SELLER_MAX * 4) }))
     .mutation(async ({ input }) => {
       await q.setBestSellerRanks(input.sourceNames);

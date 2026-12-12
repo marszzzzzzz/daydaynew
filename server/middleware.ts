@@ -86,5 +86,5 @@ function requireStaffOrAdmin() {
 
 export const authedQuery = t.procedure.use(dbWatchdog).use(requireAuth);
 export const adminQuery = authedQuery.use(requireRole("admin"));
-/** 店員＋店主：上載銷售、改自己記錄、睇報表 */
+/** 店員＋店主：上載銷售、改自己記錄、睇報表、商品 SEO */
 export const staffQuery = authedQuery.use(requireStaffOrAdmin());

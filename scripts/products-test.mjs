@@ -89,8 +89,23 @@ ck("llms.txt 唔包括隱藏貨品", !llms.includes("秘密貨"), llms);
 await boss("account.createAccount", { username: "staff7", password: "staff123", name: "店員", role: "staff" });
 const staff = client();
 await staff("account.login", { username: "staff7", password: "staff123" });
-ck("店員改商品 SEO → FORBIDDEN", (await staff("products.save", { ...blank, sourceName: "髮夾" })).code === "FORBIDDEN", null);
-ck("店員改熱銷次序 → FORBIDDEN", (await staff("products.reorderBestSellers", { sourceNames: ["髮夾"] })).code === "FORBIDDEN", null);
+const staffList = await staff("products.list", {}, true);
+ck("店員睇到商品 SEO 列表", Array.isArray(staffList.rows) && staffList.rows.some((r) => r.sourceName === "髮夾"), staffList);
+ck("店員改商品 SEO", (await staff("products.save", { ...blank, sourceName: "米奇背包", displayName: "米奇背包（店員改）", keywords: "米奇", bestSeller: true })).ok === true, null);
+ck("店員改完，首頁熱銷即時更新", (await showcase()).bestSellers.some((c) => c.name === "米奇背包（店員改）"), null);
+const staffImg = await staff("products.setImage", { sourceName: "米奇背包", image: PNG });
+ck("店員上載商品相", /^\/api\/products\/\d+\/image\?v=\d+$/.test(staffImg.imageUrl ?? ""), staffImg);
+ck("店員刪商品相", (await staff("products.setImage", { sourceName: "米奇背包", image: null })).ok === true, null);
+ck("店員改熱銷次序", (await staff("products.reorderBestSellers", { sourceNames: ["保鮮盒", "米奇背包"] })).ok === true, null);
+ck("店員都唔可以將 Facebook 帖轉做商品（只限店主）", (await staff("facebook.applyProduct", { id: 1, sourceName: "髮夾", latest: true })).code === "FORBIDDEN", null);
+
+await boss("account.createAccount", { username: "tenant7", password: "tenant123", name: "租客", role: "user" });
+const tenant = client();
+await tenant("account.login", { username: "tenant7", password: "tenant123" });
+ck("租客讀商品 SEO 列表 → FORBIDDEN", (await tenant("products.list", {}, true)).code === "FORBIDDEN", null);
+ck("租客改商品 SEO → FORBIDDEN", (await tenant("products.save", { ...blank, sourceName: "髮夾" })).code === "FORBIDDEN", null);
+ck("租客上載相 → FORBIDDEN", (await tenant("products.setImage", { sourceName: "髮夾", image: PNG })).code === "FORBIDDEN", null);
+ck("租客改熱銷次序 → FORBIDDEN", (await tenant("products.reorderBestSellers", { sourceNames: ["髮夾"] })).code === "FORBIDDEN", null);
 ck("未登入讀後台列表 → UNAUTHORIZED", (await anon("products.list", {}, true)).code === "UNAUTHORIZED", null);
 ck("未登入上載相 → UNAUTHORIZED", (await anon("products.setImage", { sourceName: "髮夾", image: PNG })).code === "UNAUTHORIZED", null);
 
