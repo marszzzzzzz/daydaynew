@@ -9,6 +9,7 @@ import { BATCH_MAX, batch, useBatch } from '@/lib/batch';
 import { todayHK } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { shrinkPhoto } from '@/lib/image';
+import { videoCrop } from '@/lib/crop';
 import type { PhotoSide } from '@/lib/types';
 
 const OUT_MAX = 1600; // longest side of a saved photo (spec §3)
@@ -79,17 +80,12 @@ export function BatchCamera({ onReview, onClose }: { onReview: () => void; onClo
     return () => { stopped = true; stream?.getTracks().forEach((x) => x.stop()); };
   }, [t]);
 
-  /** The part of the video under the frame, in video pixels (the video is object-cover, scaled by zoom). */
+  /** The part of the video under the frame, in video pixels (see lib/crop.ts: the zoom is already in the video's box). */
   const crop = useCallback(() => {
     const v = video.current, f = frame.current;
     if (!v || !f || !v.videoWidth) return null;
-    const vr = v.getBoundingClientRect(), fr = f.getBoundingClientRect();
-    const base = Math.max(vr.width / v.videoWidth, vr.height / v.videoHeight);
-    const s = base * zoom;
-    const ox = (vr.width - v.videoWidth * s) / 2, oy = (vr.height - v.videoHeight * s) / 2;
-    const sx = Math.max(0, (fr.left - vr.left - ox) / s), sy = Math.max(0, (fr.top - vr.top - oy) / s);
-    return { sx, sy, sw: Math.min(v.videoWidth - sx, fr.width / s), sh: Math.min(v.videoHeight - sy, fr.height / s) };
-  }, [zoom]);
+    return videoCrop(v.getBoundingClientRect(), f.getBoundingClientRect(), v.videoWidth, v.videoHeight);
+  }, []);
 
   // Live sharpness of the framed area, a few times a second.
   useEffect(() => {

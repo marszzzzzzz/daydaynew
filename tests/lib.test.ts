@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixEmailText, parseCard, type Line } from '../lib/bizcard';
+import { videoCrop, type Rect } from '../lib/crop';
 import { formatPhone, toE164, waLink } from '../lib/phone';
 import { cardText, fill, unfilled } from '../lib/template';
 import { splitName, toVCard } from '../lib/vcard';
@@ -166,5 +167,35 @@ describe('templates', () => {
   it('writes the text card', () => {
     const t = cardText({ nameZh: '陳大文', nameEn: 'Peter Chan', title: '銷售經理', titleEn: 'Sales Manager', company: 'ABC 有限公司', companyEn: 'ABC Limited', website: 'www.abc.com.hk', address: '香港', phones: [{ kind: 'MOBILE', e164: '+85291234567', raw: '', whatsapp: true, isPrimary: true }], emails: [{ email: 'peter@abc.com.hk', isPrimary: true }] });
     expect(t).toBe('陳大文 Peter Chan\n銷售經理 Sales Manager\nABC 有限公司 ABC Limited\n📱 +852 9123 4567\n✉️ peter@abc.com.hk\n🌐 www.abc.com.hk\n📍 香港');
+  });
+});
+
+describe('camera crop under zoom', () => {
+  // A 400x800 phone screen showing a portrait 1080x1920 video (object-cover), with the card frame centred.
+  const frame: Rect = { left: 50, top: 190, width: 300, height: 420 };
+  const screen = { w: 400, h: 800 };
+  /** The video's getBoundingClientRect: CSS scale(zoom) around the centre already enlarges it. */
+  const box = (zoom: number): Rect => ({ left: (screen.w - screen.w * zoom) / 2, top: (screen.h - screen.h * zoom) / 2, width: screen.w * zoom, height: screen.h * zoom });
+
+  it('at 1× covers what the frame shows', () => {
+    const c = videoCrop(box(1), frame, 1080, 1920);
+    expect(c.sx).toBeCloseTo(180, 1);
+    expect(c.sw).toBeCloseTo(720, 1);
+    expect(c.sh).toBeCloseTo(1008, 1);
+  });
+  it('at 2× covers half the width and height, around the same centre (zoom is not applied twice)', () => {
+    const one = videoCrop(box(1), frame, 1080, 1920);
+    const two = videoCrop(box(2), frame, 1080, 1920);
+    expect(two.sw).toBeCloseTo(one.sw / 2, 1);
+    expect(two.sh).toBeCloseTo(one.sh / 2, 1);
+    expect(two.sx + two.sw / 2).toBeCloseTo(one.sx + one.sw / 2, 1);
+    expect(two.sy + two.sh / 2).toBeCloseTo(one.sy + one.sh / 2, 1);
+  });
+  it('stays inside the video', () => {
+    const c = videoCrop(box(1), { left: -50, top: -50, width: 600, height: 1000 }, 1080, 1920);
+    expect(c.sx).toBeGreaterThanOrEqual(0);
+    expect(c.sy).toBeGreaterThanOrEqual(0);
+    expect(c.sx + c.sw).toBeLessThanOrEqual(1080 + 1e-6);
+    expect(c.sy + c.sh).toBeLessThanOrEqual(1920 + 1e-6);
   });
 });
