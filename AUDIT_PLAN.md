@@ -205,3 +205,11 @@ Camera frame (or gallery photo) -> shrink to 1600 px -> [card-market only, multi
 - S1.4: older iOS Safari has patchy `OffscreenCanvas` and `createImageBitmap` support. Doing the image prep inside the existing tesseract worker is simpler and safer.
 - S2.1: `ImageCapture.takePhoto()` does not exist on iOS Safari, so the video-grab fallback must stay, and which devices the owner uses matters.
 - Add to S1: **fix the zoom crop (N1) first.** It is a small, certain bug, and it hurts accuracy whenever 2x is used. Also fix N2 (stale failure), N4 (gallery error message) and N5 (cleanup in failure paths).
+
+## 9. Done: zoom crop fix (N1), both projects
+
+- Fix: `videoCrop()` in a new `lib/crop.ts` replaces the inline maths in `components/batch/Camera.tsx`. The zoom is no longer applied twice.
+- Verified: bizcards `vitest` 20/20 (3 new tests for 1x, 2x, and staying inside the video), `tsc --noEmit` clean. card-market `tsc --noEmit` clean (it has no test runner). A standalone check of the old formula gave 180 px wide at 2x where 360 px is correct.
+- Not run: no real phone, no browser test. The camera behaviour itself is untested on a device.
+- Patches (apply with `git am`): `docs/patches/bizcards-camera-zoom-fix.patch` (on top of `origin/claude/bizcards` `3bb4a15`) and `docs/patches/card-market-camera-zoom-fix.patch` (on top of `origin/claude/card-market` `5b989a2`).
+- Not pushed to those two branches, because a push could trigger a production deploy of the `bizcards` and `daydaynew-card-market` Vercel projects. Waiting for approval.

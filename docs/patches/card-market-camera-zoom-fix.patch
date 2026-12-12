@@ -1,0 +1,70 @@
+From 93eeedfc879cb734c6e056b94cdc2dd9c9fd35b5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 17:49:56 +0000
+Subject: [PATCH] fix: 2x zoom no longer applied twice when cropping the camera
+ frame
+
+---
+ card-market/components/batch/Camera.tsx | 12 ++++--------
+ card-market/lib/crop.ts                 | 16 ++++++++++++++++
+ 2 files changed, 20 insertions(+), 8 deletions(-)
+ create mode 100644 card-market/lib/crop.ts
+
+diff --git a/card-market/components/batch/Camera.tsx b/card-market/components/batch/Camera.tsx
+index 9f41889..c7f6a42 100644
+--- a/card-market/components/batch/Camera.tsx
++++ b/card-market/components/batch/Camera.tsx
+@@ -10,6 +10,7 @@ import { Tour, useTour } from '@/components/guide/Tour';
+ import { BATCH_MAX, batch, useBatch } from '@/lib/batch';
+ import { useT } from '@/lib/i18n';
+ import { shrinkPhoto } from '@/lib/image';
++import { videoCrop } from '@/lib/crop';
+ import type { PhotoSide } from '@/lib/types';
+ 
+ const OUT_MAX = 1600; // longest side of a saved photo (spec §5)
+@@ -77,17 +78,12 @@ export function BatchCamera({ onReview, onClose, defaultPublic }: { onReview: ()
+     return () => { stopped = true; stream?.getTracks().forEach((x) => x.stop()); };
+   }, [t]);
+ 
+-  /** The part of the video under the frame, in video pixels (the video is object-cover, scaled by zoom). */
++  /** The part of the video under the frame, in video pixels (see lib/crop.ts: the zoom is already in the video's box). */
+   const crop = useCallback(() => {
+     const v = video.current, f = frame.current;
+     if (!v || !f || !v.videoWidth) return null;
+-    const vr = v.getBoundingClientRect(), fr = f.getBoundingClientRect();
+-    const base = Math.max(vr.width / v.videoWidth, vr.height / v.videoHeight);
+-    const s = base * zoom;
+-    const ox = (vr.width - v.videoWidth * s) / 2, oy = (vr.height - v.videoHeight * s) / 2;
+-    const sx = Math.max(0, (fr.left - vr.left - ox) / s), sy = Math.max(0, (fr.top - vr.top - oy) / s);
+-    return { sx, sy, sw: Math.min(v.videoWidth - sx, fr.width / s), sh: Math.min(v.videoHeight - sy, fr.height / s) };
+-  }, [zoom]);
++    return videoCrop(v.getBoundingClientRect(), f.getBoundingClientRect(), v.videoWidth, v.videoHeight);
++  }, []);
+ 
+   // Live sharpness of the framed area, a few times a second.
+   useEffect(() => {
+diff --git a/card-market/lib/crop.ts b/card-market/lib/crop.ts
+new file mode 100644
+index 0000000..53b6552
+--- /dev/null
++++ b/card-market/lib/crop.ts
+@@ -0,0 +1,16 @@
++// Which part of the live video sits under the on-screen frame (the card outline).
++// `vr` is the <video> element's getBoundingClientRect(). The element is zoomed with CSS `transform: scale(zoom)`,
++// and getBoundingClientRect already includes that transform, so `vr` is the zoomed size. The scale from video
++// pixels to screen pixels comes straight from it. Do NOT multiply by the zoom again: that counted the zoom
++// twice, so at 2× the saved photo and the sharpness reading covered only about half of what the frame showed.
++
++export interface Rect { left: number; top: number; width: number; height: number }
++export interface VideoCrop { sx: number; sy: number; sw: number; sh: number }
++
++/** The framed area in video pixels (the video is object-cover inside its box, then scaled by the zoom). */
++export function videoCrop(vr: Rect, fr: Rect, videoWidth: number, videoHeight: number): VideoCrop {
++  const s = Math.max(vr.width / videoWidth, vr.height / videoHeight);
++  const ox = (vr.width - videoWidth * s) / 2, oy = (vr.height - videoHeight * s) / 2;
++  const sx = Math.max(0, (fr.left - vr.left - ox) / s), sy = Math.max(0, (fr.top - vr.top - oy) / s);
++  return { sx, sy, sw: Math.min(videoWidth - sx, fr.width / s), sh: Math.min(videoHeight - sy, fr.height / s) };
++}
+-- 
+2.43.0
+
