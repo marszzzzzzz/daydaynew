@@ -213,3 +213,13 @@ Camera frame (or gallery photo) -> shrink to 1600 px -> [card-market only, multi
 - Not run: no real phone, no browser test. The camera behaviour itself is untested on a device.
 - Patches (apply with `git am`): `docs/patches/bizcards-camera-zoom-fix.patch` (on top of `origin/claude/bizcards` `3bb4a15`) and `docs/patches/card-market-camera-zoom-fix.patch` (on top of `origin/claude/card-market` `5b989a2`).
 - Not pushed to those two branches, because a push could trigger a production deploy of the `bizcards` and `daydaynew-card-market` Vercel projects. Waiting for approval.
+
+## 10. Update (2026-12-14): what was pushed, and what changed since the audit
+
+The earlier session had already reworked `card-market` (commit `97ebb6d`: zoom fix, language search, name/number second read, tests). Section 8's findings are therefore **out of date for card-market** and still apply to `bizcards`. The two zoom patches in `docs/patches/` are removed: the bizcards one is pushed, the card-market one is not needed.
+
+**Pushed to `claude/bizcards`** (`3bb4a15` -> zoom fix `e912479` -> issue fixes): N2 stale/duplicate OCR results (one live job per photo, failures are checked like successes), N3 removed cards no longer burn the OCR queue, N4 gallery photos that cannot be read are reported, N5 object-URL leak in the image fallback, N6 a 90 s timeout that restarts a hung OCR worker. Tests 21/21, `tsc` clean. Not changed: language default stays `auto` (business cards mix Chinese and English), PSM 11 on backs (N7).
+
+**Pushed to `claude/card-market`** (`1688f33` -> `0aea450`): English as the default reading language (saved choice still wins, the multi-card flow now follows it too); switching the reading language, or a single card's language, reads that card again and drops our own earlier guesses (typed values stay); older readings that finish late are thrown away (`scanGen`); a Poké Ball back picks the Pokémon category once (`lib/card-backs.ts`); gallery photos that cannot be read are reported. Tests 76/76, `tsc` clean, `next build` OK.
+
+**Pokémon back designs (from collector guides; sources disagree on the Japanese back):** international back 1999-now (Poké Ball in a blue vortex; English, European, Traditional Chinese, Korean, Indonesian), Japanese back 2001-now (ball with bubbles / energy symbols), Japanese "Pocket Monsters Card Game" back 1996-2001. Digital (TCG Pocket) and promo backs are left out. **The detector is not calibrated on real photos** (none exist in the repo, and Bulbapedia is blocked from this environment): only the blue of the international back is described in the sources. Next step: real photos of each back to tune `BALL` and `BACK_DESIGNS`.
