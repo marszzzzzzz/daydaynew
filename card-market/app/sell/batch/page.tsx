@@ -8,7 +8,9 @@ import { RequireSignIn } from '@/components/RequireSignIn';
 import { Loading } from '@/components/ui';
 import { batch, isDone, useBatch, type BatchCard } from '@/lib/batch';
 import { sellerReady } from '@/lib/cards';
-import { OCR_LANGS, StaleJob, readText, type OcrLangs } from '@/lib/ocr';
+import { classifyBack, pokemonCategory } from '@/lib/card-backs';
+import { useConfig } from '@/lib/hooks';
+import { StaleJob, loadOcrLangs, readText, saveOcrLangs, type OcrLangs } from '@/lib/ocr';
 import { readPlayerCard } from '@/lib/sports';
 import type { Me, PhotoSide } from '@/lib/types';
 
@@ -16,21 +18,19 @@ export default function BatchPage() {
   return <RequireSignIn>{(me) => <Suspense fallback={<Loading />}><Batch me={me} /></Suspense>}</RequireSignIn>;
 }
 
-const LANGS_KEY = 'cm_ocr_langs';
-
 function Batch({ me }: { me: Me }) {
   const router = useRouter();
   const cards = useBatch();
   const [step, setStep] = useState<'camera' | 'review'>(useSearchParams().get('step') === 'review' && batch.get().length ? 'review' : 'camera');
-  const [langs, setLangsState] = useState<OcrLangs>(() => {
-    try { const v = localStorage.getItem(LANGS_KEY) as OcrLangs; if (OCR_LANGS.includes(v)) return v; } catch { /* private mode */ }
-    return 'auto';
-  });
+  const config = useConfig();
+  const [langs, setLangsState] = useState<OcrLangs>(loadOcrLangs); // English unless the person chose another
 
   function setLangs(l: OcrLangs) {
     setLangsState(l);
-    try { localStorage.setItem(LANGS_KEY, l); } catch { /* private mode */ }
-    for (const c of batch.get()) if (!isDone(c)) batch.update(c.key, { ocr: {} }); // read again in the new language
+    saveOcrLangs(l);
+    // Read every unsaved card again in the new language: older readings still in flight are dropped, and the
+    // name and number we had guessed are cleared so the new reading (and the suggestions) replace them.
+    for (const c of batch.get()) if (!isDone(c)) batch.reread(c.key);
   }
 
   // Background OCR: every photo without a reading is queued (one at a time on a shared worker).
@@ -40,13 +40,23 @@ function Batch({ me }: { me: Me }) {
         const shot = c.photos[side];
         if (!shot || c.ocr[side]) continue;
         batch.update(c.key, (x) => ({ ocr: { ...x.ocr, [side]: { status: 'reading', text: '', lines: [], numbers: [] } } }));
-        const current = () => batch.get().find((x) => x.key === c.key)?.photos[side] === shot;
+        const gen = c.scanGen;
+        // Still wanted: not retaken, not removed, and not read again since (a language change).
+        const current = () => { const x = batch.get().find((y) => y.key === c.key); return !!x && x.photos[side] === shot && x.scanGen === gen; };
+        // A language the person picked for this card is used for it; otherwise the batch's language.
+        const lang: OcrLangs = !c.langAuto && c.language !== 'other' ? c.language : langs;
+        // The back of a card: a Poké Ball pattern means Pokémon (cheap, no text needed).
+        if (side === 'BACK') {
+          classifyBack(shot.ocr ?? shot.blob).then((m) => {
+            if (m && current()) batch.update(c.key, { backGame: m.game });
+          });
+        }
         // The back is read in the language found on the front (fronts are queued first).
         const hint = () => {
           const x = batch.get().find((y) => y.key === c.key);
           return side === 'BACK' && x?.ocr.FRONT?.status === 'done' ? x.language : null;
         };
-        readText(shot.ocr ?? shot.blob, langs, { stale: () => !current(), hint }).then((r) => {
+        readText(shot.ocr ?? shot.blob, lang, { stale: () => !current(), hint }).then((r) => {
           if (!current()) return; // retaken or removed meanwhile
           batch.update(c.key, (x) => {
             const ocr = { ...x.ocr, [side]: { status: 'done' as const, text: r.text, lines: r.lines, numbers: r.numbers, layout: r.layout, title: r.title } };
@@ -76,6 +86,17 @@ function Batch({ me }: { me: Me }) {
       }
     }
   }, [cards, langs]);
+
+  // A Poké Ball back picks the Pokémon category, once, for a card that has no category yet.
+  useEffect(() => {
+    const cat = pokemonCategory(config?.categories);
+    if (!cat) return;
+    for (const c of cards) {
+      if (c.backGame === 'pokemon' && !c.categoryId && c.auto.categoryId === undefined && !isDone(c)) {
+        batch.update(c.key, (x) => ({ categoryId: cat.id, auto: { ...x.auto, categoryId: cat.id } }));
+      }
+    }
+  }, [cards, config]);
 
   // Photos live in memory until saved: warn before the tab is closed or reloaded.
   const unsaved = cards.some((c) => !isDone(c));

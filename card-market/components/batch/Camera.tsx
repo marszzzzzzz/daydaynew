@@ -41,6 +41,7 @@ export function BatchCamera({ onReview, onClose, defaultPublic }: { onReview: ()
   const frame = useRef<HTMLButtonElement>(null);
   const track = useRef<MediaStreamTrack | null>(null);
   const [camError, setCamError] = useState<string | null>(null);
+  const [galleryMsg, setGalleryMsg] = useState<string | null>(null); // photos from the gallery that could not be read
   const [ready, setReady] = useState(false);
   const [torchOk, setTorchOk] = useState(false);
   const [torch, setTorch] = useState(false);
@@ -134,6 +135,7 @@ export function BatchCamera({ onReview, onClose, defaultPublic }: { onReview: ()
   }
 
   function shoot() {
+    setGalleryMsg(null);
     const r = crop();
     if (!r || full || !video.current) return;
     // Two copies of the framed area: the photo that is uploaded (≤1600 px) and a sharper one that is only read.
@@ -152,9 +154,12 @@ export function BatchCamera({ onReview, onClose, defaultPublic }: { onReview: ()
   }
 
   async function fromGallery(files: FileList | null) {
+    setGalleryMsg(null);
+    let skipped = 0;
     for (const f of Array.from(files ?? [])) {
-      try { place(await shrinkPhoto(f), await shrinkPhoto(f, OCR_MAX)); } catch { /* unreadable file: skip it */ }
+      try { place(await shrinkPhoto(f), await shrinkPhoto(f, OCR_MAX)); } catch { skipped++; } // e.g. HEIC on Chrome, or a huge file
     }
+    if (skipped) setGalleryMsg(t('batch.galleryFail', { n: skipped }));
   }
 
   const hint = full ? t('batch.full', { n: BATCH_MAX }) : retake ? t(`batch.retake.${retake.side}`) : t(`batch.tap.${side}`);
@@ -184,7 +189,7 @@ export function BatchCamera({ onReview, onClose, defaultPublic }: { onReview: ()
           style={{ aspectRatio: '63 / 88', width: 'min(100%, calc((100dvh - 330px) * 63 / 88))' }}>
           <span key={flashKey} className={flashKey ? 'pointer-events-none absolute inset-0 animate-[shutter_350ms_ease-out_forwards] bg-white' : 'hidden'} />
           <span className="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-xl font-bold drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-            {camError ?? hint}
+            {camError ?? galleryMsg ?? hint}
           </span>
           {awaitingBack && !retake && (
             <span className="absolute inset-x-0 top-4 flex justify-center">

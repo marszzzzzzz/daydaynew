@@ -286,11 +286,11 @@ const CardRow = memo(function CardRow({ card: c, index, currency, maxPrice, canL
               <Field label={t('field.number')}><Input value={c.number} maxLength={24} disabled={locked} onChange={(e) => set({ number: e.target.value })} placeholder={t('form.number.ph')} /></Field>
               <Field label={t('field.set')}><Input value={c.setName} maxLength={60} disabled={locked} onChange={(e) => set({ setName: e.target.value })} placeholder={t('form.set.ph')} /></Field>
               <Field label={t('field.language')} hint={c.langAuto && c.ocr.FRONT?.status === 'done' ? t('batch.langDetected') : undefined}>
-                <Select value={c.language} disabled={locked} onChange={(e) => set({ language: e.target.value as CardLanguage, langAuto: false })}>
+                <Select value={c.language} disabled={locked} onChange={(e) => batch.reread(c.key, { language: e.target.value as CardLanguage, langAuto: false })}>
                   {CARD_LANGUAGES.map((x) => <option key={x} value={x}>{t(`clang.${x}`)}</option>)}
                 </Select>
               </Field>
-              <Field label={t('field.category')}>
+              <Field label={t('field.category')} hint={c.auto.categoryId && c.categoryId === c.auto.categoryId ? t('batch.catFromBack') : undefined}>
                 <Select value={c.categoryId} disabled={locked} onChange={(e) => set({ categoryId: e.target.value })}>
                   <option value="">{t('form.category.none')}</option>
                   {(config?.categories ?? []).filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}

@@ -14,7 +14,8 @@ import { cropCard, type Shot } from '@/lib/detect';
 import { useConfig, useMe } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { joinNotes } from '@/lib/meta';
-import { readText, resetOcrLanguage, type OcrResult } from '@/lib/ocr';
+import { classifyBack, pokemonCategory, type BackGame } from '@/lib/card-backs';
+import { loadOcrLangs, readText, resetOcrLanguage, type OcrResult } from '@/lib/ocr';
 import { readPlayerCard } from '@/lib/sports';
 import type { CardLanguage, Condition, RealCard } from '@/lib/types';
 
@@ -23,6 +24,8 @@ interface Item {
   back: { blob: Blob; url: string } | null;
   ocr: OcrResult | null; ocrBack: OcrResult | null; reading: boolean; failed: boolean;
   name: string; number: string; setName: string; language: CardLanguage; condition: Condition; categoryId: string;
+  /** The game the back shows (a Poké Ball back is Pokémon); `catTried`: the category was filled from it once. */
+  backGame: BackGame | null; catTried: boolean;
   asking: string; quantity: string; listed: string; isPublic: boolean; tags: string[]; notes: string;
   savedId: string | null; photoUp: boolean; backUp: boolean; listedDone: boolean; error: string | null;
 }
@@ -56,21 +59,23 @@ export function ReviewStep({ front, back, pairs, onRestart }: { front: Shot; bac
       const keep = (blob: Blob) => { const url = URL.createObjectURL(blob); urls.push(url); return url; };
       const first: Item[] = cut.map((blob, i) => ({
         blob, url: keep(blob), back: cutBack[i] ? { blob: cutBack[i]!, url: keep(cutBack[i]!) } : null,
-        ocr: null, ocrBack: null, reading: true, failed: false, name: '', number: '', setName: '', language: 'en', condition: 'NEAR_MINT', categoryId: '',
+        ocr: null, ocrBack: null, reading: true, failed: false, name: '', number: '', setName: '', language: 'en', condition: 'NEAR_MINT', categoryId: '', backGame: null, catTried: false,
         asking: '', quantity: '1', listed: '1', isPublic: ready, tags: [], notes: '', savedId: null, photoUp: false, backUp: false, listedDone: false, error: null,
       }));
       ref.current = first;
       setItems(first);
       resetOcrLanguage(); // the cards of one photo are usually in one language, but not the last photo's
+      const langs = loadOcrLangs(); // English unless the person picked another on the batch screen
       for (let i = 0; i < cut.length; i++) {
         try {
-          const r = await readText(cut[i], 'auto');
-          const rb = cutBack[i] ? await readText(cutBack[i]!, 'auto', { hint: () => r.language }).catch(() => null) : null;
+          const r = await readText(cut[i], langs);
+          const rb = cutBack[i] ? await readText(cutBack[i]!, langs, { hint: () => r.language }).catch(() => null) : null;
+          const bm = cutBack[i] ? await classifyBack(cutBack[i]!) : null;
           if (!live) return;
           // A player card's back has the number at the top and the publisher and year at the bottom.
           const pc = readPlayerCard(r.layout, rb?.layout ?? []);
           set(i, (x) => ({
-            ocr: r, ocrBack: rb, reading: false, language: r.language,
+            ocr: r, ocrBack: rb, reading: false, language: r.language, backGame: bm?.game ?? null,
             number: x.number || pc.number || r.numbers[0] || rb?.numbers[0] || '',
             name: x.name || pc.name || r.title || r.lines[0] || '',
             notes: x.notes || pc.note || '',
@@ -83,6 +88,14 @@ export function ReviewStep({ front, back, pairs, onRestart }: { front: Shot; bac
     return () => { live = false; urls.forEach((u) => URL.revokeObjectURL(u)); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per confirmed set of cards
   }, [front, back, pairs]);
+
+  // A Poké Ball back picks the Pokémon category, once, for a card that has no category yet.
+  useEffect(() => {
+    const cat = pokemonCategory(config?.categories);
+    if (!cat) return;
+    items.forEach((x, i) => { if (x.backGame === 'pokemon' && !x.categoryId && !x.catTried && !done(x)) set(i, { categoryId: cat.id, catTried: true }); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `set` only wraps setItems
+  }, [items, config]);
 
   // Photos exist only in this page until saved.
   const unsaved = items.some((x) => !done(x));
@@ -197,7 +210,7 @@ export function ReviewStep({ front, back, pairs, onRestart }: { front: Shot; bac
                       {CARD_LANGUAGES.map((l) => <option key={l} value={l}>{t(`clang.${l}`)}</option>)}
                     </Select>
                   </Field>
-                  <Field label={t('field.category')}>
+                  <Field label={t('field.category')} hint={x.catTried && x.categoryId ? t('batch.catFromBack') : undefined}>
                     <Select value={x.categoryId} disabled={locked} onChange={(e) => set(i, { categoryId: e.target.value })}>
                       <option value="">{t('form.category.none')}</option>
                       {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

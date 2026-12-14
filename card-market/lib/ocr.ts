@@ -15,6 +15,17 @@ export type { OcrLine } from './ocr-rules';
 /** 'auto' works the language out; the others read with that language's model only. */
 export type OcrLangs = 'auto' | 'en' | 'zh' | 'ja' | 'ko';
 export const OCR_LANGS: OcrLangs[] = ['auto', 'en', 'zh', 'ja', 'ko'];
+/** Most cards are English, and one model is much quicker than working the language out: English unless the person picks another. */
+export const DEFAULT_OCR_LANGS: OcrLangs = 'en';
+const LANGS_KEY = 'cm_ocr_langs';
+/** The language the person last picked for reading cards (this device), else the default. */
+export function loadOcrLangs(): OcrLangs {
+  try { const v = localStorage.getItem(LANGS_KEY) as OcrLangs; if (OCR_LANGS.includes(v)) return v; } catch { /* private mode */ }
+  return DEFAULT_OCR_LANGS;
+}
+export function saveOcrLangs(l: OcrLangs) {
+  try { localStorage.setItem(LANGS_KEY, l); } catch { /* private mode */ }
+}
 /** `title` is the name line read a second time on its own (empty when none was found). */
 export interface OcrResult { text: string; confidence: number; lines: string[]; numbers: string[]; language: CardLanguage; layout: OcrLine[]; title: string }
 
