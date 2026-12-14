@@ -1,20 +1,40 @@
 # 交接文件：日日新格仔鋪
 
-> 更新日期：2026-12-13 · 正式網站程式 commit：`5567143`（`main`）；未上線改動見下面「未上線嘅改動」
-> 完整技術資料睇 [STATUS.md](STATUS.md)（今次已一併更新）。呢份只講而家去到邊、下一步做乜。
+> 更新日期：2026-12-14 · 正式網站程式 commit：`5567143`（`main`）· 工作 branch：`claude/affectionate-ritchie-u669wv`（已 push）
+> 完整技術資料睇 [STATUS.md](STATUS.md)。呢份只講而家去到邊、下一步做乜。
 
-## 未上線嘅改動（branch `claude/affectionate-ritchie-u669wv`，2026-12-13）
+## 最新進度（2026-12-13 至 14）
 
-正式網站仍然係 `main` 嘅 `5567143`。呢個 branch 有三個 commit 未合併、未上正式網站：
+**正式網站冇改過**，仍然係 `main` 嘅 `5567143`。以下改動喺 branch `claude/affectionate-ritchie-u669wv`，已 push 上 GitHub，**未合併入 `main`、未上線**：
 
 | Commit | 內容 |
 |---|---|
 | `1d9eef2` | 補返 impeccable skill 嘅字型索引（只影響開發工具） |
-| `eb3ead4` | 介面易讀性同手機操作修正（8 項） |
-| `e5906d0` | **商品 SEO 開放畀店員**：店員頁新增「05 商品 SEO」，店員可以改名、描述、價錢、相、首頁最新／熱銷／隱藏同熱銷次序；Facebook 帖「轉做商品」仍然只限店主 |
+| `eb3ead4` | 介面易讀性同手機操作修正 8 項：新分頁列 `TabNav`、載入／錯誤狀態 `PageStatus`、淡字加深（`ochre-ink`、`tang-ink`）、表格內按鈕對齊（`.row-action`）、輸入框提示加「例如」、手機格仔牆只顯示編號、頁面延遲載入；加咗 14 個測試 |
+| `e5906d0` | **商品 SEO 開放畀店員**：店員頁新增「05 商品 SEO」。`products.list/save/setImage/reorderBestSellers` 由 `adminQuery` 改做 `staffQuery`；Facebook 帖「轉做商品」（`facebook.applyProduct`）仍然只限店主；租客同未登入仍然被拒 |
+| `20a5178`、今次 | 只改文件 |
 
-- Vercel 測試版 (Preview，要登入 Vercel 先睇到)：https://daydaynew-shop-fxubwd239-trizemars-projects.vercel.app 。⚠️ 測試版連住**正式資料庫**，只可以睇，唔好喺度改資料。
-- 上線前要：店主確認、`npm run db:backup`（要 `.env`）、合併入 `main` 再用 CLI 部署。
+店員改商品會**即刻**出現喺公開首頁（包括對外售價同首頁放邊件貨），唔使店主批；店員亦睇到全店每件貨嘅總銷量（睇唔到租戶收入或者租金）。如果店主想收緊（例如店員只可以改名、描述、相），要再改。
+
+**測試結果（12-13）：** `products-test` 44/44、`facebook-test` 31/31、`npm test` 170/170、`tsc -b`、eslint、`node scripts/build-vercel.mjs` 全部通過。店員頁電腦同 375px 手機版：冇太淡嘅字、冇缺標籤嘅欄位、冇爆版。其他 `scripts/*-test.mjs` 今次冇重跑。
+
+**Vercel 測試版（Preview）：** https://daydaynew-shop-fxubwd239-trizemars-projects.vercel.app （`e5906d0`，要登入 Vercel 先睇到）。已確認 API 正常回應（`banner.current` 200），正式網站程式檔仍然係 `index-0qKjX919.js`。⚠️ **Preview 嘅 `DATABASE_URL` 指住正式資料庫**，喺測試版改資料會直接改到正式網站，只可以睇。
+
+**上線步驟（要店主話「上線」先做）：**
+1. 將 `.env` 放返入項目資料夾（唔好貼喺對話），跑 `npm run db:backup`。
+2. 將 branch 合併入 `main`，push。
+3. `vercel deploy --prod --yes`，再做下面「部署後驗證」。
+
+## Vercel 同 GitHub 對應（12-13 只讀查證）
+
+| Vercel 項目 | 連住嘅 GitHub repo | 備註 |
+|---|---|---|
+| `daydaynew-shop`（正式網站 daydaynew.trize.shop） | `gridbox-shop`（`main`） | 正式部署一向用 CLI 由 `daydaynew` repo 出；**push 去 gridbox-shop `main` 可能會觸發自動部署舊程式**，小心 |
+| `daydaynew-card-pool` | `daydaynew-card-pool` | 另一個項目 |
+| `daydaynew-card-market`（Root Directory `card-market`） | `daydaynew-card-pool` | 程式其實喺 `daydaynew` 嘅 `claude/card-market` branch；之前成功嘅部署全部係 CLI 手動出。Git 自動部署會報「Root Directory "card-market" does not exist」。建議**斷開佢嘅 Git 連結**，未得店主同意，未改 |
+| `timegrid`、`bizcards` | `daydaynew` | — |
+
+`gridbox-shop`（私人 repo）係 10 月 2 號嘅舊 Next.js 版本（約 56 個 API、6 張表、用 public schema）；`daydaynew` 已經包晒佢嘅功能（約 122 個 API、16 張表、`gridbox` schema）。曾經建議喺 gridbox-shop 開 `daydaynew-latest` branch 放新程式，店主未答，未做。
 
 ## 一句總結
 
@@ -65,6 +85,7 @@
 | 低，只睇過程式碼 | 「熱銷」篩選加埋搜尋時用 ↑ ↓，只重排搜尋結果，次序可能撞 | `ProductsTab.tsx` `move()` | 搜尋中隱藏 ↑ ↓，或者傳完整名單 |
 | 低，只睇過程式碼 | 熱銷揀超過 30 件，第 31 件起唔顯示，後台冇提示 | `server/productsRouter.ts` `BEST_SELLER_MAX` | 後台加提示 |
 | 低 | 有月結單嘅租戶唔可以刪除（外鍵保護），店員頁面睇唔到「已隱藏」標籤 | 設計取捨 | 有需要先處理 |
+| 低 | 後台 03 銷售記錄「貨品名稱」欄喺 768–820px 闊度得 13px 闊，幾乎打唔到字 | `src/pages/admin/tabs/SalesTab.tsx` 表單排版 | 中等闊度改做換行或者縮窄其他欄 |
 | 環境 | 幾個舊嘅租客相關 API 測試（`tenant-sales`、`tenant-trend`、`shop-trend`、`payroll` 等）要讀 `~/2026ai/` 特定 POS／考勤檔，呢部 Mac 冇齊所以行唔到 | 測試資料 | 補返檔案先可以做回歸測試 |
 
 ## 下一步
@@ -75,6 +96,8 @@
 2. 後台 14：熱銷揀 4 件或以上，輪播先會移動；其餘貨品逐件填「類別」，後台 12 嘅「各類別最好賣」先有意思（333 款貨品淨係 3 件有類別）。
 3. 想自動帶最新商品：跟後台 15 步驟連接 Facebook（`FB_PAGE_ID`、`FB_PAGE_TOKEN`、`CRON_SECRET` 放入 Vercel，想用 AI 就加 `ANTHROPIC_API_KEY`，加完重新部署），再撳「立即同步」用真帖文驗收（從未做過）。
 4. 決定 GitHub repo 係咪轉做私人：**而家係公開（PUBLIC）**，呢份文件亦喺入面。
+4a. 試下店員版「05 商品 SEO」（Preview 或者本機），決定係咪上線，同埋店員可以改幾多。
+4b. 決定：斷開 Vercel `daydaynew-card-market` 嘅 Git 連結？喺 `gridbox-shop` 開 `daydaynew-latest` branch？
 5. 11 月 POS 已經開始匯入；分類係「old」等等入咗直銷嘅貨，如果其實屬於某個格仔，去後台 03 逐筆改格仔。
 
 **開發者可以做（要店主同意先開始）**
@@ -93,7 +116,7 @@
   - 第一次即時報 `Not authorized`（連部署記錄都冇建立）：**原樣重試一次就得**，11–12 月出現過四次，重試都成功；未 push 同已 push 都試過失敗，所以同 push 次序冇關。
   - 部署狀態係 `Blocked`：去 Vercel 部署詳情頁睇紅框寫嘅原因，唔好盲目重試。
 - 部署後驗證（只讀）：首頁同 `/llms.txt` 係 200、自動同步網址冇密碼係 401、正式網站程式檔 hash 同本機 `dist/public/index.html` 一致。
-- 程式碼喺 `app/`。`daydaynew/` 同 `app.bak-sqlite-v2/` 唔係現行網站，唔好改。
+- 程式碼喺 repo 根目錄（`/Volumes/Mars2/daydaynew`）。舊文件提過嘅 `app/`、`app.bak-sqlite-v2/` 喺呢個 checkout 唔存在。`backups/` 亦唔喺呢度，最新備份要喺店主部機搵。
 
 ## 本機測試
 
@@ -109,4 +132,4 @@ env DATABASE_URL= PORT=3200 PGLITE_DIR=memory:// SESSION_SECRET=test-secret-0123
 node scripts/ranking-test.mjs
 ```
 
-`DATABASE_URL=` 一定要留空，測試先唔會掂到 Supabase。**每個 API 測試腳本都要用全新嘅伺服器（重啟）行**，否則上一個腳本留低嘅資料會令結果亂。新增嘅腳本：`ranking-test.mjs`（20 項）、`lease-rent-test.mjs`（26）、`statement-test.mjs`（24）、`sales-hidden-test.mjs`（19）、`rent-generate-test.mjs`（10）、`sale-regrid-test.mjs`（15）、`renewal-test.mjs`（37）、`tenant-onboarding-test.mjs`（18）。單元測試 `npm test`（156 項）同 `npm run check`。Facebook 測試要額外環境變數，睇 `scripts/facebook-test.mjs` 文件頭。
+`DATABASE_URL=` 一定要留空，測試先唔會掂到 Supabase。**每個 API 測試腳本都要用全新嘅伺服器（重啟）行**，否則上一個腳本留低嘅資料會令結果亂。新增嘅腳本：`ranking-test.mjs`（20 項）、`lease-rent-test.mjs`（26）、`statement-test.mjs`（24）、`sales-hidden-test.mjs`（19）、`rent-generate-test.mjs`（10）、`sale-regrid-test.mjs`（15）、`renewal-test.mjs`（37）、`tenant-onboarding-test.mjs`（18）、`products-test.mjs`（44，包括店員權限）。單元測試 `npm test`（170 項）同 `npm run check`。Facebook 測試要額外環境變數，睇 `scripts/facebook-test.mjs` 文件頭。
