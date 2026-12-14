@@ -14,7 +14,7 @@ async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: n
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.src = url;
-  await img.decode();
+  try { await img.decode(); } catch (e) { URL.revokeObjectURL(url); throw e; }
   return { source: img, width: img.naturalWidth, height: img.naturalHeight, done: () => URL.revokeObjectURL(url) };
 }
 

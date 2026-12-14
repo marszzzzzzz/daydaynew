@@ -199,3 +199,10 @@ describe('camera crop under zoom', () => {
     expect(c.sy + c.sh).toBeLessThanOrEqual(1920 + 1e-6);
   });
 });
+
+describe('ocr job rules', () => {
+  it('a stale photo is rejected before any reading', async () => {
+    const { StaleJob, readText } = await import('../lib/ocr');
+    await expect(readText(new Blob(['x']), 'en', () => true)).rejects.toBeInstanceOf(StaleJob);
+  });
+});

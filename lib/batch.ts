@@ -5,7 +5,7 @@
 'use client';
 import { useSyncExternalStore } from 'react';
 import { parseCard, type ParsedCard, type TextField } from './bizcard';
-import { readText, type OcrLangs, type OcrLine } from './ocr';
+import { StaleJob, readText, type OcrLangs, type OcrLine } from './ocr';
 import { emptyContact, type Contact, type ContactFields, type PhotoSide } from './types';
 
 export const BATCH_MAX = 10;
@@ -68,16 +68,28 @@ function applyParse(key: string) {
   });
 }
 
+// The newest reading job of each photo (card key + side). An older job that finishes late, or fails late,
+// must not touch the card: the photo was retaken, read again, or the card removed.
+const jobs = new Map<string, number>();
+let jobSeq = 0;
+
 function startOcr(key: string, side: PhotoSide, blob: Blob) {
+  const id = ++jobSeq;
+  jobs.set(`${key}/${side}`, id);
   batch.update(key, (x) => ({ ocr: { ...x.ocr, [side]: { status: 'reading', text: '', lines: [], layout: [] } } }));
-  readText(blob, langs).then(
+  // Wanted while this is still the newest job, the card exists, and the photo is the one being read.
+  const wanted = () => jobs.get(`${key}/${side}`) === id && cards.find((x) => x.key === key)?.photos[side]?.blob === blob;
+  readText(blob, langs, () => !wanted()).then(
     (r) => {
-      const c = cards.find((x) => x.key === key);
-      if (!c || c.photos[side]?.blob !== blob) return; // retaken meanwhile
+      if (!wanted()) return;
       batch.update(key, (x) => ({ ocr: { ...x.ocr, [side]: { status: 'done', text: r.text, lines: r.lines, layout: r.layout } } }));
       applyParse(key);
     },
-    () => batch.update(key, (x) => ({ ocr: { ...x.ocr, [side]: { status: 'failed', text: '', lines: [], layout: [] } } })),
+    (e) => {
+      if (e instanceof StaleJob || !wanted()) return;
+      console.warn('[ocr] reading failed:', e);
+      batch.update(key, (x) => ({ ocr: { ...x.ocr, [side]: { status: 'failed', text: '', lines: [], layout: [] } } }));
+    },
   );
 }
 
@@ -116,13 +128,17 @@ export const batch = {
   },
   remove(key: string) {
     const c = cards.find((x) => x.key === key);
+    for (const side of ['FRONT', 'BACK']) jobs.delete(`${key}/${side}`);
     Object.values(c?.photos ?? {}).forEach((s) => s && URL.revokeObjectURL(s.url));
     cards = cards.filter((x) => x.key !== key);
     emit();
   },
   /** Drop the cards that are fully saved (their photos are on the server now). */
   clearSaved() {
-    cards.filter(isDone).forEach((c) => Object.values(c.photos).forEach((s) => s && URL.revokeObjectURL(s.url)));
+    cards.filter(isDone).forEach((c) => {
+      for (const side of ['FRONT', 'BACK']) jobs.delete(`${c.key}/${side}`);
+      Object.values(c.photos).forEach((s) => s && URL.revokeObjectURL(s.url));
+    });
     cards = cards.filter((c) => !isDone(c));
     emit();
   },

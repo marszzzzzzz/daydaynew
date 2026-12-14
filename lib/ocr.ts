@@ -92,6 +92,15 @@ async function recognise(canvas: HTMLCanvasElement, script: Script) {
 
 // One job at a time on the shared workers.
 let queue: Promise<unknown> = Promise.resolve();
+/** A photo that was removed, retaken or read again meanwhile is not read (or not read any further). */
+export class StaleJob extends Error { constructor() { super('stale'); } }
+/** One photo may take this long; a hung engine would otherwise block every photo behind it. */
+const JOB_TIMEOUT_MS = 90_000;
+/** Throw the engine away (a hung worker never comes back); the next job starts a fresh one. */
+function resetWorkers() {
+  for (const p of workers.values()) p.then((x) => x.terminate()).catch(() => undefined);
+  workers.clear();
+}
 // Cards in one batch are usually in one language: the last one found is tried first.
 let lastFound: Script | null = null;
 
@@ -101,14 +110,16 @@ let lastFound: Script | null = null;
  * else English, and moves on to the other models only when the read doesn't fit; when none fits, the
  * most confident read wins.
  */
-export function readText(blob: Blob, langs: OcrLangs): Promise<OcrResult> {
-  const job = queue.then(async () => {
+export function readText(blob: Blob, langs: OcrLangs, stale: () => boolean = () => false): Promise<OcrResult> {
+  const run = async () => {
+    if (stale()) throw new StaleJob();
     const canvas = await prepare(blob, FULL_SIDE);
     let best: Awaited<ReturnType<typeof recognise>> | null = null;
     if (langs !== 'auto') best = await recognise(canvas, langs);
     else {
       const first = lastFound ?? 'en';
       for (const script of [first, ...SCRIPTS.filter((x) => x !== first)]) {
+        if (stale()) throw new StaleJob(); // removed or retaken while an earlier model was reading
         const r = await recognise(canvas, script);
         if (r.empty && !best) { best = r; break; } // a blank side (most card backs): nothing to compare
         if (!best || (r.fits && !best.fits) || (r.fits === best.fits && r.confidence > best.confidence)) best = r;
@@ -118,6 +129,11 @@ export function readText(blob: Blob, langs: OcrLangs): Promise<OcrResult> {
     }
     const r = best!;
     return { text: r.text, layout: r.layout, confidence: r.confidence, ...hints(r.text), language: r.fits ? r.language : scriptLanguage(r.text) };
+  };
+  const job = queue.then(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => { resetWorkers(); reject(new Error('OCR timed out')); }, JOB_TIMEOUT_MS); });
+    return Promise.race([run(), timeout]).finally(() => clearTimeout(timer));
   });
   queue = job.catch(() => undefined);
   return job;

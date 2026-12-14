@@ -124,6 +124,7 @@ const D = {
   'batch.add.FRONT': ['影正面', 'Shoot front'],
   'batch.add.BACK': ['加影背面', 'Add back'],
   'batch.skipBack': ['略過背面 →', 'Skip back →'],
+  'batch.galleryFail': ['有 {n} 張相讀唔到，未有加入（HEIC 相請先轉做 JPG）', '{n} photo(s) could not be read and were skipped (convert HEIC to JPG first)'],
   'batch.full': ['已影 {n} 張，請先檢視儲存', '{n} cards — review and save first'],
   'batch.fullShort': ['已滿', 'Full'],
   'batch.recent': ['今次影咗', 'This batch'],
