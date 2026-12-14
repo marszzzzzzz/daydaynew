@@ -16,6 +16,8 @@ const D = {
   'nav.account': ['帳戶', 'Account'],
   'nav.signin': ['登入', 'Sign in'],
   'nav.signup': ['免費開戶', 'Sign up free'],
+  // Phone header: the English label drops "free" so it fits beside the bilingual name at 360px.
+  'nav.signupShort': ['免費開戶', 'Sign up'],
   'footer.noPayment': ['本站不經手付款：買賣雙方自行見面驗卡、付款。', 'This site never takes payment. Buyer and seller meet, check the card and pay in person.'],
   'footer.shared': ['使用 Card Pool 帳戶：同一個名稱和密碼。', 'Runs on Card Pool accounts. Same name, same password.'],
   // landing
@@ -547,6 +549,7 @@ const D = {
   'common.signinNeeded': ['請先登入。', 'Please sign in first.'],
   'common.justNow': ['剛剛', 'just now'],
   'common.lang': ['English', '中文'],
+  'common.langShort': ['EN', '中'],
   'cond.MINT': ['全新 Mint', 'Mint'],
   'cond.NEAR_MINT': ['近全新 NM', 'Near mint'],
   'cond.EXCELLENT': ['極佳 EX', 'Excellent'],
@@ -606,6 +609,8 @@ const D = {
 } satisfies Record<string, [string, string]>;
 
 export type Key = keyof typeof D;
+/** The brand in both languages: the header shows the two together, whatever the page language. */
+export const BRAND = { zh: D.brand[0], en: D.brand[1] } as const;
 type Vars = Record<string, string | number>;
 
 const fill = (s: string, v?: Vars) => (v ? s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? `{${k}}`)) : s);

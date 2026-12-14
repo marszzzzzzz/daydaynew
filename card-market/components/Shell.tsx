@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Camera, MessageCircle, Shield, Tag, User, Store, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useAdminSession, useMe } from '@/lib/hooks';
-import { useT, type Key } from '@/lib/i18n';
+import { BRAND, useT, type Key } from '@/lib/i18n';
 import { SignOutButton } from './SignOut';
 
 const NAV: { href: string; key: Key; icon: LucideIcon }[] = [
@@ -26,10 +26,15 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <header className="sticky top-0 z-20 border-b border-line bg-[#05060f]/70 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-          <Link href="/" className="display flex items-center gap-2 text-base">
-            <span aria-hidden className="grid size-7 place-items-center rounded-sm bg-shelf text-sm text-bg">卡</span>
-            <span className="hidden sm:inline">{t('brand')}</span>
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:gap-4">
+          {/* The name in both languages, on every screen: Chinese leads, English sits under it in the body face.
+              On phones the name stands alone so the buttons on the right keep one line; the 卡 mark joins it from sm up. */}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+            <span aria-hidden className="display hidden size-7 place-items-center rounded-sm bg-shelf text-sm text-bg sm:grid">卡</span>
+            <span className="flex flex-col gap-1 whitespace-nowrap">
+              <span lang="zh-Hant-HK" className="display text-[15px] leading-none tracking-[0.06em]">{BRAND.zh}</span>
+              <span lang="en" className="text-[11px] leading-none font-medium tracking-[0.01em] text-muted">{BRAND.en}</span>
+            </span>
           </Link>
           {me && (
             <nav className="hidden items-center gap-1 sm:flex">
@@ -42,20 +47,25 @@ export function Shell({ children }: { children: ReactNode }) {
               ))}
             </nav>
           )}
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 whitespace-nowrap sm:gap-2">
             {/* The camera is the main way in: one tap from every page. */}
             {me && !path.startsWith('/sell/batch') && (
-              <Link href="/sell/batch" className="lamp flex items-center gap-1.5 rounded-lg bg-shelf px-3 py-1.5 text-sm font-medium text-bg">
+              <Link href="/sell/batch" className="lamp flex items-center gap-1.5 rounded-lg bg-shelf px-2.5 py-1.5 text-sm font-medium text-bg">
                 <Camera aria-hidden size={16} strokeWidth={1.75} />{t('start.short')}
               </Link>
             )}
-            <button onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} className="rounded-lg px-2.5 py-1.5 text-sm text-muted hover:text-ink">
-              {t('common.lang')}
+            <button onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} className="rounded-lg px-2 py-1.5 text-sm text-muted hover:text-ink sm:px-2.5">
+              <span className="sm:hidden">{t('common.langShort')}</span>
+              <span className="hidden sm:inline">{t('common.lang')}</span>
             </button>
             {me === null && (
               <>
-                <Link href="/login" className="rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-surface-2">{t('nav.signin')}</Link>
-                <Link href="/signup" className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-brand-ink">{t('nav.signup')}</Link>
+                {/* Under 360px there is no room for both; the sign-up page links to sign-in. */}
+                <Link href="/login" className="rounded-lg px-2.5 py-1.5 text-sm font-medium hover:bg-surface-2 max-[359px]:hidden sm:px-3">{t('nav.signin')}</Link>
+                <Link href="/signup" className="rounded-lg bg-brand px-2.5 py-1.5 text-sm font-medium text-brand-ink sm:px-3">
+                  <span className="sm:hidden">{t('nav.signupShort')}</span>
+                  <span className="hidden sm:inline">{t('nav.signup')}</span>
+                </Link>
               </>
             )}
             {isAdmin && <Link href="/admin" className={`rounded-lg px-2.5 py-1.5 text-sm font-medium ${path.startsWith('/admin') ? 'bg-surface-2' : 'text-muted hover:text-ink'}`}><Shield aria-hidden size={16} strokeWidth={1.75} className="inline align-[-3px]" /><span className="hidden sm:inline"> {t('admin.nav')}</span></Link>}
