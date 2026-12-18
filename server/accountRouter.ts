@@ -6,6 +6,9 @@ import { createRouter, publicQuery, adminQuery, authedQuery } from "./middleware
 import { getDb } from "./queries/connection";
 import { setSessionCookie } from "./lib/cookies";
 import { signSessionToken } from "./auth/session";
+import type { SessionPayload } from "./auth/types";
+import { createAttemptLimiter } from "./lib/attemptLimiter";
+import { replacePassword } from "./queries/users";
 import { withDbRetry } from "./bootstrap";
 import { hashPassword, verifyPassword } from "./password";
 import { DEMO_OWNER, DEMO_TENANT, DEMO_TENANT_LINK_NAME, ensureDemoAccounts, findRealOwner } from "../db/seed-lib";
@@ -13,25 +16,31 @@ import { env } from "./lib/env";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@contracts/onboarding";
 
 /** 登入失敗限制：同一 IP + 用戶名 15 分鐘內錯 8 次就暫時鎖住 */
-const FAIL_LIMIT = 8;
-const FAIL_WINDOW_MS = 15 * 60 * 1000;
-const failures = new Map<string, { count: number; first: number }>();
+const passwordAttempts = createAttemptLimiter({ limit: 8, windowMs: 15 * 60 * 1000, maxKeys: 10_000 });
 
 function clientIp(req: Request) {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
 }
-function assertNotLocked(key: string) {
-  const f = failures.get(key);
-  if (f && Date.now() - f.first < FAIL_WINDOW_MS && f.count >= FAIL_LIMIT) {
+
+/** 驗密碼一定要經呢度：先計次數再驗，啱咗就清零 */
+async function withAttemptLimit<T>(key: string, verify: () => Promise<T>): Promise<T> {
+  if (!passwordAttempts.tryAttempt(key)) {
     throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "登入失敗次數太多，請 15 分鐘後再試" });
   }
+  try {
+    const result = await verify();
+    passwordAttempts.clear(key);
+    return result;
+  } catch (e) {
+    // 資料庫斷線唔係估錯密碼，唔好累人被鎖
+    if (!(e instanceof TRPCError) || e.code === "INTERNAL_SERVER_ERROR") passwordAttempts.refund(key);
+    throw e;
+  }
 }
-function recordFailure(key: string) {
-  const now = Date.now();
-  const f = failures.get(key);
-  if (!f || now - f.first >= FAIL_WINDOW_MS) failures.set(key, { count: 1, first: now });
-  else f.count++;
-  if (failures.size > 10000) failures.clear();
+
+/** 發出登入 cookie */
+async function startSession(ctx: { req: Request; resHeaders: Headers }, { unionId, sessionVersion }: SessionPayload): Promise<void> {
+  setSessionCookie(ctx, await signSessionToken({ unionId, sessionVersion }));
 }
 
 const usernameSchema = z
@@ -71,24 +80,25 @@ export const accountRouter = createRouter({
         throw new TRPCError({ code: "BAD_REQUEST", message: "用戶名唔可以用 demo- 開頭" });
       }
 
-      await withDbRetry(async () => {
+      const user = await withDbRetry(async () => {
         const db = getDb();
         const existing = await db.select({ id: users.id }).from(users).where(eq(users.unionId, unionId)).limit(1);
         if (existing.length > 0) {
           throw new TRPCError({ code: "CONFLICT", message: "呢個用戶名已被註冊" });
         }
         const passwordHash = await hashPassword(input.password);
-        await db
+        const [row] = await db
           .insert(users)
           .values({ unionId, name: input.name.trim(), passwordHash, role: "user", lastSignInAt: new Date() })
-          .onConflictDoNothing({ target: users.unionId });
+          .onConflictDoNothing({ target: users.unionId })
+          .returning();
+        // 同一刻有人用同名註冊咗：唔可以發對方戶口嘅登入
+        if (!row) throw new TRPCError({ code: "CONFLICT", message: "呢個用戶名已被註冊" });
+        return row;
       });
-      const role = "user" as const;
+      await startSession(ctx, user);
 
-      const token = await signSessionToken({ unionId });
-      setSessionCookie(ctx, token);
-
-      return { ok: true, role };
+      return { ok: true, role: "user" as const };
     }),
 
   /** 用戶名 + 密碼登入 */
@@ -96,27 +106,23 @@ export const accountRouter = createRouter({
     .input(z.object({ username: z.string().min(1, "請輸入用戶名"), password: z.string().min(1, "請輸入密碼") }))
     .mutation(async ({ ctx, input }) => {
       const unionId = toUnionId(input.username.trim());
-      const failKey = `${clientIp(ctx.req)}|${unionId}`;
-      assertNotLocked(failKey);
       if (!env.demoMode && unionId.startsWith("local:demo-")) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "用戶名或密碼錯誤" });
       }
 
-      const user = await withDbRetry(async () => {
-        const db = getDb();
-        const rows = await db.select().from(users).where(eq(users.unionId, unionId)).limit(1);
-        const u = rows[0];
-        if (!u?.passwordHash || !(await verifyPassword(input.password, u.passwordHash))) {
-          recordFailure(failKey);
-          throw new TRPCError({ code: "UNAUTHORIZED", message: "用戶名或密碼錯誤" });
-        }
-        failures.delete(failKey);
-        await db.update(users).set({ lastSignInAt: new Date() }).where(eq(users.id, u.id));
-        return u;
-      });
-
-      const token = await signSessionToken({ unionId });
-      setSessionCookie(ctx, token);
+      const user = await withAttemptLimit(`${clientIp(ctx.req)}|${unionId}`, () =>
+        withDbRetry(async () => {
+          const db = getDb();
+          const rows = await db.select().from(users).where(eq(users.unionId, unionId)).limit(1);
+          const u = rows[0];
+          if (!u?.passwordHash || !(await verifyPassword(input.password, u.passwordHash))) {
+            throw new TRPCError({ code: "UNAUTHORIZED", message: "用戶名或密碼錯誤" });
+          }
+          await db.update(users).set({ lastSignInAt: new Date() }).where(eq(users.id, u.id));
+          return u;
+        }),
+      );
+      await startSession(ctx, user);
 
       return { ok: true, role: user.role };
     }),
@@ -150,8 +156,7 @@ export const accountRouter = createRouter({
         return u;
       });
 
-      const token = await signSessionToken({ unionId });
-      setSessionCookie(ctx, token);
+      await startSession(ctx, user);
 
       return { ok: true, role: user.role };
     }),
@@ -186,7 +191,7 @@ export const accountRouter = createRouter({
       });
     }),
 
-  /** 店主重設店員／租客密碼（冇 email，所以由店主代為重設） */
+  /** 店主重設店員／租客密碼（冇 email，所以由店主代為重設）；對方所有裝置即刻登出 */
   resetPassword: adminQuery
     .input(z.object({ userId: z.number(), password: passwordSchema }))
     .mutation(async ({ input }) => {
@@ -197,12 +202,12 @@ export const accountRouter = createRouter({
         if (u.role === "admin") {
           throw new TRPCError({ code: "BAD_REQUEST", message: "店主密碼請用 npm run owner:create 重設" });
         }
-        await db.update(users).set({ passwordHash: await hashPassword(input.password) }).where(eq(users.id, u.id));
+        await replacePassword(u.id, await hashPassword(input.password));
         return { ok: true as const };
       });
     }),
 
-  /** 自己改密碼（租戶第一次登入引導會用）；demo 戶口唔准改 */
+  /** 自己改密碼（租戶第一次登入引導會用）；其他裝置會登出，呢部機保持登入。demo 戶口唔准改 */
   changePassword: authedQuery
     .input(z.object({ currentPassword: z.string().min(1, "請輸入舊密碼").max(PASSWORD_MAX), newPassword: passwordSchema }))
     .mutation(async ({ ctx, input }) => {
@@ -212,22 +217,17 @@ export const accountRouter = createRouter({
       if (input.newPassword === input.currentPassword) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "新密碼要同舊密碼唔一樣" });
       }
-      const key = `pw:${ctx.user.id}`;
-      assertNotLocked(key);
-      return withDbRetry(async () => {
-        const db = getDb();
-        const [u] = await db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
-        if (!u?.passwordHash || !(await verifyPassword(input.currentPassword, u.passwordHash))) {
-          recordFailure(key);
-          throw new TRPCError({ code: "BAD_REQUEST", message: "舊密碼唔啱，請再試（即係店主俾你嘅密碼）" });
-        }
-        failures.delete(key);
-        await db
-          .update(users)
-          .set({ passwordHash: await hashPassword(input.newPassword), updatedAt: new Date() })
-          .where(eq(users.id, u.id));
-        return { ok: true as const };
-      });
+      const sessionVersion = await withAttemptLimit(`pw:${ctx.user.id}`, () =>
+        withDbRetry(async () => {
+          const [u] = await getDb().select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
+          if (!u?.passwordHash || !(await verifyPassword(input.currentPassword, u.passwordHash))) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "舊密碼唔啱，請再試（即係店主俾你嘅密碼）" });
+          }
+          return replacePassword(u.id, await hashPassword(input.newPassword));
+        }),
+      );
+      await startSession(ctx, { unionId: ctx.user.unionId, sessionVersion });
+      return { ok: true as const };
     }),
 
   /** 完成第一次登入引導（只記第一次完成時間；重睇教學唔會改） */

@@ -119,14 +119,19 @@ if (phase === "2") {
 
   const staff = new Client("staff");
   await staff.m("account.login", { username: "staff1", password: "staff123" });
-  const imp = await staff.m("shop.admin.importSales", { rows: [
+  const goodRows = [
     { saleDate: "2026-09-20", saleTime: "14:30", gridCode: "24", productName: "PKM散M4", quantity: "3", unitPrice: "125", note: "" },
     { saleDate: "2026-09-20", saleTime: "16:00", gridCode: "", productName: "掛頸風扇", quantity: "2", unitPrice: "30", note: "店舖直銷" },
+  ];
+  const bad = await staff.m("shop.admin.importSales", { rows: [
+    ...goodRows,
     { saleDate: "2026-09-21", saleTime: "25:99", gridCode: "024", productName: "壞時間", quantity: "1", unitPrice: "10" },
     { saleDate: "2026-09-21", saleTime: "", gridCode: "999", productName: "唔存在格仔", quantity: "1", unitPrice: "10" },
     { saleDate: "2026-09-21", saleTime: "", gridCode: "017", productName: "冇租約", quantity: "1", unitPrice: "10" },
   ] });
-  check("店員上載標準 CSV：2 行成功、3 行報錯", imp.ok && imp.data.inserted === 2 && imp.data.errors?.length === 3, imp);
+  check("店員上載標準 CSV：有 3 行錯 → 全部唔入", bad.ok && bad.data.inserted === 0 && bad.data.errors?.length === 3, bad);
+  const imp = await staff.m("shop.admin.importSales", { rows: goodRows });
+  check("改好再匯入 → 2 行成功", imp.ok && imp.data.inserted === 2 && imp.data.errors?.length === 0, imp);
 
   const bossSale = await boss.m("shop.admin.createSale", { gridId: g24.id, saleDate: "2026-09-22", productName: "店主入嘅單", quantity: 1, unitPrice: 50 });
   check("店主記錄銷售", bossSale.ok, bossSale);

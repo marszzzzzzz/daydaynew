@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS gridbox.tenants (
 
 ALTER TABLE gridbox.users ADD COLUMN IF NOT EXISTS "onboardedAt" timestamptz;
 
+ALTER TABLE gridbox.users ADD COLUMN IF NOT EXISTS "sessionVersion" integer NOT NULL DEFAULT 0;
+
 ALTER TABLE gridbox.tenants ADD COLUMN IF NOT EXISTS "analyticsEnabled" boolean NOT NULL DEFAULT false;
 
 ALTER TABLE gridbox.tenants ADD COLUMN IF NOT EXISTS "analyticsApprovedAt" timestamptz;

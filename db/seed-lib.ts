@@ -204,7 +204,7 @@ export async function upsertOwner(
   const passwordHash = await hashPassword(acc.password);
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.unionId, unionId)).limit(1);
   if (existing) {
-    await db.update(users).set({ role: "admin", passwordHash, name: acc.name }).where(eq(users.id, existing.id));
+    await db.update(users).set({ role: "admin", passwordHash, name: acc.name, sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, existing.id));
     return "promoted";
   }
   await db.insert(users).values({ unionId, name: acc.name, passwordHash, role: "admin" });

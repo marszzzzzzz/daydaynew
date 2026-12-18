@@ -33,6 +33,8 @@ export const DDL: string[] = [
   // 銷售分析開通（舊資料庫補欄；預設關閉，要店主批准）
   // 租戶第一次登入引導（null = 未完成）
   `ALTER TABLE gridbox.users ADD COLUMN IF NOT EXISTS "onboardedAt" timestamptz`,
+  // 登入版本（加一就令舊登入失效）
+  `ALTER TABLE gridbox.users ADD COLUMN IF NOT EXISTS "sessionVersion" integer NOT NULL DEFAULT 0`,
   `ALTER TABLE gridbox.tenants ADD COLUMN IF NOT EXISTS "analyticsEnabled" boolean NOT NULL DEFAULT false`,
   `ALTER TABLE gridbox.tenants ADD COLUMN IF NOT EXISTS "analyticsApprovedAt" timestamptz`,
   `ALTER TABLE gridbox.tenants ADD COLUMN IF NOT EXISTS "analyticsApprovedBy" integer REFERENCES gridbox.users(id) ON DELETE SET NULL`,

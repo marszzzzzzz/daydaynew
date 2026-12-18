@@ -141,7 +141,7 @@ function ImportSales({ onDone }: { onDone: () => void }) {
         toast.success(`成功匯入 ${r.inserted} 筆銷售${r.directCount > 0 ? `（含 ${r.directCount} 筆店舖直銷）` : ""}`);
         onDone();
       }
-      if (r.errors.length > 0) toast.error(`${r.errors.length} 行有錯誤`);
+      if (r.errors.length > 0) toast.error(`${r.errors.length} 行有錯誤，成個檔案都未匯入`);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -172,6 +172,8 @@ function ImportSales({ onDone }: { onDone: () => void }) {
         例：2026-07-01, 14:30, 024, PKM散M4, 3, 125, 可留空
         <br />
         格仔編號留空 = 店舖直銷；銷售金額 = 數量 × 單價，系統自動計
+        <br />
+        有任何一行錯就全部唔匯入，改好再上載成個檔案
       </p>
       <div className="mt-5 flex items-center gap-4">
         <input
@@ -192,7 +194,9 @@ function ImportSales({ onDone }: { onDone: () => void }) {
       {result && (
         <div className="mt-5 font-mono text-[12px] leading-[1.9]">
           <p className="text-ink">
-            ✓ 成功 {result.inserted} 筆{result.directCount > 0 ? `（含 ${result.directCount} 筆店舖直銷）` : ""} · ✗ 錯誤 {result.errors.length} 行
+            {result.errors.length > 0
+              ? `✗ ${result.errors.length} 行有錯誤，成個檔案都未匯入。改好再上載就得，唔會重複入數`
+              : `✓ 成功 ${result.inserted} 筆${result.directCount > 0 ? `（含 ${result.directCount} 筆店舖直銷）` : ""}`}
           </p>
           {result.errors.slice(0, 8).map((er, i) => (
             <p key={i} className="text-red-800/80">第 {er.row} 行：{er.message}</p>

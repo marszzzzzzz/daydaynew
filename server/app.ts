@@ -9,6 +9,7 @@ import { readImage } from "./queries/products";
 import { buildLlmsTxt } from "./llmsTxt";
 import { timingSafeEqual } from "node:crypto";
 import { env } from "./lib/env";
+import { MAX_BATCH_SIZE } from "@contracts/constants";
 import { isFacebookConfigured } from "./facebook/graph";
 import { runSync } from "./facebook/sync";
 
@@ -47,6 +48,7 @@ app.use("/api/trpc/*", (c) =>
     req: c.req.raw,
     router: appRouter,
     createContext,
+    maxBatchSize: MAX_BATCH_SIZE,
   }),
 );
 

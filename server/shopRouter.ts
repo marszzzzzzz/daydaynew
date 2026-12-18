@@ -4,7 +4,7 @@ import { sql, eq, like } from "drizzle-orm";
 import { createRouter, publicQuery, authedQuery, adminQuery, staffQuery } from "./middleware";
 import { withDbRetry, dbStatus, rootCause } from "./bootstrap";
 import { getDb } from "./queries/connection";
-import { users, tenants, grids } from "@db/schema";
+import { users, tenants, grids, type InsertSale, type Tenant } from "@db/schema";
 import {
   ensureGridLayout,
   seedDemoBusiness,
@@ -16,6 +16,7 @@ import {
 } from "../db/seed-lib";
 import * as q from "./queries/shop";
 import { rankProducts } from "./salesRanking";
+import { parseImportRow, saleLimitError, type ImportRow, type ParsedImportRow } from "./salesImport";
 import { buildRentSchedule, hkDateOf, hkMonthOf, leaseMonthKind, monthsOfLease, type RentRecordLite } from "@contracts/leaseRent";
 import { PAYROLL_RATE_PERCENT, buildStatement, parseStatementLines, sameStatement } from "@contracts/statement";
 import { env } from "./lib/env";
@@ -184,6 +185,11 @@ export function parsePosCsv(text: string):
       errors.push({ row, message: `銷售金額錯誤：${clean(r[c.amount])}` });
       continue;
     }
+    const limitError = saleLimitError(qty, amount);
+    if (limitError) {
+      errors.push({ row, message: limitError });
+      continue;
+    }
     const gm = category.match(/^(\d{1,3})\s*格$/);
     const gridCode = gm ? gm[1].padStart(3, "0") : null;
     const extras = [
@@ -204,6 +210,46 @@ export function parsePosCsv(text: string):
     });
   }
   return { period, items, errors, skippedRent };
+}
+
+type RowError = { row: number; message: string };
+
+/** 標準 CSV 逐行檢查，再搵返格仔同租約；只讀資料庫，唔會寫入 */
+async function resolveImportRows(rows: ImportRow[], createdBy: number): Promise<{ sales: InsertSale[]; errors: RowError[] }> {
+  const gridByCode = new Map((await q.listGrids()).map((g) => [g.code, g]));
+  const leaseCache = new Map<string, Awaited<ReturnType<typeof q.findActiveLeaseByGrid>>>();
+  const findLease = async (gridId: number, saleDate: string) => {
+    const key = `${gridId}|${saleDate}`;
+    const cached = leaseCache.get(key);
+    if (cached !== undefined) return cached;
+    const lease = await q.findActiveLeaseByGrid(gridId, saleDate);
+    leaseCache.set(key, lease);
+    return lease;
+  };
+  const toSale = async ({ rawGridCode, note, ...fields }: ParsedImportRow): Promise<InsertSale | string> => {
+    // 格仔編號留空 = 店舖直銷
+    if (!rawGridCode) return { ...fields, gridId: null, tenantId: null, note: note ? `店舖直銷 · ${note}` : "店舖直銷", createdBy };
+    const grid = gridByCode.get(normalizeGridCode(rawGridCode));
+    if (!grid) return `搵唔到格仔：${rawGridCode}（編號 001–070，留空 = 店舖直銷）`;
+    const lease = await findLease(grid.id, fields.saleDate);
+    if (!lease) return `格仔 ${grid.code} 冇生效中嘅租約`;
+    return { ...fields, gridId: grid.id, tenantId: lease.tenantId, note: note || null, createdBy };
+  };
+
+  const sales: InsertSale[] = [];
+  const errors: RowError[] = [];
+  for (const [i, raw] of rows.entries()) {
+    const parsed = parseImportRow(raw);
+    const result = parsed.ok ? await toSale(parsed.value) : parsed.message;
+    if (typeof result === "string") errors.push({ row: i + 2, message: result }); // +2：計及標題行
+    else sales.push(result);
+  }
+  return { sales, errors };
+}
+
+/** 租戶可以睇到嘅自己檔案欄位；note 同批准人係店主內部資料，唔可以送出 */
+function tenantView({ id, name, phone, email, analyticsEnabled, renewalEnabled }: Tenant) {
+  return { id, name, phone, email, analyticsEnabled, renewalEnabled };
 }
 
 /** 實時計某租戶某月嘅月結單（銷售 + 租約逐月租金） */
@@ -240,7 +286,7 @@ export const shopRouter = createRouter({
 
   myTenantProfile: authedQuery.query(async ({ ctx }) => {
     const tenant = await q.findTenantByUserId(ctx.user.id);
-    return tenant ?? null;
+    return tenant ? tenantView(tenant) : null;
   }),
 
   mySales: authedQuery
@@ -321,7 +367,7 @@ export const shopRouter = createRouter({
     const tenant = await q.findTenantByUserId(ctx.user.id);
     if (!tenant) return null;
     const stats = await q.tenantStats(tenant.id);
-    return { tenant, stats };
+    return { tenant: tenantView(tenant), stats };
   }),
 
   // ─── 店主 Admin ──────────────────────────────────────────
@@ -989,6 +1035,7 @@ export const shopRouter = createRouter({
     /**
      * 匯入銷售 CSV（v2 標準格式）：交易日期,交易時間,格仔編號,商品名稱,數量,單價,備註
      * 格仔編號留空 = 店舖直銷（唔計入任何格仔）；銷售金額 = 數量 × 單價，系統自動計
+     * 有任何一行錯就全部唔入：如果入一半，改好再匯入成個檔就會重複入數
      */
     importSales: staffQuery
       .input(
@@ -1009,81 +1056,10 @@ export const shopRouter = createRouter({
         }),
       )
       .mutation(async ({ ctx, input }) => {
-        const errors: { row: number; message: string }[] = [];
-        let inserted = 0;
-        let directCount = 0;
-        for (let i = 0; i < input.rows.length; i++) {
-          const r = input.rows[i];
-          const rowNo = i + 2; // 計及標題行
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(r.saleDate)) {
-            errors.push({ row: rowNo, message: `日期格式錯誤：${r.saleDate}` });
-            continue;
-          }
-          const time = (r.saleTime ?? "").trim();
-          if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
-            errors.push({ row: rowNo, message: `時間格式錯誤：${time}（須為 HH:MM）` });
-            continue;
-          }
-          const qty = parseInt(r.quantity, 10);
-          const price = Number(r.unitPrice);
-          if (!r.productName.trim()) {
-            errors.push({ row: rowNo, message: "貨品名稱空白" });
-            continue;
-          }
-          if (!Number.isFinite(qty) || qty < 1) {
-            errors.push({ row: rowNo, message: `數量錯誤：${r.quantity}` });
-            continue;
-          }
-          if (!Number.isFinite(price) || price < 0) {
-            errors.push({ row: rowNo, message: `單價錯誤：${r.unitPrice}` });
-            continue;
-          }
-          const rawCode = r.gridCode.trim();
-          // 格仔編號留空 = 店舖直銷
-          if (!rawCode) {
-            await q.createSale({
-              gridId: null,
-              tenantId: null,
-              saleDate: r.saleDate,
-              saleTime: time || null,
-              productName: r.productName.trim(),
-              quantity: qty,
-              unitPrice: price.toFixed(2),
-              totalAmount: (qty * price).toFixed(2),
-              note: r.note?.trim() ? `店舖直銷 · ${r.note.trim()}` : "店舖直銷",
-              createdBy: ctx.user.id,
-            });
-            inserted += 1;
-            directCount += 1;
-            continue;
-          }
-          const code = normalizeGridCode(rawCode);
-          const grid = await q.findGridByCode(code);
-          if (!grid) {
-            errors.push({ row: rowNo, message: `搵唔到格仔：${rawCode}（編號 001–070，留空 = 店舖直銷）` });
-            continue;
-          }
-          const lease = await q.findActiveLeaseByGrid(grid.id, r.saleDate);
-          if (!lease) {
-            errors.push({ row: rowNo, message: `格仔 ${grid.code} 冇生效中嘅租約` });
-            continue;
-          }
-          await q.createSale({
-            gridId: grid.id,
-            tenantId: lease.tenantId,
-            saleDate: r.saleDate,
-            saleTime: time || null,
-            productName: r.productName.trim(),
-            quantity: qty,
-            unitPrice: price.toFixed(2),
-            totalAmount: (qty * price).toFixed(2),
-            note: r.note?.trim() || undefined,
-            createdBy: ctx.user.id,
-          });
-          inserted += 1;
-        }
-        if (inserted > 0) await q.assignSalesToLeases();
-        return { inserted, directCount, errors };
+        const { sales, errors } = await resolveImportRows(input.rows, ctx.user.id);
+        if (errors.length > 0) return { inserted: 0, directCount: 0, errors };
+        if (sales.length > 0) await q.importSalesBatch(sales);
+        return { inserted: sales.length, directCount: sales.filter((s) => s.gridId === null).length, errors };
       }),
 
     /**
@@ -1118,7 +1094,7 @@ export const shopRouter = createRouter({
         const gridByCode = new Map(grids.map((g) => [g.code, g]));
         const leaseByGrid = new Map<number, Awaited<ReturnType<typeof q.findActiveLeaseByGrid>>>();
         const warnings: string[] = [];
-        const rows: Parameters<typeof q.createSalesBatch>[0] = [];
+        const rows: (InsertSale & { gridId: number | null; tenantId: number | null; quantity: number })[] = [];
         const byGrid = new Map<string, { qty: number; amount: number; count: number; tenantName: string | null }>();
         let directCount = 0;
 
@@ -1196,9 +1172,8 @@ export const shopRouter = createRouter({
           errors,
         };
         if (input.dryRun) return { ...summary, inserted: 0 };
-        await q.createSalesBatch(rows);
         // 用已完結租約都配對埋（例如匯入舊月份，當時格仔由另一個租戶租用）
-        await q.assignSalesToLeases();
+        await q.importSalesBatch(rows);
         return { ...summary, inserted: rows.length };
       }),
 

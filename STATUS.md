@@ -102,7 +102,7 @@ vercel deploy --prod --yes   # deploy, ~7 min; commit author email must be the G
 | `scripts/vercel-env.mjs` | push env to Vercel without printing values |
 | `scripts/build-vercel.mjs` | Build Output API v3 |
 | `scripts/backup-db.mjs` | DB backup |
-| `scripts/loop-test.mjs` | 4-phase E2E (56 checks) |
+| `scripts/loop-test.mjs` | 4-phase E2E (57 checks) |
 | `scripts/ranking-test.mjs` (20), `scripts/lease-rent-test.mjs` (26), `scripts/statement-test.mjs` (24), `scripts/sales-hidden-test.mjs` (19), `scripts/rent-generate-test.mjs` (10), `scripts/sale-regrid-test.mjs` (15), `scripts/renewal-test.mjs` (37) — new API E2E tests for items 28–34, each needs a **fresh** server (empty DB, boss/BossPass!2026) | API E2E tests |
 | `scripts/facebook-test.mjs` (31, starts its own fake Graph API + fake Claude on :3299; server env in the file header), `scripts/products-test.mjs` (35), `scripts/tenant-onboarding-test.mjs` (18), `lease-edit-test.mjs` (10), `banner-test.mjs` (17), `scripts/payroll-test.mjs` (38, reads `~/2026ai/員工考勤_明細-*.csv`), `tenant-sales-test.mjs` (16), `assign-sales-test.mjs` (6), `tenant-multigrid-test.mjs` (6), `tenant-trend-test.mjs` (13), `tenant-analytics-approval-test.mjs` (12), `shop-trend-test.mjs` (13) | API E2E tests |
 | `vercel.json`, `.vercelignore`, `.env.example`, `.gitignore`, `README.md`, `STATUS.md` | config/docs |

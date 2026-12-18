@@ -1,7 +1,11 @@
 import { getDb } from "./connection";
-import { grids, leaseRenewals, leases, products, rentRecords, sales, tenantStatements, tenants, users } from "@db/schema";
+import { grids, leaseRenewals, leases, products, rentRecords, sales, tenantStatements, tenants, users, type InsertSale } from "@db/schema";
 import { and, desc, eq, gte, isNotNull, isNull, like, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { ProductTotal } from "../salesRanking";
+
+type Executor = Pick<ReturnType<typeof getDb>, "execute">;
+
+const SALES_INSERT_BATCH = 200;
 
 // ─── 公用 ────────────────────────────────────────────────────
 
@@ -266,23 +270,17 @@ export async function createSale(data: {
   return id;
 }
 
-/** 批量新增銷售（POS 匯入用，每 200 行一批） */
-export async function createSalesBatch(
-  rows: {
-    gridId: number | null;
-    tenantId: number | null;
-    saleDate: string;
-    productName: string;
-    quantity: number;
-    unitPrice: string;
-    totalAmount: string;
-    note: string;
-    createdBy: number;
-  }[],
-) {
-  for (let i = 0; i < rows.length; i += 200) {
-    await getDb().insert(sales).values(rows.slice(i, i + 200));
-  }
+/**
+ * 匯入一批銷售並配對租約。全部喺同一個 transaction：中途出錯就一行都唔留低，
+ * 改好再匯入先唔會重複入數。
+ */
+export async function importSalesBatch(rows: InsertSale[]): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    for (let i = 0; i < rows.length; i += SALES_INSERT_BATCH) {
+      await tx.insert(sales).values(rows.slice(i, i + SALES_INSERT_BATCH));
+    }
+    await assignSalesToLeases(tx);
+  });
 }
 
 export async function countSalesWithNotePrefix(prefix: string) {
@@ -597,7 +595,7 @@ export async function publicStats() {
   };
 }
 
-// 租戶專用：租戶嘅銷售記錄
+// 租戶專用：租戶嘅銷售記錄（唔包 note：嗰度係店主同店員嘅內部備註）
 export async function listSalesByTenant(tenantId: number, month?: string) {
   const conds = [eq(sales.tenantId, tenantId), eq(sales.hidden, false)];
   if (month) conds.push(like(sales.saleDate, `${month}%`));
@@ -611,7 +609,6 @@ export async function listSalesByTenant(tenantId: number, month?: string) {
       quantity: sales.quantity,
       unitPrice: sales.unitPrice,
       totalAmount: sales.totalAmount,
-      note: sales.note,
       gridCode: grids.code,
     })
     .from(sales)
@@ -935,8 +932,8 @@ export async function tenantSaleMonths(tenantId: number) {
  * 租約（生效中或已完結）都計。可以重複執行，只會郁 tenantId 為 null 嘅記錄。
  * 回傳配對咗幾多筆。
  */
-export async function assignSalesToLeases(): Promise<number> {
-  const res: unknown = await getDb().execute(sql`
+export async function assignSalesToLeases(db: Executor = getDb()): Promise<number> {
+  const res: unknown = await db.execute(sql`
     UPDATE gridbox.sales s SET "tenantId" = l."tenantId", "updatedAt" = now()
     FROM gridbox.leases l
     WHERE s."gridId" = l."gridId" AND s."tenantId" IS NULL

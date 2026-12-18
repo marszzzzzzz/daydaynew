@@ -26,6 +26,8 @@ export const users = gridbox.table("users", {
   email: text("email"),
   avatar: text("avatar"),
   passwordHash: text("passwordHash"),
+  /** 登入版本：登出、改密碼、重設密碼就加一，之前發出嘅登入即刻失效 */
+  sessionVersion: integer("sessionVersion").notNull().default(0),
   /** user=租客（唯讀） staff=店員（上載/改自己記錄/睇報表） admin=店主（全權） */
   role: text("role").$type<"user" | "staff" | "admin">().notNull().default("user"),
   createdAt: createdAt(),
@@ -37,8 +39,8 @@ export const users = gridbox.table("users", {
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
-/** 可以安全傳去瀏覽器嘅用戶資料（冇 passwordHash） */
-export type PublicUser = Omit<User, "passwordHash">;
+/** 可以安全傳去瀏覽器嘅用戶資料（冇 passwordHash 同 sessionVersion） */
+export type PublicUser = Omit<User, "passwordHash" | "sessionVersion">;
 
 /** 租戶檔案（由店主建立；可連結到登入戶口） */
 export const tenants = gridbox.table("tenants", {
