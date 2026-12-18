@@ -3,9 +3,9 @@ import { batch } from '@/lib/batch';
 import { DEFAULT_OCR_LANGS, loadOcrLangs } from '@/lib/ocr';
 
 describe('reading language default', () => {
-  it('is English when nothing was chosen (and when storage is unavailable)', () => {
-    expect(DEFAULT_OCR_LANGS).toBe('en');
-    expect(loadOcrLangs()).toBe('en'); // no localStorage in this test environment
+  it('works the language out when nothing was chosen (and when storage is unavailable)', () => {
+    expect(DEFAULT_OCR_LANGS).toBe('auto');
+    expect(loadOcrLangs()).toBe('auto'); // no localStorage in this test environment
   });
 });
 

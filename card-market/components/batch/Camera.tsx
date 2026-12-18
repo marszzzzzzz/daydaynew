@@ -9,13 +9,60 @@ import { ArtFlip, ArtFrame, ArtStack, ArtTap } from '@/components/guide/Art';
 import { Tour, useTour } from '@/components/guide/Tour';
 import { BATCH_MAX, batch, useBatch } from '@/lib/batch';
 import { useT } from '@/lib/i18n';
-import { frameToVideo } from '@/lib/camera';
+import { REF_SIZE, findInStill, frameToVideo, toGrey } from '@/lib/camera';
 import { shrinkPhoto } from '@/lib/image';
 import type { PhotoSide } from '@/lib/types';
 
 const OUT_MAX = 1600; // longest side of a saved photo (spec §5)
 const OCR_MAX = 2400; // longest side of the copy that is read (kept on the device, never uploaded)
 const SHARP = 60; // Laplacian variance above which small text usually reads
+
+const STILL_WAIT_MS = 3000; // a camera that takes longer than this to give a photo is not waited for
+
+type Crop = { sx: number; sy: number; sw: number; sh: number };
+type StillCamera = new (track: MediaStreamTrack) => { takePhoto(): Promise<Blob> };
+
+/** A real photo from the camera where the browser can take one (Chrome on Android; not Safari): else null. */
+async function takeStill(track: MediaStreamTrack | null): Promise<Blob | null> {
+  const IC = (globalThis as { ImageCapture?: StillCamera }).ImageCapture;
+  if (!IC || !track || track.readyState !== 'live') return null;
+  try {
+    return await Promise.race([new IC(track).takePhoto(), new Promise<null>((r) => setTimeout(() => r(null), STILL_WAIT_MS))]);
+  } catch { return null; }
+}
+
+/**
+ * The framed card cut from a full-resolution photo, for reading only (lib/camera.ts finds the frame in it).
+ * Null when there is no photo, it is no sharper than the video, or the frame can't be found in it.
+ */
+async function cutFromStill(track: MediaStreamTrack | null, ref: Float32Array, videoW: number, videoH: number, r: Crop): Promise<Blob | null> {
+  const photo = await takeStill(track);
+  if (!photo) return null;
+  let bmp: ImageBitmap;
+  try { bmp = await createImageBitmap(photo, { imageOrientation: 'from-image' }); } catch { return null; }
+  try {
+    if ((bmp.width > bmp.height) !== (videoW > videoH)) return null; // turned differently from the video
+    if (Math.max(bmp.width, bmp.height) < Math.max(videoW, videoH) * 1.15) return null; // no sharper than the video
+    const k = 400 / Math.max(bmp.width, bmp.height);
+    const sc = document.createElement('canvas');
+    sc.width = Math.round(bmp.width * k); sc.height = Math.round(bmp.height * k);
+    const sg = sc.getContext('2d', { willReadFrequently: true })!;
+    sg.drawImage(bmp, 0, 0, sc.width, sc.height);
+    const hit = findInStill(ref, toGrey(sg.getImageData(0, 0, sc.width, sc.height).data, sc.width, sc.height), k, { w: bmp.width, h: bmp.height }, videoW, videoH, r);
+    if (!hit) return null;
+    // A small margin around the card: the reading doesn't mind it, and a slightly-off match keeps the edges.
+    const m = 0.03, b = hit.box;
+    const x0 = Math.max(0, b.x - b.w * m), y0 = Math.max(0, b.y - b.h * m);
+    const x1 = Math.min(bmp.width, b.x + b.w * (1 + m)), y1 = Math.min(bmp.height, b.y + b.h * (1 + m));
+    const scale = Math.min(1, OCR_MAX / Math.max(x1 - x0, y1 - y0));
+    const out = document.createElement('canvas');
+    out.width = Math.round((x1 - x0) * scale); out.height = Math.round((y1 - y0) * scale);
+    const og = out.getContext('2d')!;
+    og.imageSmoothingQuality = 'high';
+    og.drawImage(bmp, x0, y0, x1 - x0, y1 - y0, 0, 0, out.width, out.height);
+    return await new Promise<Blob | null>((res) => out.toBlob(res, 'image/jpeg', 0.95));
+  } catch { return null; } finally { bmp.close(); }
+}
 
 /** Variance of the Laplacian on a small grey copy of the framed area: a cheap focus/blur score. */
 function sharpness(g: CanvasRenderingContext2D, w: number, h: number) {
@@ -134,21 +181,39 @@ export function BatchCamera({ onReview, onClose, defaultPublic }: { onReview: ()
     }
   }
 
+  // Shots are placed one after another, in the order they were taken (a real photo can take a moment).
+  const shots = useRef<Promise<void>>(Promise.resolve());
+
   function shoot() {
     setGalleryMsg(null);
     const r = crop();
-    if (!r || full || !video.current) return;
-    // Two copies of the framed area: the photo that is uploaded (≤1600 px) and a sharper one that is only read.
+    const v = video.current;
+    if (!r || full || !v) return;
+    // Copies of the framed area, drawn now (at the tap): the photo that is uploaded (≤1600 px), a sharper one
+    // that is only read, and a tiny grey one for finding the frame in a real photo.
     const grab = (max: number, quality: number) => new Promise<Blob | null>((resolve) => {
       const k = Math.min(1, max / Math.max(r.sw, r.sh));
       const c = document.createElement('canvas');
       c.width = Math.round(r.sw * k);
       c.height = Math.round(r.sh * k);
-      c.getContext('2d')!.drawImage(video.current!, r.sx, r.sy, r.sw, r.sh, 0, 0, c.width, c.height);
+      c.getContext('2d')!.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, c.width, c.height);
       c.toBlob(resolve, 'image/jpeg', quality);
     });
     const big = Math.max(r.sw, r.sh) > OUT_MAX * 1.1;
-    Promise.all([grab(OUT_MAX, 0.9), big ? grab(OCR_MAX, 0.95) : null]).then(([b, ocr]) => { if (b) place(b, ocr ?? undefined); });
+    const upload = grab(OUT_MAX, 0.9), fromVideo = big ? grab(OCR_MAX, 0.95) : Promise.resolve(null);
+    const rc = document.createElement('canvas');
+    rc.width = REF_SIZE.w; rc.height = REF_SIZE.h;
+    const rg = rc.getContext('2d', { willReadFrequently: true })!;
+    rg.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, rc.width, rc.height);
+    const ref = toGrey(rg.getImageData(0, 0, rc.width, rc.height).data, rc.width, rc.height).data;
+    const videoW = v.videoWidth, videoH = v.videoHeight;
+    shots.current = shots.current.then(async () => {
+      const [b, ocr] = await Promise.all([upload, fromVideo]);
+      if (!b) return;
+      // The copy that is read comes from a real photo when the camera can take one, else from the video.
+      const still = await cutFromStill(track.current, ref, videoW, videoH, r);
+      place(b, still ?? ocr ?? undefined);
+    }).catch(() => undefined);
     setFlashKey((n) => n + 1);
     navigator.vibrate?.(25);
   }

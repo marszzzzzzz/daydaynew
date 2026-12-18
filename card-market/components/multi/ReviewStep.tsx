@@ -15,7 +15,7 @@ import { useConfig, useMe } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { joinNotes } from '@/lib/meta';
 import { classifyBack, pokemonCategory, type BackGame } from '@/lib/card-backs';
-import { loadOcrLangs, readText, resetOcrLanguage, type OcrResult } from '@/lib/ocr';
+import { loadOcrLangs, readText, type OcrResult } from '@/lib/ocr';
 import { readPlayerCard } from '@/lib/sports';
 import type { CardLanguage, Condition, RealCard } from '@/lib/types';
 
@@ -64,13 +64,13 @@ export function ReviewStep({ front, back, pairs, onRestart }: { front: Shot; bac
       }));
       ref.current = first;
       setItems(first);
-      resetOcrLanguage(); // the cards of one photo are usually in one language, but not the last photo's
       const langs = loadOcrLangs(); // English unless the person picked another on the batch screen
       for (let i = 0; i < cut.length; i++) {
         try {
           const r = await readText(cut[i], langs);
-          const rb = cutBack[i] ? await readText(cutBack[i]!, langs, { hint: () => r.language }).catch(() => null) : null;
+          // A Poké Ball back has no text worth reading: it only picks the category.
           const bm = cutBack[i] ? await classifyBack(cutBack[i]!) : null;
+          const rb = cutBack[i] && bm?.game !== 'pokemon' ? await readText(cutBack[i]!, langs, { hint: () => r.language }).catch(() => null) : null;
           if (!live) return;
           // A player card's back has the number at the top and the publisher and year at the bottom.
           const pc = readPlayerCard(r.layout, rb?.layout ?? []);

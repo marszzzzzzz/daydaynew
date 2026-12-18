@@ -15,9 +15,15 @@ export type { OcrLine } from './ocr-rules';
 /** 'auto' works the language out; the others read with that language's model only. */
 export type OcrLangs = 'auto' | 'en' | 'zh' | 'ja' | 'ko';
 export const OCR_LANGS: OcrLangs[] = ['auto', 'en', 'zh', 'ja', 'ko'];
-/** Most cards are English, and one model is much quicker than working the language out: English unless the person picks another. */
-export const DEFAULT_OCR_LANGS: OcrLangs = 'en';
+/**
+ * Work the language out unless the person picks one: many cards here are Chinese or Japanese, and reading
+ * them with the English model gives junk. It stays quick because the language found last (kept on this
+ * device, see LAST_KEY) is tried first, so a run of cards in one language takes one or two readings each.
+ */
+export const DEFAULT_OCR_LANGS: OcrLangs = 'auto';
 const LANGS_KEY = 'cm_ocr_langs';
+const LAST_KEY = 'cm_ocr_last';
+const SCRIPTS: Script[] = ['en', 'zh', 'ja', 'ko'];
 /** The language the person last picked for reading cards (this device), else the default. */
 export function loadOcrLangs(): OcrLangs {
   try { const v = localStorage.getItem(LANGS_KEY) as OcrLangs; if (OCR_LANGS.includes(v)) return v; } catch { /* private mode */ }
@@ -95,8 +101,30 @@ function worker(langs: string) {
   return w;
 }
 
+/**
+ * One reading may take this long once its engine is loaded (loading, which downloads the language data the
+ * first time, is not timed). A hung engine would otherwise hold up every photo behind it in the queue.
+ */
+const READ_TIMEOUT_MS = 45_000;
+
+/** Run one reading on the model's worker; a reading that hangs throws OcrTimeout and that worker is thrown away. */
+async function recognise(model: Script, image: Blob, params: Record<string, string>, output: { text: true; blocks?: true }) {
+  const langs = MODEL[model];
+  const p = worker(langs);
+  const w = await p;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      if (workers.get(langs) === p) workers.delete(langs); // the next reading starts a fresh worker
+      w.terminate().catch(() => undefined);
+      reject(new OcrTimeout());
+    }, READ_TIMEOUT_MS);
+  });
+  try { return await Promise.race([w.recognize(image, params, output), timeout]); } finally { clearTimeout(timer); }
+}
+
 async function readFull(image: Blob, W: number, H: number, model: Script): Promise<Read> {
-  const { data } = await (await worker(MODEL[model])).recognize(image, {}, { text: true, blocks: true });
+  const { data } = await recognise(model, image, {}, { text: true, blocks: true });
   const layout: OcrLine[] = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines))
     .map((l) => ({
       text: clean(l.text), confidence: Math.round(l.confidence ?? 0),
@@ -126,19 +154,30 @@ function cutLine(c: HTMLCanvasElement, l: OcrLine): Promise<Blob> {
 async function readLine(image: Blob, model: Script, chars?: string) {
   // Per-call parameters: tesseract.js sets them for this job only and restores the worker's afterwards.
   const params = { tessedit_pageseg_mode: '7', ...(chars ? { tessedit_char_whitelist: chars } : {}) } as Record<string, string>;
-  const { data } = await (await worker(MODEL[model])).recognize(image, params, { text: true });
+  const { data } = await recognise(model, image, params, { text: true });
   return { text: clean(data.text ?? '').replace(/\s*\n\s*/g, ' '), confidence: Math.round(data.confidence ?? 0) };
 }
 
 // One job at a time on the shared workers.
 let queue: Promise<unknown> = Promise.resolve();
-// Cards in one batch are usually in one language: the last one found is tried first.
-let lastFound: Script | null = null;
 
-/** Forget the language of the previous cards (a new batch, or a new photo of several cards). */
-export function resetOcrLanguage() { lastFound = null; }
+// A person's cards are usually in one language: the one found last is tried first, also in the next batch
+// and after a reload. It is only where the search starts: each reading is still checked (lib/ocr-rules.ts).
+let lastFound: Script | null | undefined; // undefined: not loaded from this device yet
+function startModel(): Script {
+  if (lastFound === undefined) {
+    lastFound = null;
+    try { const v = localStorage.getItem(LAST_KEY) as Script; if (SCRIPTS.includes(v)) lastFound = v; } catch { /* private mode */ }
+  }
+  return lastFound ?? 'en';
+}
+function rememberFound(s: Script) {
+  lastFound = s;
+  try { localStorage.setItem(LAST_KEY, s); } catch { /* private mode */ }
+}
 
 export class StaleJob extends Error { constructor() { super('stale'); } }
+export class OcrTimeout extends Error { constructor() { super('OCR timed out'); } }
 
 export interface ReadOptions {
   /**
@@ -155,8 +194,9 @@ export interface ReadOptions {
  * Rejects with StaleJob when `stale()` says the photo is no longer wanted.
  */
 export function readText(blob: Blob, langs: OcrLangs, opts: ReadOptions = {}): Promise<OcrResult> {
-  const job = queue.then(async () => {
-    if (opts.stale?.()) throw new StaleJob();
+  const stale = () => { if (opts.stale?.()) throw new StaleJob(); };
+  const run = async (): Promise<OcrResult> => {
+    stale();
     const t0 = performance.now();
     const canvas = await prepare(blob, FULL_SIDE);
     const image = await png(canvas);
@@ -169,13 +209,14 @@ export function readText(blob: Blob, langs: OcrLangs, opts: ReadOptions = {}): P
       const h0 = opts.hint?.();
       const hint = h0 && h0 !== 'other' ? h0 : null;
       const reads: Read[] = [];
-      for (let m: Script | null = hint ?? lastFound ?? 'en'; m && reads.length < 4; m = nextModel(reads)) {
+      for (let m: Script | null = hint ?? startModel(); m && reads.length < 4; m = nextModel(reads)) {
+        if (reads.length) stale(); // retaken or removed while an earlier model was reading
         reads.push(await readFull(image, W, H, m));
         if (hint && reads.length === 1 && choose(reads).language === hint) break; // the front already settled it
       }
       ({ read, language } = choose(reads));
       if (process.env.NODE_ENV !== 'production') console.debug('[ocr] readings', reads.map((r) => `${r.model}:${verdict(r)}:${r.confidence}:${r.text.replace(/\s+/g, ' ').slice(0, 60)}`));
-      if (language !== 'other' && read.text.length >= 4) lastFound = language as Script;
+      if (language !== 'other' && read.text.length >= 4) rememberFound(language as Script);
     }
     const model: Script = language === 'other' ? read.model : language;
 
@@ -198,7 +239,8 @@ export function readText(blob: Blob, langs: OcrLangs, opts: ReadOptions = {}): P
       lines: title ? [title, ...h.lines.filter((l) => l !== title)].slice(0, 14) : h.lines,
       numbers: [...new Set([...h.numbers, ...extra])],
     };
-  });
+  };
+  const job = queue.then(run);
   queue = job.catch(() => undefined);
   return job;
 }

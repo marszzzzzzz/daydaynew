@@ -4,7 +4,7 @@
 'use client';
 import { useSyncExternalStore } from 'react';
 import type { BackGame } from './card-backs';
-import { resetOcrLanguage, type OcrLine } from './ocr';
+import type { OcrLine } from './ocr';
 import type { CardLanguage, Condition, PhotoSide } from './types';
 
 export const BATCH_MAX = 10;
@@ -41,7 +41,6 @@ export const batch = {
   get: () => cards,
   subscribe(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; },
   add(defaults: Partial<BatchCard>): BatchCard {
-    if (!cards.length) resetOcrLanguage(); // a new batch: don't assume the last batch's language
     const c: BatchCard = {
       key: `c${++seq}`, photos: {}, ocr: {}, name: '', cardId: null, categoryId: '', setName: '', number: '',
       language: 'en', langAuto: true, condition: 'NEAR_MINT', grade: '', quantity: '1', asking: '', cost: '', listed: '1', isPublic: false, tags: [], serial: '', notes: '', auto: {}, sports: false, scanGen: 0, backGame: null,

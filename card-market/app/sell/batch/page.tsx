@@ -45,18 +45,12 @@ function Batch({ me }: { me: Me }) {
         const current = () => { const x = batch.get().find((y) => y.key === c.key); return !!x && x.photos[side] === shot && x.scanGen === gen; };
         // A language the person picked for this card is used for it; otherwise the batch's language.
         const lang: OcrLangs = !c.langAuto && c.language !== 'other' ? c.language : langs;
-        // The back of a card: a Poké Ball pattern means Pokémon (cheap, no text needed).
-        if (side === 'BACK') {
-          classifyBack(shot.ocr ?? shot.blob).then((m) => {
-            if (m && current()) batch.update(c.key, { backGame: m.game });
-          });
-        }
         // The back is read in the language found on the front (fronts are queued first).
         const hint = () => {
           const x = batch.get().find((y) => y.key === c.key);
           return side === 'BACK' && x?.ocr.FRONT?.status === 'done' ? x.language : null;
         };
-        readText(shot.ocr ?? shot.blob, lang, { stale: () => !current(), hint }).then((r) => {
+        const read = () => readText(shot.ocr ?? shot.blob, lang, { stale: () => !current(), hint }).then((r) => {
           if (!current()) return; // retaken or removed meanwhile
           batch.update(c.key, (x) => {
             const ocr = { ...x.ocr, [side]: { status: 'done' as const, text: r.text, lines: r.lines, numbers: r.numbers, layout: r.layout, title: r.title } };
@@ -82,6 +76,15 @@ function Batch({ me }: { me: Me }) {
         }).catch((e) => {
           if (e instanceof StaleJob || !current()) return; // a newer photo has its own job
           batch.update(c.key, (x) => ({ ocr: { ...x.ocr, [side]: { status: 'failed', text: '', lines: [], numbers: [] } } }));
+        });
+        if (side === 'FRONT') { read(); continue; }
+        // The back of a card: a Poké Ball pattern means Pokémon (cheap, no text needed). Such a back has no
+        // text worth reading, so it is not read at all: that saves a full reading on every Pokémon card.
+        classifyBack(shot.ocr ?? shot.blob).then((m) => {
+          if (!current()) return;
+          if (m) batch.update(c.key, { backGame: m.game });
+          if (m?.game === 'pokemon') batch.update(c.key, (x) => ({ ocr: { ...x.ocr, BACK: { status: 'done', text: '', lines: [], numbers: [], layout: [], title: '' } } }));
+          else read();
         });
       }
     }
