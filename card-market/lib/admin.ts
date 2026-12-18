@@ -5,25 +5,31 @@ import { UPSTREAM } from './session';
 
 export interface Caller { id: string; name: string }
 
-const norm = (s: string) => s.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
-
 /**
- * CARD_MARKET_ADMINS: comma-separated entries, each an account id (`id:usr_…`, safest: an id never changes)
- * or an account name (names can be changed, so a freed name could pass to someone else).
+ * CARD_MARKET_ADMINS: comma-separated account ids, each `id:usr_…` (a bare `usr_…` works too). Account names
+ * are not accepted: a name can be changed, and the freed name registered by someone else, who would then
+ * pass as admin. An entry that is not an id is ignored and reported once in the server log.
  */
 export function adminList(raw = process.env.CARD_MARKET_ADMINS ?? '') {
-  const ids = new Set<string>(), names = new Set<string>();
+  const ids = new Set<string>(), ignored: string[] = [];
   for (const entry of raw.split(',').map((x) => x.trim()).filter(Boolean)) {
-    if (entry.startsWith('id:')) ids.add(entry.slice(3).trim());
-    else names.add(norm(entry));
+    const id = entry.startsWith('id:') ? entry.slice(3).trim() : entry;
+    if (/^usr_[A-Za-z0-9_-]+$/.test(id)) ids.add(id);
+    else ignored.push(entry);
   }
-  return { ids, names };
+  return { ids, ignored };
 }
+
+let warned = false;
 
 export function isAdmin(c: Caller | null, raw?: string) {
   if (!c) return false;
-  const { ids, names } = adminList(raw);
-  return ids.has(c.id) || names.has(norm(c.name));
+  const { ids, ignored } = adminList(raw);
+  if (ignored.length && !warned) {
+    warned = true; // the count only: the entries themselves stay out of the logs
+    console.warn(`[admin] CARD_MARKET_ADMINS: ${ignored.length} entry(s) ignored, only account ids (id:usr_…) are accepted`);
+  }
+  return ids.has(c.id);
 }
 
 /** Who is signed in on this site (asks Card Pool with their own session); null if nobody or suspended. */

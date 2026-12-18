@@ -20,11 +20,14 @@ export interface SharePayload {
   ph?: string; // store key of the public copy of the cover photo (lib/store.ts)
 }
 
-function secret(): string | null {
-  const s = process.env.SHARE_SECRET || (process.env.CARD_POOL_ADMIN_PASSWORD ? `share:${process.env.CARD_POOL_ADMIN_PASSWORD}` : '');
-  if (s) return s;
-  return process.env.NODE_ENV === 'production' ? null : 'dev-only-share-secret';
+// Only SHARE_SECRET signs links. There is deliberately no fallback to another secret: every share link is
+// public, so its signature would let anyone test guesses of that secret offline. Without SHARE_SECRET,
+// production makes no links and accepts none.
+export function shareSecret(env: Record<string, string | undefined> = process.env): string | null {
+  if (env.SHARE_SECRET) return env.SHARE_SECRET;
+  return env.NODE_ENV === 'production' ? null : 'dev-only-share-secret';
 }
+const secret = () => shareSecret();
 
 const b64 = (b: Buffer) => b.toString('base64url');
 const mac = (key: string, data: string) => createHmac('sha256', key).update(data).digest().subarray(0, 18);
