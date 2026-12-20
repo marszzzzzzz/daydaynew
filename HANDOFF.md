@@ -23,6 +23,8 @@
 
 **上線之後：** 所有人要用原有密碼重新登入一次。
 
+**Vercel 防火牆（12-21 發佈）：** 規則「Login rate limit」限制每個 IP 10 分鐘 30 次登入，超過會暫時擋住（429），最多等 10 分鐘。舖頭 Wi-Fi 入面所有人一齊計。睇規則：`vercel firewall rules list --expand --project daydaynew-shop --scope trizemars-projects`；有人登入唔到就先睇呢度。
+
 ⚠️ **Preview 嘅 `DATABASE_URL` 指住正式資料庫**，喺測試版改資料會直接改到正式網站，只可以睇。
 
 **下次上線次序：** `npm run db:backup` → `vercel deploy --yes` 出測試版 → 核對 → `vercel deploy --prod --yes` → 做下面「部署後驗證」→ push `main`。呢個 repo 係公開嘅，所以修正類改動要先部署、後 push。
