@@ -1,6 +1,6 @@
 # STATUS — 日日新格仔鋪 (DayDayNew.HK)
 
-> Last updated: 2026-12-03 · HEAD see `git log` on `main` · all work committed & pushed · production deployed (see `HANDOFF.md` for the current to-do list and what the owner is using)
+> Last updated: 2026-12-21 · HEAD see `git log` on `main` · all work committed & pushed · production deployed (see `HANDOFF.md` for the current to-do list and what the owner is using)
 
 ## 0. Quick reference
 

@@ -1,29 +1,31 @@
 # 交接文件：日日新格仔鋪
 
-> 更新日期：2026-12-14 · 正式網站程式 commit：`5567143`（`main`）· 工作 branch：`claude/affectionate-ritchie-u669wv`（已 push）
+> 更新日期：2026-12-21 · 正式網站程式 commit：`2297ecf`（`main`）
 > 完整技術資料睇 [STATUS.md](STATUS.md)。呢份只講而家去到邊、下一步做乜。
 
-## 最新進度（2026-12-13 至 14）
+## 最新進度（2026-12-21 上線）
 
-**正式網站冇改過**，仍然係 `main` 嘅 `5567143`。以下改動喺 branch `claude/affectionate-ritchie-u669wv`，已 push 上 GitHub，**未合併入 `main`、未上線**：
+**以下改動全部已經合併入 `main` 並上線**（2026-12-21 00:42，部署 `dpl_5FUj7SrLhf6CGiu86CEeXqrtQHnd`）。上一版係 `5567143`（`dpl_2rdjphbt4GiyVy2UPudSy7HbNpYx`），要退回就用嗰個部署。
 
 | Commit | 內容 |
 |---|---|
 | `1d9eef2` | 補返 impeccable skill 嘅字型索引（只影響開發工具） |
 | `eb3ead4` | 介面易讀性同手機操作修正 8 項：新分頁列 `TabNav`、載入／錯誤狀態 `PageStatus`、淡字加深（`ochre-ink`、`tang-ink`）、表格內按鈕對齊（`.row-action`）、輸入框提示加「例如」、手機格仔牆只顯示編號、頁面延遲載入；加咗 14 個測試 |
 | `e5906d0` | **商品 SEO 開放畀店員**：店員頁新增「05 商品 SEO」。`products.list/save/setImage/reorderBestSellers` 由 `adminQuery` 改做 `staffQuery`；Facebook 帖「轉做商品」（`facebook.applyProduct`）仍然只限店主；租客同未登入仍然被拒 |
-| `20a5178`、今次 | 只改文件 |
+| `2297ecf` | 登入管理同銷售匯入修正：登出會令嗰個帳號所有裝置一齊登出；銷售檔有任何一行錯就成個檔唔匯入，改好再匯入唔會重複；`users` 加 `sessionVersion` 欄（自動補上） |
+| `20a5178`、`2231ff8` | 只改文件 |
 
 店員改商品會**即刻**出現喺公開首頁（包括對外售價同首頁放邊件貨），唔使店主批；店員亦睇到全店每件貨嘅總銷量（睇唔到租戶收入或者租金）。如果店主想收緊（例如店員只可以改名、描述、相），要再改。
 
 **測試結果（12-13）：** `products-test` 44/44、`facebook-test` 31/31、`npm test` 170/170、`tsc -b`、eslint、`node scripts/build-vercel.mjs` 全部通過。店員頁電腦同 375px 手機版：冇太淡嘅字、冇缺標籤嘅欄位、冇爆版。其他 `scripts/*-test.mjs` 今次冇重跑。
 
-**Vercel 測試版（Preview）：** https://daydaynew-shop-fxubwd239-trizemars-projects.vercel.app （`e5906d0`，要登入 Vercel 先睇到）。已確認 API 正常回應（`banner.current` 200），正式網站程式檔仍然係 `index-0qKjX919.js`。⚠️ **Preview 嘅 `DATABASE_URL` 指住正式資料庫**，喺測試版改資料會直接改到正式網站，只可以睇。
+**上線核對（12-21，只讀）：** 首頁、`/login`、`/llms.txt`、`banner.current` 係 200，未登入係 401，程式檔 `index-BWfWh3A3.js` 同測試版一致，資料行數同備份一樣（銷售 658、租約 12、租戶 7）。`npm test` 203/203。上線前用最新備份喺記憶體資料庫試過還原同升級，行數冇變。**未試：** 用真帳號喺正式網站登入、登出同匯入；自動同步網址嘅 401 今次冇喺線上核對（只有本機測試）。
 
-**上線步驟（要店主話「上線」先做）：**
-1. 將 `.env` 放返入項目資料夾（唔好貼喺對話），跑 `npm run db:backup`。
-2. 將 branch 合併入 `main`，push。
-3. `vercel deploy --prod --yes`，再做下面「部署後驗證」。
+**上線之後：** 所有人要用原有密碼重新登入一次。
+
+⚠️ **Preview 嘅 `DATABASE_URL` 指住正式資料庫**，喺測試版改資料會直接改到正式網站，只可以睇。
+
+**下次上線次序：** `npm run db:backup` → `vercel deploy --yes` 出測試版 → 核對 → `vercel deploy --prod --yes` → 做下面「部署後驗證」→ push `main`。呢個 repo 係公開嘅，所以修正類改動要先部署、後 push。
 
 ## Vercel 同 GitHub 對應（12-13 只讀查證）
 
@@ -32,7 +34,7 @@
 | `daydaynew-shop`（正式網站 daydaynew.trize.shop） | `gridbox-shop`（`main`） | 正式部署一向用 CLI 由 `daydaynew` repo 出；**push 去 gridbox-shop `main` 可能會觸發自動部署舊程式**，小心 |
 | `daydaynew-card-pool` | `daydaynew-card-pool` | 另一個項目 |
 | `daydaynew-card-market`（Root Directory `card-market`） | `daydaynew-card-pool` | 程式其實喺 `daydaynew` 嘅 `claude/card-market` branch；之前成功嘅部署全部係 CLI 手動出。Git 自動部署會報「Root Directory "card-market" does not exist」。建議**斷開佢嘅 Git 連結**，未得店主同意，未改 |
-| `timegrid`、`bizcards` | `daydaynew` | — |
+| `timegrid`、`bizcards` | `daydaynew` | 正式版都跟 `main`：每次 push `main`，`timegrid` 會自動重新部署本項目嘅程式；`bizcards` 設咗只部署 `claude/bizcards` branch，其他會略過 |
 
 `gridbox-shop`（私人 repo）係 10 月 2 號嘅舊 Next.js 版本（約 56 個 API、6 張表、用 public schema）；`daydaynew` 已經包晒佢嘅功能（約 122 個 API、16 張表、`gridbox` schema）。曾經建議喺 gridbox-shop 開 `daydaynew-latest` branch 放新程式，店主未答，未做。
 
@@ -96,7 +98,7 @@
 2. 後台 14：熱銷揀 4 件或以上，輪播先會移動；其餘貨品逐件填「類別」，後台 12 嘅「各類別最好賣」先有意思（333 款貨品淨係 3 件有類別）。
 3. 想自動帶最新商品：跟後台 15 步驟連接 Facebook（`FB_PAGE_ID`、`FB_PAGE_TOKEN`、`CRON_SECRET` 放入 Vercel，想用 AI 就加 `ANTHROPIC_API_KEY`，加完重新部署），再撳「立即同步」用真帖文驗收（從未做過）。
 4. 決定 GitHub repo 係咪轉做私人：**而家係公開（PUBLIC）**，呢份文件亦喺入面。
-4a. 試下店員版「05 商品 SEO」（Preview 或者本機），決定係咪上線，同埋店員可以改幾多。
+4a. 店員版「05 商品 SEO」已上線：試用後決定店員可以改幾多。
 4b. 決定：斷開 Vercel `daydaynew-card-market` 嘅 Git 連結？喺 `gridbox-shop` 開 `daydaynew-latest` branch？
 5. 11 月 POS 已經開始匯入；分類係「old」等等入咗直銷嘅貨，如果其實屬於某個格仔，去後台 03 逐筆改格仔。
 
@@ -109,14 +111,14 @@
 - Commit 用 conventional commits，**唔好加 Co-Authored-By 或者任何署名**。
 - 先寫測試。瀏覽器測試只可以用 `localhost:3200`，動手之前要確認 `location.origin`。
 - 正式資料庫只可以讀；改 schema 要透過 `db/ddl.ts`，部署後第一次有人開網站就自動執行，同時用 `db/migrations/0001_gridbox.sql` 保持同步（文件尾嘅 Supabase `REVOKE` 兩行要保留）。新增表要記得加入 `ALL_TABLES`（`db/schema.ts`）同 `scripts/backup-db.mjs` 嘅表清單。
-- 部署之前跑 `npm run db:backup`。`backups/` 有密碼雜湊，只可以留喺本機。最新備份：`backups/gridbox-20261203-062636`。
+- 部署之前跑 `npm run db:backup`。`backups/` 有密碼雜湊，只可以留喺本機。最新備份：`backups/gridbox-20261220-163745`（檔名係 UTC 時間；16 張表、795 行）。
 - **唔好經手店主嘅 Facebook 權杖或者密碼**，叫店主自己放入 Vercel。加 Vercel 環境變數之前要先問。
 - **Git 電郵：** 呢個 repo 已經設定 `git config --local user.email` 為 GitHub noreply 電郵（`106049509+marszzzzzzz@users.noreply.github.com`），**唔好改返 `trizemars@gmail.com`**。Vercel 免費計劃會核實 commit 作者電郵配對到 GitHub 帳戶，配對唔到部署會被攔住（狀態 `Blocked`）。唔需要升級 Pro。全域設定仍然係舊電郵，其他 repo 要自己留意。
 - 部署：`vercel deploy --prod --yes`，大約 7 分鐘，部署前工作區要乾淨（`git status` 冇改動）。
   - 第一次即時報 `Not authorized`（連部署記錄都冇建立）：**原樣重試一次就得**，11–12 月出現過四次，重試都成功；未 push 同已 push 都試過失敗，所以同 push 次序冇關。
   - 部署狀態係 `Blocked`：去 Vercel 部署詳情頁睇紅框寫嘅原因，唔好盲目重試。
 - 部署後驗證（只讀）：首頁同 `/llms.txt` 係 200、自動同步網址冇密碼係 401、正式網站程式檔 hash 同本機 `dist/public/index.html` 一致。
-- 程式碼喺 repo 根目錄（`/Volumes/Mars2/daydaynew`）。舊文件提過嘅 `app/`、`app.bak-sqlite-v2/` 喺呢個 checkout 唔存在。`backups/` 亦唔喺呢度，最新備份要喺店主部機搵。
+- 程式碼喺 repo 根目錄（`/Volumes/Mars2/daydaynew`）。舊文件提過嘅 `app/`、`app.bak-sqlite-v2/` 喺呢個 checkout 唔存在。12-21 起 `.env` 同最新備份都喺呢度（兩樣都唔會上 git 或者 Vercel）；12-03 同之前嘅備份喺舊項目資料夾。⚠️ 有咗 `.env`，直接行 `npm run dev` 或者 `npm start` 就會連住正式資料庫，本機測試一定要加 `DATABASE_URL=`。
 
 ## 本機測試
 
