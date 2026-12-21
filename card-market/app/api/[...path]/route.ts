@@ -4,7 +4,8 @@
 // - Login / register responses have their token swapped for that cookie.
 import { NextResponse, type NextRequest } from 'next/server';
 import { hasPhone } from '@/lib/contact';
-import { SESSION_COOKIE, UPSTREAM, clearSession, isSameOrigin, setSession } from '@/lib/session';
+import { AUTH_REFUSED, errorCode, isAuthRoute, securityLog } from '@/lib/audit';
+import { SESSION_COOKIE, UPSTREAM, clearSession, refuseCrossSite, setSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,8 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
   const sub = path.join('/');
   if (!ALLOWED.test(sub) || path.some((p) => p === '..' || p === '.')) return fail(404, 'Not found', 'NOT_FOUND');
   const write = req.method !== 'GET' && req.method !== 'HEAD';
-  if (write && !isSameOrigin(req)) return fail(403, 'Cross-site request refused', 'CSRF');
+  const refused = write ? refuseCrossSite(req) : null;
+  if (refused) return refused;
   const body = write ? await req.arrayBuffer() : undefined;
   // No phone numbers in messages: contact details are shared by the platform once an offer is accepted.
   if (body && req.method === 'POST' && CHAT_ROUTES.test(sub)) {
@@ -65,6 +67,11 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
     });
   } catch {
     return fail(502, 'Card Pool is not reachable — please try again shortly', 'UPSTREAM_UNAVAILABLE');
+  }
+
+  // A refused sign-in or password change is a security event (no name or password in the line).
+  if (isAuthRoute(sub) && AUTH_REFUSED.has(res.status)) {
+    securityLog({ event: 'auth_failed', route: sub, status: res.status, code: await errorCode(res) });
   }
 
   // Sign-in: keep the token server-side.

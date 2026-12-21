@@ -3,7 +3,7 @@
 // Only the market and account-moderation routes below are forwarded.
 import { NextResponse, type NextRequest } from 'next/server';
 import { adminConfigured, adminFetch, caller, isAdmin } from '@/lib/admin';
-import { SESSION_COOKIE, isSameOrigin } from '@/lib/session';
+import { SESSION_COOKIE, refuseCrossSite } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,8 @@ async function handler(req: NextRequest, ctx: { params: Promise<{ path: string[]
   const { path } = await ctx.params;
   const sub = path.join('/');
   const write = req.method !== 'GET' && req.method !== 'HEAD';
-  if (write && !isSameOrigin(req)) return fail(403, 'Cross-site request refused', 'CSRF');
+  const refused = write ? refuseCrossSite(req) : null;
+  if (refused) return refused;
 
   const who = await caller(req.cookies.get(SESSION_COOKIE)?.value);
   if (sub === 'session' && req.method === 'GET') {

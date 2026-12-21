@@ -1,6 +1,7 @@
 // Server-only session helpers. The Card Pool bearer token lives in an httpOnly cookie on this
 // site, so page scripts never see it; the /api proxy turns it back into an Authorization header.
-import type { NextRequest, NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
+import { originHost, securityLog } from './audit';
 
 export const SESSION_COOKIE = 'cm_session';
 const MAX_AGE = 60 * 60 * 24 * 180; // 180 days; the backend session itself does not expire
@@ -37,4 +38,17 @@ export function isSameOrigin(req: NextRequest) {
   } catch {
     return false;
   }
+}
+
+/** The 403 for a write that did not come from this site, logged as a security event; null when it did. */
+export function refuseCrossSite(req: NextRequest): NextResponse | null {
+  if (isSameOrigin(req)) return null;
+  securityLog({
+    event: 'csrf_refused',
+    method: req.method,
+    path: req.nextUrl.pathname,
+    site: req.headers.get('sec-fetch-site')?.slice(0, 20) ?? null,
+    origin: originHost(req.headers.get('origin')),
+  });
+  return NextResponse.json({ error: 'Cross-site request refused', code: 'CSRF' }, { status: 403 });
 }

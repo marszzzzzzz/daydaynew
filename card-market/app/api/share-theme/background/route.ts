@@ -2,7 +2,7 @@
 // Returns its key, to be chosen in the settings with PUT /api/share-theme.
 import { NextResponse, type NextRequest } from 'next/server';
 import { adminCaller } from '@/lib/admin';
-import { SESSION_COOKIE, isSameOrigin } from '@/lib/session';
+import { SESSION_COOKIE, refuseCrossSite } from '@/lib/session';
 import { hashKey, hasFile, putFile, sniffImage } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +10,8 @@ const MAX = 4 * 1024 * 1024;
 const fail = (status: number, error: string, code: string) => NextResponse.json({ error, code }, { status });
 
 export async function POST(req: NextRequest) {
-  if (!isSameOrigin(req)) return fail(403, 'Cross-site request refused', 'CSRF');
+  const refused = refuseCrossSite(req);
+  if (refused) return refused;
   const who = await adminCaller(req.cookies.get(SESSION_COOKIE)?.value);
   if (!who) return fail(403, 'This account is not an admin', 'NOT_ADMIN');
   if (Number(req.headers.get('content-length') ?? 0) > MAX) return fail(413, 'Picture is too large (max 4 MB)', 'TOO_LARGE');

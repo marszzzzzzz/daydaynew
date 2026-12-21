@@ -4,7 +4,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { coverSide } from '@/lib/cards';
 import { splitNotes } from '@/lib/meta';
-import { SESSION_COOKIE, UPSTREAM, isSameOrigin } from '@/lib/session';
+import { SESSION_COOKIE, UPSTREAM, refuseCrossSite } from '@/lib/session';
 import { signShare, type SharePayload } from '@/lib/share';
 import { hashKey, hasFile, putFile, sniffImage } from '@/lib/store';
 import type { Listing, PhotoSide, RealCard } from '@/lib/types';
@@ -15,7 +15,8 @@ const fail = (status: number, error: string, code: string) => NextResponse.json(
 const detail = (c: { setName: string; number: string; grade: string }) => [c.setName, c.number, c.grade].filter(Boolean).join(' · ');
 
 export async function POST(req: NextRequest) {
-  if (!isSameOrigin(req)) return fail(403, 'Cross-site request refused', 'CSRF');
+  const refused = refuseCrossSite(req);
+  if (refused) return refused;
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   if (!token) return fail(401, 'Sign in first', 'UNAUTHENTICATED');
   let body: { id?: unknown; q?: unknown };

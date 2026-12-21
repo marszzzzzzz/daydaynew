@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { contentSecurityPolicy } from './lib/csp';
 import { INTRO_COOKIE } from './lib/intro';
 
 const nextConfig: NextConfig = {
@@ -27,6 +28,7 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Content-Security-Policy', value: contentSecurityPolicy() },
         ],
       },
       // The intro's scripts (public/vendor). The version is in the path, so a file never changes under its URL.

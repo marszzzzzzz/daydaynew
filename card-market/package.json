@@ -14,7 +14,7 @@
     "ocr:bench": "node scripts/ocr-bench.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "2.8.0",
+    "@vercel/blob": "3.0.0",
     "lucide-react": "1.69.0",
     "next": "16.5.3",
     "qrcode": "1.5.4",
@@ -36,9 +36,13 @@
     "@types/react-dom": "19.2.3",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
-    "vitest": "4.0.16"
+    "vitest": "4.1.12"
   },
   "engines": {
     "node": "22.x"
+  },
+  "overrides": {
+    "@vercel/oidc": "6.0.5",
+    "vite": "7.3.8"
   }
 }

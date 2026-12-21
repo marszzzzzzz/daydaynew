@@ -2,7 +2,7 @@
 // GET ?config=1 and PUT (admins): the full settings — one background for all cards, plus per category.
 import { NextResponse, type NextRequest } from 'next/server';
 import { adminCaller } from '@/lib/admin';
-import { SESSION_COOKIE, isSameOrigin } from '@/lib/session';
+import { SESSION_COOKIE, refuseCrossSite } from '@/lib/session';
 import { resolveBg } from '@/lib/theme';
 import { parseTheme, readTheme, saveTheme } from '@/lib/theme-server';
 
@@ -19,7 +19,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!isSameOrigin(req)) return fail(403, 'Cross-site request refused', 'CSRF');
+  const refused = refuseCrossSite(req);
+  if (refused) return refused;
   const who = await adminCaller(req.cookies.get(SESSION_COOKIE)?.value);
   if (!who) return fail(403, 'This account is not an admin', 'NOT_ADMIN');
   let cfg;

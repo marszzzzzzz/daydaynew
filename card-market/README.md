@@ -51,6 +51,20 @@ New project → root directory **`card-market`** → framework Next.js. Optional
 `CARD_POOL_API_URL` (defaults to `https://daydaynew-card-pool.vercel.app`). Functions run in `sin1`,
 next to Card Pool.
 
+## Security
+
+- **Content-Security-Policy** (`lib/csp.ts`, sent on every response): scripts, fetches, images and
+  workers come only from this site; the one outside source is Google Fonts on the intro page. Adding a
+  script, font or image from another site means adding that site to `lib/csp.ts` first, or the browser
+  blocks it. `tests/csp.test.ts` checks the intro page's outside links.
+- **Security log**: in Vercel's runtime logs, search for `[security]`. `auth_failed` means Card Pool
+  refused a sign-in or password change (`BAD_LOGIN`, `WRONG_PASSWORD`, `LOCKED`, `ACCOUNT_SUSPENDED`).
+  `csrf_refused` means a write came from another site. The lines never hold a name, password or token.
+- **Dependencies**: versions are exact. `overrides` in `package.json` keeps `@vercel/oidc` at 6.0.5 and
+  vite at 7.3.8, because the newer releases were only hours old when `@vercel/blob` 3 came in. Drop
+  those two lines at the next dependency update. Dependabot (`.github/dependabot.yml`) proposes updates
+  weekly, and only releases at least a week old.
+
 ## Known limits
 
 - No single-listing endpoint upstream: a listing page looks the card up in the market list (newest 200).
