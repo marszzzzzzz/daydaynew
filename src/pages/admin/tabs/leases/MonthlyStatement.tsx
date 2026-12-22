@@ -28,6 +28,7 @@ export default function MonthlyStatement({ tenants }: { tenants: { id: number; n
   const refresh = () => {
     void utils.shop.admin.statementPreview.invalidate();
     void utils.shop.admin.listStatements.invalidate();
+    void utils.shop.admin.listPayouts.invalidate();
   };
   const confirm = trpc.shop.admin.confirmStatement.useMutation({
     onSuccess: (r) => {

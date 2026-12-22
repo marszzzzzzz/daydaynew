@@ -289,6 +289,18 @@ CREATE INDEX IF NOT EXISTS lease_renewals_tenant_idx ON gridbox.lease_renewals (
 
 CREATE UNIQUE INDEX IF NOT EXISTS lease_renewal_pending_uq ON gridbox.lease_renewals ("leaseId") WHERE status = 'pending';
 
+CREATE TABLE IF NOT EXISTS gridbox.tenant_payouts (
+    id serial PRIMARY KEY,
+    "tenantId" integer NOT NULL REFERENCES gridbox.tenants(id),
+    month text NOT NULL,
+    amount numeric(12,2) NOT NULL,
+    "paidAt" text NOT NULL,
+    "createdBy" integer REFERENCES gridbox.users(id) ON DELETE SET NULL,
+    "createdAt" timestamptz NOT NULL DEFAULT now()
+  );
+
+CREATE UNIQUE INDEX IF NOT EXISTS payout_tenant_month_uq ON gridbox.tenant_payouts ("tenantId", month);
+
 ALTER TABLE gridbox.users ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE gridbox.tenants ENABLE ROW LEVEL SECURITY;
@@ -320,6 +332,8 @@ ALTER TABLE gridbox.fb_sync ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gridbox.tenant_statements ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE gridbox.lease_renewals ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE gridbox.tenant_payouts ENABLE ROW LEVEL SECURITY;
 
 -- 只限 Supabase：確保公開 API 角色（anon / authenticated）完全掂唔到 gridbox
 REVOKE ALL ON SCHEMA gridbox FROM anon, authenticated;

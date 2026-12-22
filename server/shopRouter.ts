@@ -21,6 +21,7 @@ import { buildRentSchedule, hkDateOf, hkMonthOf, leaseMonthKind, monthsOfLease, 
 import { PAYROLL_RATE_PERCENT, buildStatement, parseStatementLines, sameStatement } from "@contracts/statement";
 import { env } from "./lib/env";
 import { assertNoOverlap, renewalAdminProcedures, renewalTenantProcedures } from "./renewalRouter";
+import { payoutAdminProcedures } from "./payoutRouter";
 import * as rq from "./queries/renewals";
 
 function assertDemoMode() {
@@ -375,6 +376,7 @@ export const shopRouter = createRouter({
   admin: createRouter({
     stats: adminQuery.query(() => q.adminStats()),
     ...renewalAdminProcedures,
+    ...payoutAdminProcedures,
 
     // ─── 示範資料生成器 ─────────────────────────────────
     /** 狀態：格仔數、示範租戶數、demo 戶口是否存在 */

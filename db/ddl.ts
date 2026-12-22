@@ -251,6 +251,17 @@ export const DDL: string[] = [
   `CREATE INDEX IF NOT EXISTS lease_renewals_lease_idx ON gridbox.lease_renewals ("leaseId")`,
   `CREATE INDEX IF NOT EXISTS lease_renewals_tenant_idx ON gridbox.lease_renewals ("tenantId")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS lease_renewal_pending_uq ON gridbox.lease_renewals ("leaseId") WHERE status = 'pending'`,
+  // 每月轉賬記錄：有行 = 已轉賬
+  `CREATE TABLE IF NOT EXISTS gridbox.tenant_payouts (
+    id serial PRIMARY KEY,
+    "tenantId" integer NOT NULL REFERENCES gridbox.tenants(id),
+    month text NOT NULL,
+    amount numeric(12,2) NOT NULL,
+    "paidAt" text NOT NULL,
+    "createdBy" integer REFERENCES gridbox.users(id) ON DELETE SET NULL,
+    "createdAt" timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS payout_tenant_month_uq ON gridbox.tenant_payouts ("tenantId", month)`,
   `ALTER TABLE gridbox.users ENABLE ROW LEVEL SECURITY`,
   `ALTER TABLE gridbox.tenants ENABLE ROW LEVEL SECURITY`,
   `ALTER TABLE gridbox.grids ENABLE ROW LEVEL SECURITY`,
@@ -267,4 +278,5 @@ export const DDL: string[] = [
   `ALTER TABLE gridbox.fb_sync ENABLE ROW LEVEL SECURITY`,
   `ALTER TABLE gridbox.tenant_statements ENABLE ROW LEVEL SECURITY`,
   `ALTER TABLE gridbox.lease_renewals ENABLE ROW LEVEL SECURITY`,
+  `ALTER TABLE gridbox.tenant_payouts ENABLE ROW LEVEL SECURITY`,
 ];

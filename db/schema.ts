@@ -403,6 +403,24 @@ export const leaseRenewals = gridbox.table(
 
 export type LeaseRenewal = typeof leaseRenewals.$inferSelect;
 
+/** 每月轉賬記錄（店主將租戶嘅銷售收入轉返俾租戶）：每個租戶每月最多一行，有行 = 已轉賬 */
+export const tenantPayouts = gridbox.table(
+  "tenant_payouts",
+  {
+    id: serial("id").primaryKey(),
+    tenantId: integer("tenantId").notNull(),
+    /** 銷售月份 YYYY-MM */
+    month: text("month").notNull(),
+    /** 記錄嗰刻嘅銷售總額；之後改銷售唔會跟住變 */
+    amount: money("amount").notNull(),
+    /** 轉賬日期 YYYY-MM-DD */
+    paidAt: text("paidAt").notNull(),
+    createdBy: integer("createdBy"),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex("payout_tenant_month_uq").on(table.tenantId, table.month)],
+);
+
 export const ALL_TABLES = [
   "users",
   "tenants",
@@ -420,4 +438,5 @@ export const ALL_TABLES = [
   "fb_sync",
   "tenant_statements",
   "lease_renewals",
+  "tenant_payouts",
 ] as const;
